@@ -1343,11 +1343,17 @@ def run_case(
                     "test_passed": False,
                     "detail": f"missing recipe fingerprint entry: {recipe_name}",
                     "stats": None,
+                    "phase_stats": phase_stats,
+                    "aggregate_stats": _aggregate_phase_stats(phase_stats),
                 }
             recipe_fp_entry = recipes_map[recipe_name]
         else:
             try:
-                check_case_fingerprints(repo_root, case_dir, case, fp_table)
+                _, fp_stats = _measure_in_process_phase(
+                    lambda: check_case_fingerprints(repo_root, case_dir, case, fp_table),
+                    scratch_dirs,
+                )
+                phase_stats["fingerprint"] = fp_stats
             except HarnessRejection as rej:
                 return {
                     "id": case_id,
@@ -1356,6 +1362,8 @@ def run_case(
                     "test_passed": False,
                     "detail": rej.detail,
                     "stats": None,
+                    "phase_stats": phase_stats,
+                    "aggregate_stats": _aggregate_phase_stats(phase_stats),
                 }
             expected_files = {
                 "input": os.path.join(repo_root, case["expected_paths"]["input"]),
@@ -1367,10 +1375,11 @@ def run_case(
             expected_files,
             recipe_fp_entry,
             scratch_root,
-            [scratch_root],
+            scratch_dirs,
             memory_limit,
             scratch_limit,
         )
+        phase_stats["subject"] = stats
         return {
             "id": case_id,
             "mode": mode,
@@ -1378,6 +1387,8 @@ def run_case(
             "test_passed": outcome == "accepted",
             "detail": detail,
             "stats": stats,
+            "phase_stats": phase_stats,
+            "aggregate_stats": _aggregate_phase_stats(phase_stats),
         }
 
     if mode == "cli_non_result":
@@ -1398,7 +1409,7 @@ def run_case(
                 os.makedirs(marker_dir, exist_ok=True)
                 rec_dir = marker_dir
                 est = recipes_mod.estimated_bytes(rec_name)
-                if dir_logical_bytes([scratch_root]) + est > scratch_limit:
+                if dir_logical_bytes(scratch_dirs) + est > scratch_limit:
                     return {
                         "id": case_id,
                         "mode": mode,
@@ -1406,6 +1417,8 @@ def run_case(
                         "test_passed": False,
                         "detail": f"estimated recipe size exceeds scratch budget ({est})",
                         "stats": None,
+                        "phase_stats": phase_stats,
+                        "aggregate_stats": _aggregate_phase_stats(phase_stats),
                     }
                 built, rb_stats = _run_recipe_build_monitored(
                     repo_root, rec_name, rec_dir, scratch_root, scratch_dirs, memory_limit, scratch_limit
@@ -1436,7 +1449,11 @@ def run_case(
                         phase_stats["control_compare"] = c_stats["compare_stats"]
                     control_result = {"outcome": c_out, "detail": c_det, "stats": c_stats}
             elif "files" in case:
-                check_case_fingerprints(repo_root, case_dir, case, fp_table)
+                _, fp_stats = _measure_in_process_phase(
+                    lambda: check_case_fingerprints(repo_root, case_dir, case, fp_table),
+                    scratch_dirs,
+                )
+                phase_stats["fingerprint"] = fp_stats
                 marker_sub = os.path.join(run_dir_ctx, case.get("path_marker", "np_path_marker"))
                 os.makedirs(marker_sub, exist_ok=True)
                 if "manifest" in case["files"]:
@@ -1456,10 +1473,13 @@ def run_case(
                         os.path.join(case_dir, case["files"]["expected"]),
                         None,
                         scratch_root,
-                        [scratch_root],
+                        scratch_dirs,
                         memory_limit,
                         scratch_limit,
                     )
+                    phase_stats["control"] = c_stats
+                    if isinstance(c_stats, dict) and c_stats.get("compare_stats"):
+                        phase_stats["control_compare"] = c_stats["compare_stats"]
                     control_result = {"outcome": c_out, "detail": c_det, "stats": c_stats}
 
             replacements["{OUT_INPUT}"] = os.path.join(run_dir_ctx, "out-input.jsonl")
@@ -1487,12 +1507,13 @@ def run_case(
                 case.get("forbidden_stderr_markers", []),
                 must_not,
                 scratch_root,
-                [scratch_root],
+                scratch_dirs,
                 memory_limit,
                 scratch_limit,
                 pipe_mode=case.get("pipe_mode"),
                 midway_read_bytes=int(case.get("midway_read_bytes", 1024)),
             )
+            phase_stats["subject"] = stats
             passed = outcome == "accepted"
             if control_result is not None and control_result["outcome"] != "accepted":
                 passed = False
@@ -1504,6 +1525,8 @@ def run_case(
                 "detail": detail,
                 "stats": stats,
                 "control": control_result,
+                "phase_stats": phase_stats,
+                "aggregate_stats": _aggregate_phase_stats(phase_stats),
             }
         except HarnessRejection as rej:
             return {
@@ -1514,6 +1537,8 @@ def run_case(
                 "detail": rej.detail,
                 "stats": None,
                 "control": control_result,
+                "phase_stats": phase_stats,
+                "aggregate_stats": _aggregate_phase_stats(phase_stats),
             }
         finally:
             if "run_dir_ctx" in locals():
@@ -1533,17 +1558,55 @@ def run_case(
         active_case_dir = case_dir
         if rejection_kind == "approval_root_altered" and not raw_outcome_mode:
             temp_repo = tempfile.mkdtemp(prefix="v01-12-", dir=scratch_root)
-            active_repo = _build_altered_approval_repo(repo_root, case_dir, case, temp_repo)
-            active_fp, _rf, active_bindings = run_preflight(active_repo, approved_root)
+            copy_log_dir = tempfile.mkdtemp(prefix="v01-12-log-", dir=scratch_root)
+            try:
+                copy_code = (
+                    "import json, sys\n"
+                    f"sys.path.insert(0, {HARNESS_DIR!r})\n"
+                    "import run\n"
+                    f"run._build_altered_approval_repo({repo_root!r}, {case_dir!r}, json.loads({json.dumps(case)!r}), {temp_repo!r})\n"
+                )
+                copy_stats = run_monitored_command(
+                    [PYTHON_BIN, "-I", "-B", "-c", copy_code],
+                    stdout_path=os.path.join(copy_log_dir, "stdout.txt"),
+                    stderr_path=os.path.join(copy_log_dir, "stderr.txt"),
+                    scratch_dirs=scratch_dirs,
+                    cleanup_on_breach=[temp_repo, copy_log_dir],
+                    memory_limit=memory_limit,
+                    scratch_limit=scratch_limit,
+                    timeout_s=120.0,
+                )
+                phase_stats["setup_copy"] = copy_stats
+                if copy_stats["breach_stage"] is not None:
+                    raise HarnessRejection(copy_stats["breach_stage"], f"setup_copy: {copy_stats['breach_detail']}")
+                if copy_stats["terminated_by_signal"] or copy_stats["exit_code"] != 0:
+                    raise HarnessRejection("SETUP", f"setup_copy failed rc={copy_stats['exit_code']}")
+            finally:
+                shutil.rmtree(copy_log_dir, ignore_errors=True)
+            active_repo = temp_repo
+            (active_fp, _rf, active_bindings), fp_stats = _measure_in_process_phase(
+                lambda: run_preflight(active_repo, approved_root),
+                scratch_dirs,
+            )
+            phase_stats["fingerprint"] = fp_stats
             active_case_dir = os.path.join(active_repo, "tests", "fixtures", "golden")
         else:
-            # In raw_outcome_mode (e.g. mutant M03), re-run preflight against active_repo.
-            if raw_outcome_mode and rejection_kind == "approval_root_altered":
-                active_fp, _rf, active_bindings = run_preflight(active_repo, approved_root)
-            check_case_fingerprints(active_repo, active_case_dir, case, active_fp)
-            if "manifest" in case.get("files", {}):
-                manifest_path = os.path.join(active_case_dir, case["files"]["manifest"])
-                check_namespace_binding(manifest_path, case, active_bindings)
+            def _check_rej_preflight() -> tuple[dict[str, str], dict[str, Any]]:
+                fp_cur = fp_table
+                b_cur = bindings
+                if raw_outcome_mode and rejection_kind == "approval_root_altered":
+                    fp_cur, _rf, b_cur = run_preflight(active_repo, approved_root)
+                check_case_fingerprints(active_repo, active_case_dir, case, fp_cur)
+                if "manifest" in case.get("files", {}):
+                    mp = os.path.join(active_case_dir, case["files"]["manifest"])
+                    check_namespace_binding(mp, case, b_cur)
+                return fp_cur, b_cur
+
+            (active_fp, active_bindings), fp_stats = _measure_in_process_phase(
+                _check_rej_preflight,
+                scratch_dirs,
+            )
+            phase_stats["fingerprint"] = fp_stats
         # If steps 1–3 passed (e.g. under a mutant skipping a check), run evaluator!
         manifest_path = os.path.join(active_case_dir, case["files"]["manifest"])
         input_path = os.path.join(active_case_dir, case["files"]["input"])
@@ -1556,10 +1619,13 @@ def run_case(
             expected_path,
             None,
             scratch_root,
-            [scratch_root],
+            scratch_dirs,
             memory_limit,
             scratch_limit,
         )
+        phase_stats["subject"] = stats
+        if isinstance(stats, dict) and stats.get("compare_stats"):
+            phase_stats["compare"] = stats["compare_stats"]
     except HarnessRejection as rej:
         outcome = f"rejected:{rej.stage}"
         detail = rej.detail
@@ -1580,10 +1646,13 @@ def run_case(
             ex_path,
             None,
             scratch_root,
-            [scratch_root],
+            scratch_dirs,
             memory_limit,
             scratch_limit,
         )
+        phase_stats["evaluator_alone"] = ev_stats
+        if isinstance(ev_stats, dict) and ev_stats.get("compare_stats"):
+            phase_stats["evaluator_alone_compare"] = ev_stats["compare_stats"]
         eval_alone_result = {"outcome": ev_out, "detail": ev_det, "stats": ev_stats}
 
     if raw_outcome_mode:
@@ -1602,6 +1671,8 @@ def run_case(
         "detail": detail,
         "stats": stats,
         "evaluator_alone": eval_alone_result,
+        "phase_stats": phase_stats,
+        "aggregate_stats": _aggregate_phase_stats(phase_stats),
     }
 
 

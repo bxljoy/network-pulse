@@ -830,6 +830,62 @@ class TestGA04PhaseAccounting(unittest.TestCase):
                 rc = harness_run.cmd_verify(ns, "large")
             self.assertEqual(rc, 4)
 
+    def test_generator_and_v01_12_phases_and_scratch_dirs(self) -> None:
+        refgen_py = os.path.join(REPO_ROOT, "tests", "reference", "refgen.py")
+        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
+        fp_table = harness_run.parse_fingerprints_table(os.path.join(REPO_ROOT, "tests", "approved", "FINGERPRINTS.sha256"))
+        with open(os.path.join(REPO_ROOT, "tests", "approved", "RECIPE_FINGERPRINTS.json"), "rb") as f:
+            recipe_fps = json.loads(f.read().decode("utf-8"))
+        with open(os.path.join(REPO_ROOT, "tests", "approved", "namespace_bindings.json"), "rb") as f:
+            bindings = json.loads(f.read().decode("utf-8"))
+        root, _ = harness_run.sha256_file(os.path.join(REPO_ROOT, "tests", "approved", "FINGERPRINTS.sha256"))
+        with tempfile.TemporaryDirectory() as tmp:
+            gen_case = os.path.join(REPO_ROOT, "tests", "fixtures", "curated", "v01-01-gen-golden-v1", "case.json")
+            res_gen = harness_run.run_case(
+                REPO_ROOT, gen_case, root, fp_table, recipe_fps, bindings,
+                [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
+                tmp,
+            )
+            self.assertTrue(res_gen["test_passed"], res_gen)
+            self.assertIn("fingerprint", res_gen["phase_stats"])
+            self.assertIn("subject", res_gen["phase_stats"])
+            self.assertGreater(res_gen["aggregate_stats"]["peak_time_rss_bytes"], 0)
+
+            # V01-12 setup_copy monitors the altered-repo copy and cleans scratch on breach.
+            ctrl_case = os.path.join(REPO_ROOT, "tests", "fixtures", "controls", "approval-altered", "case.json")
+            res_copy = harness_run.run_case(
+                REPO_ROOT, ctrl_case, root, fp_table, recipe_fps, bindings,
+                [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
+                tmp,
+                scratch_limit=64 * 1024,
+            )
+            self.assertEqual(res_copy["outcome"], "rejected:RESOURCE_BUDGET", res_copy)
+            self.assertFalse(res_copy["test_passed"], res_copy)
+            self.assertIn("setup_copy", res_copy["phase_stats"])
+            self.assertEqual(res_copy["phase_stats"]["setup_copy"]["breach_stage"], "RESOURCE_BUDGET")
+            self.assertEqual(os.listdir(tmp), [], "V01-12 scratch directory not cleaned on setup_copy breach")
+
+            # Also confirm cli_non_result passes repo build/ in scratch_dirs.
+            from unittest import mock
+            cli_case = os.path.join(REPO_ROOT, "tests", "fixtures", "curated", "v16-26-stdout-closed-pipe", "case.json")
+            seen_dirs: list[list[str]] = []
+            orig_run_mon = harness_run.run_monitored_command
+            def spy_mon(*args, **kwargs):
+                seen_dirs.append(list(kwargs.get("scratch_dirs") or []))
+                return orig_run_mon(*args, **kwargs)
+            with mock.patch.object(harness_run, "run_monitored_command", side_effect=spy_mon):
+                res_cli = harness_run.run_case(
+                    REPO_ROOT, cli_case, root, fp_table, recipe_fps, bindings,
+                    [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
+                    tmp,
+                )
+            self.assertIn("subject", res_cli["phase_stats"])
+            self.assertIn("aggregate_stats", res_cli)
+            self.assertTrue(seen_dirs, "expected monitored command")
+            expected_build = os.path.abspath(os.path.join(REPO_ROOT, "build"))
+            for sd in seen_dirs:
+                self.assertIn(expected_build, [os.path.abspath(p) for p in sd])
+
 
 if __name__ == "__main__":
     unittest.main()
