@@ -222,26 +222,26 @@ def collect_owned_descendants(child_root_pid: int, owned_pgid: int) -> dict[int,
         if cur <= 0 or cur in seen or cur in protected:
             continue
         seen.add(cur)
-        # proc_listchildpids returns PID count (not byte count); <0 indicates failure.
+        # proc_listchildpids returns PID count (not byte count); <0 or (0 with nonzero errno) indicates failure.
         ctypes.set_errno(0)
         count = _LIBPROC.proc_listchildpids(cur, buf, ctypes.sizeof(buf))
-        if count < 0:
-            err = ctypes.get_errno()
+        err = ctypes.get_errno()
+        if count < 0 or (count == 0 and err != 0):
             if err != errno.ESRCH:
-                raise MeasurementError(f"proc_listchildpids failed (pid={cur}, errno={err})")
+                raise MeasurementError(f"proc_listchildpids failed (pid={cur}, ret={count}, errno={err})")
             continue
         for i in range(count):
             cp = int(buf[i])
             if cp > 0 and cp not in seen and cp not in protected:
                 stack.append(cp)
     if owned_pgid > 0 and owned_pgid != caller_pgrp and owned_pgid not in protected:
-        # proc_listpids returns byte count; owned_pgid belongs solely to child session.
+        # proc_listpids returns byte count; (0 with nonzero errno, e.g. ENOMEM) indicates failure.
         ctypes.set_errno(0)
         nbytes = _LIBPROC.proc_listpids(_PROC_PGRP_ONLY, owned_pgid, buf, ctypes.sizeof(buf))
-        if nbytes < 0:
-            err = ctypes.get_errno()
+        err = ctypes.get_errno()
+        if nbytes < 0 or (nbytes == 0 and err != 0):
             if err != errno.ESRCH:
-                raise MeasurementError(f"proc_listpids failed (pgid={owned_pgid}, errno={err})")
+                raise MeasurementError(f"proc_listpids failed (pgid={owned_pgid}, ret={nbytes}, errno={err})")
         else:
             for i in range(nbytes // ctypes.sizeof(ctypes.c_int)):
                 cp = int(buf[i])
@@ -1055,12 +1055,25 @@ def _run_fingerprint_phase_monitored(
     failures yield SETUP, and structured semantic rejections preserve phase evidence.
     """
     before_entries = _snapshot_dir_entries(scratch_root)
-    ipc_dir = tempfile.mkdtemp(prefix="np-fp-ipc-")
-    spec_p = os.path.join(ipc_dir, "spec.json")
-    out_p = os.path.join(ipc_dir, "result.json")
-    err_p = os.path.join(ipc_dir, "stderr.txt")
-    with open(spec_p, "w", encoding="utf-8") as f:
-        json.dump(spec, f)
+    active_scratch = scratch_root or (scratch_dirs[0] if scratch_dirs else None)
+    tracked_scratch = list(scratch_dirs)
+    ipc_dir: str | None = None
+    try:
+        if active_scratch:
+            os.makedirs(active_scratch, exist_ok=True)
+        ipc_dir = tempfile.mkdtemp(prefix="np-fp-ipc-", dir=active_scratch)
+        ipc_abs = os.path.abspath(ipc_dir)
+        if not any(ipc_abs == os.path.abspath(sd) or ipc_abs.startswith(os.path.abspath(sd) + os.sep) for sd in tracked_scratch):
+            tracked_scratch.append(ipc_abs)
+        spec_p = os.path.join(ipc_dir, "spec.json")
+        out_p = os.path.join(ipc_dir, "result.json")
+        err_p = os.path.join(ipc_dir, "stderr.txt")
+        with open(spec_p, "w", encoding="utf-8") as f:
+            json.dump(spec, f)
+    except (OSError, TypeError, ValueError) as exc:
+        if ipc_dir is not None:
+            shutil.rmtree(ipc_dir, ignore_errors=True)
+        raise HarnessRejection("SETUP", f"fingerprint IPC preparation failed: {exc}") from exc
     worker_code = (
         "import json, os, sys\n"
         f"sys.path.insert(0, {HARNESS_DIR!r})\n"
@@ -1074,6 +1087,9 @@ def _run_fingerprint_phase_monitored(
         "        print(json.dumps({'ok': True, 'result': res}))\n"
         "    elif op == 'check_case':\n"
         "        run.check_case_fingerprints(spec['repo_root'], spec['case_dir'], spec['case'], spec['fp_table'])\n"
+        "        print(json.dumps({'ok': True, 'result': None}))\n"
+        "    elif op == 'check_namespace':\n"
+        "        run.check_namespace_binding(spec['manifest_path'], spec['case'], spec['bindings'])\n"
         "        print(json.dumps({'ok': True, 'result': None}))\n"
         "    elif op == 'harness_rejection_check':\n"
         "        fp_cur = spec['fp_table']\n"
@@ -1097,7 +1113,7 @@ def _run_fingerprint_phase_monitored(
             [PYTHON_BIN, "-I", "-B", "-c", worker_code],
             stdout_path=out_p,
             stderr_path=err_p,
-            scratch_dirs=scratch_dirs,
+            scratch_dirs=tracked_scratch,
             cleanup_on_breach=cleanup_on_breach,
             memory_limit=memory_limit,
             scratch_limit=scratch_limit,
@@ -1709,7 +1725,16 @@ def run_case(
                 manifest_path = built["manifest"]
                 input_path = built["input"]
                 if case.get("namespace_check") == "required":
-                    check_namespace_binding(manifest_path, case, bindings)
+                    _run_fingerprint_phase_monitored(
+                        {"op": "check_namespace", "manifest_path": manifest_path, "case": case, "bindings": bindings},
+                        scratch_dirs,
+                        scratch_root=scratch_root,
+                        memory_limit=memory_limit,
+                        scratch_limit=scratch_limit,
+                        cleanup_on_breach=[rec_dir],
+                        phase_stats_out=phase_stats,
+                        phase_name="namespace",
+                    )
                 exp_canon = fp_entry.get("expected_canonical")
                 exp_path = built.get("expected") if exp_canon is None else None
                 outcome, detail, stats = _run_evaluator_check(
@@ -1765,7 +1790,15 @@ def run_case(
             manifest_path = os.path.join(case_dir, case["files"]["manifest"])
             input_path = os.path.join(case_dir, case["files"]["input"])
             expected_path = os.path.join(case_dir, case["files"]["expected"])
-            check_namespace_binding(manifest_path, case, bindings)
+            _run_fingerprint_phase_monitored(
+                {"op": "check_namespace", "manifest_path": manifest_path, "case": case, "bindings": bindings},
+                scratch_dirs,
+                scratch_root=scratch_root,
+                memory_limit=memory_limit,
+                scratch_limit=scratch_limit,
+                phase_stats_out=phase_stats,
+                phase_name="namespace",
+            )
         except HarnessRejection as rej:
             return {
                 "id": case_id,
