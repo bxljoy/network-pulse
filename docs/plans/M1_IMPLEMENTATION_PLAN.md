@@ -1,17 +1,26 @@
 # M1 Implementation Plan: Telemetry Core
 
-**Revision:** 0.1 | **Date:** 2026-12-30 | **Tracking:** XIA-145
-**Status:** DRAFT for owner review. Planning only: this document does not authorize code, oracle work, fixture generation or installs.
-**Baseline:** commit `6f8dace33df54dcb4038cede5442052610baad5e`
+**Revision:** 0.2 | **Date:** 2026-12-30 | **Tracking:** XIA-145
+**Status:** REVISED REVIEW CANDIDATE. Not approved. This document does not authorize code, oracle work, fixture generation, installs or M1-A.
 
 **Contract:** `docs/specs/m1-telemetry-core-v0.4.md` (**Spec**), `docs/specs/m1-verification-plan-v0.4.md` (**VPlan**) and `docs/specs/M1_SPEC_FINAL_ERRATA.md` (**Errata**, which wins on E01–E05). If this plan disagrees with them, they win: stop and ask the owner.
+
+| Git reference | Commit | Meaning |
+|---|---|---|
+| Approved inputs | `6f8dace33df54dcb4038cede5442052610baad5e` | M0 baseline: approved documents and golden v1 |
+| Baseline evidence | `7e0b227ddc1e1dfa48a7f14a91cb1ccf0908f24f` | Fingerprint and host evidence for that baseline |
+| Reviewed revision 0.1 | `49cfe9d86dce1694be8ca39a369faf8e1c33f1f0` | The plan both reviewers returned as CHANGES REQUIRED |
+
+The revision 0.2 commit and file hash are recorded in Linear and in the closure brief, because a file cannot contain its own hash.
+
+**What changed from 0.1.** This revision applies the owner-approved dispositions R01–R09 from `docs/reviews/m1-plan/M1_PLAN_CONSOLIDATED_REVIEW.md`. `docs/reviews/m1-plan/M1_PLAN_REVISION_RESOLUTION.md` maps each finding to its change.
 
 ## 1. What gets built
 
 | Part | Language | Purpose |
 |---|---|---|
 | Reference oracle and reference generator | Python, standard library only | Independent expected answers, written first |
-| Harness | Python, standard library only | Checks approved hashes, runs each case, compares results and exit codes |
+| Harness | Python, standard library only | Checks the approval root, runs each case, compares results and process outcomes |
 | `np-gen` | Go, standard library only | Deterministic input and manifest |
 | `np-engine` library and `np-eval` CLI | Rust | Validate, reconcile, aggregate |
 
@@ -24,61 +33,120 @@ Everything is offline and synchronous. Kafka, databases, async, containers, serv
 3. **M1-C:** reconciliation and aggregation
 4. **M1-D:** full verification, review and owner exercise
 
-M1-A finishes before any production code exists. That makes oracle independence checkable from Git history, not just promised.
+M1-A is frozen before any production code exists.
 
-## 2. Decisions for the owner
+## 2. Owner decisions and approvals
 
-| ID | Decision | Recommendation |
+### 2.1 Decisions (approved 2026-12-30, recorded on XIA-145)
+
+| ID | Decision |
+|---|---|
+| D1 | Codex writes the oracle in a fresh, allowlisted session. Claude Code writes production code. Antigravity audits independently. Section 5 applies. |
+| D2 | Native ARM64 Rust 1.101.0, installed only after separate M1-B authorization. No global default change. |
+| D3 | A small bounded Rust byte scanner with explicit E01 phases and measured resources. Serde writes results only. |
+| D4 | PI-1 to PI-4 as stated in section 12. |
+| D5 | 5.5–7.5 learning days as a planning hypothesis, re-estimated at Gate B. Mandatory verification is never cut to fit. |
+
+### 2.2 Entry checklist for M1-A
+
+Task A1 is blocked until every row is satisfied. Historical sign-offs are cited, not reopened.
+
+| # | Requirement | Evidence | State at this revision |
+|---:|---|---|---|
+| 1 | M0 exit | XIA-142, Done | Satisfied |
+| 2 | M1 specification sign-off | XIA-143, Done | Satisfied |
+| 3 | Local baseline and host resources | XIA-144, Done; `docs/reviews/M0_BASELINE_EVIDENCE.md` | Satisfied |
+| 4 | Review dispositions and D1–D5 | Owner comment on XIA-145, 2026-12-30 | Satisfied |
+| 5 | Focused closure review of this revision | Closure reports | **Pending** |
+| 6 | Owner approval of this plan's exact SHA-256 | Owner record on XIA-145 | **Pending** |
+| 7 | Separate M1-A authorization naming its scope (2.3) | Owner record | **Pending** |
+
+Plan approval alone does not start M1-A. An M1-A authorization with any other row open does not start it either.
+
+### 2.3 What each authorization covers
+
+Each authorization covers only its own row. None of them allows a push to a remote, a change to a global default, or work from a later row.
+
+| Authorization | Files | Local Git | Installs and network |
+|---|---|---|---|
+| **M1-A** | `tests/`, `Makefile`, `.gitattributes`, one appended `.gitignore` rule (`/build/`), M1-A learning notes and evidence | Commits listed in section 6 | None |
+| **M1-B** | `simulator/`, `engine/`, Makefile targets, M1-B mutants, notes and evidence | Commits on the working branch | Rust toolchain install, first dependency resolution and one locked fetch (section 3.2) |
+| **M1-C** | `engine/`, M1-C mutants, notes and evidence | Commits on the working branch | None |
+| **M1-D** | Evidence, notes, review reports, defect fixes | Commits, plus one scratch branch for the owner exercise | None |
+
+An update to `rustup` itself is not covered by any row. It needs its own approval.
+
+### 2.4 Gate evidence
+
+| Gate | The owner receives | The owner's approval records |
 |---|---|---|
-| D1 | Who writes the oracle? | A different agent from the production author, in a fresh session (section 5). Codex or Antigravity for the oracle if Claude Code writes production code. |
-| D2 | Install Rust 1.101.0 for Apple Silicon? | Yes, at the start of M1-B (section 3). |
-| D3 | JSON parsing in Rust | A small hand-written scanner; `serde_json` only for writing results (section 7.1). |
-| D4 | Plan interpretations PI-1 to PI-4 | Accept (section 12). |
-| D5 | Effort of 5.5–7.5 learning days, against the 4–5 day hypothesis | Accept as a working estimate; re-estimate after M1-B (section 11). |
+| **A** | Independence record, hand-versus-reference agreement, oracle agreement, harness self-tests, coverage check, freeze commit | Freeze commit SHA **and** the approval root digest (section 4.2) |
+| **B** | Version and lockfile record, parser and generator results, mutants, measured memory, revised effort | Permission to start M1-C |
+| **C** | All curated cases, properties and mutants passing | Permission to start M1-D |
+| **D** | Full evidence package, independent audit, owner exercise | Acceptance of M1. M2 needs its own approval. |
 
 ## 3. Tools and dependencies
+
+### 3.1 Pins
 
 Versions were checked on 2026-12-30 against official sources (section 14). Nothing has been installed.
 
 | Item | Pin | Notes |
 |---|---|---|
 | Rust | 1.101.0, `aarch64-apple-darwin` | Released 2026-12-24 |
-| Go | 1.27.5 | Already installed, arm64, current stable |
-| Python | 3.14.11 at `/opt/homebrew/bin/python3.14` | Already installed. Homebrew can upgrade it, so evidence records the actual version. |
+| Go | 1.27.5 | Already installed, arm64 |
+| Python | 3.14.11 at `/opt/homebrew/bin/python3.14` | Already installed |
 | `sha2` | 0.11.3 | Runtime; needs Rust 1.88 |
 | `serde`, `serde_json` | 1.0.230, 1.0.157 | Runtime; result output only |
 | `proptest` | 1.12.0 | Tests only |
 
-**The current Rust install is not suitable.** It is version 1.62.0 (June 2022), an Intel build running under emulation on an Apple M3. It cannot build the pinned `sha2`, and emulation would distort resource measurements.
+- `make versions` compares the actual Go, Python and Rust versions with these pins and fails on a difference. Homebrew can upgrade Go or Python; if it does, stop and ask the owner. Never substitute a version silently.
+- **The current Rust install is not suitable.** It is version 1.62.0, an Intel build running under emulation. It cannot build the pinned `sha2`, and emulation would distort measurements.
+- Deliberately not used: `clap` (two flags, and it exits 2 on usage errors), `chrono` (one fixed timestamp shape) and `thiserror` (hand-written errors are a learning goal).
 
-- After approval, run `rustup toolchain install 1.101.0-aarch64-apple-darwin --profile default`. If rustup 1.25.1 (July 2022) cannot install it, stop and ask before updating rustup.
-- The Makefile exports `RUSTUP_TOOLCHAIN=1.101.0-aarch64-apple-darwin`. This selects the toolchain for this project without changing the global default.
-- Do not add a `rust-toolchain.toml`. Its documented `channel` format has no host field, so on this Mac it could select the Intel build.
-- `Cargo.toml` sets `edition = "2024"` and `rust-version = "1.101"`, so a plain `cargo` call with 1.62.0 fails visibly.
+### 3.2 Rust bootstrap (M1-B only, after authorization)
 
-`Cargo.toml` uses exact versions (`=x.y.z`), and `Cargo.lock` is committed. One approved `cargo fetch --locked` needs the network; every later build uses `--locked --offline`.
+The first dependency step cannot be `cargo fetch --locked`, because no lockfile exists yet. The order is:
 
-**Deliberately not used:**
+1. Run `rustup toolchain install 1.101.0-aarch64-apple-darwin --profile default --no-self-update`. Without the last flag, this command also tries to update `rustup`. If rustup 1.25.1 cannot install the toolchain, stop and ask.
+2. Confirm that `rustup default` still reports the previous toolchain.
+3. Smoke check: `rustc -vV` reports host `aarch64-apple-darwin` and release 1.101.0; `cargo`, `rustfmt` and `clippy` all run.
+4. Create a minimal `engine/Cargo.toml` with exact versions (`=x.y.z`) and explicit features. This is the only file needed before resolution.
+5. Run `cargo generate-lockfile`. **This is the one online resolution.**
+6. Review `Cargo.lock` before building: every direct and transitive version, enabled features, licenses and checksums. Record the review and the lockfile hash. Commit the lockfile.
+7. Run `cargo fetch --locked`. **This is the last network step.**
+8. From a clean checkout, run build, test and lint with `--locked --offline`. A missing pin, component or cached crate must give a visible setup error.
 
-- `clap`, because the CLI has two flags and `clap` exits 2 on usage errors, which E05 forbids.
-- `chrono`, because the timestamp grammar is one fixed shape.
-- `thiserror`, because hand-written error types are part of the Rust learning goal.
+**Selecting the toolchain.** Every Rust command names it, inside and outside Make:
 
-## 4. File layout
+- The Makefile and `mutants.py` set `RUSTUP_TOOLCHAIN=1.101.0-aarch64-apple-darwin`.
+- Direct commands and the owner exercise use `cargo +1.101.0-aarch64-apple-darwin ...`.
+- There is no `rust-toolchain.toml`. Its `channel` format has no documented host field, so on this Mac it could select the Intel build.
+- `Cargo.toml` sets `edition = "2024"` and `rust-version = "1.101"`, so a plain call to 1.62.0 fails visibly.
+
+**Features.** Turn default features off for `sha2` and `proptest`, and enable only what the code uses. For `proptest`, the fork, timeout and bit-set features are not needed. Confirm the exact feature names from the crate manifests at step 4. `serde` needs `derive`. This is hygiene, not tuning; do not spend time optimizing it.
+
+**Go.** `simulator/` has its own `go.mod` with no dependencies. Commands use `go -C simulator ...` with `GOTOOLCHAIN=local` and `GOPROXY=off`, so Go cannot download a different toolchain or module.
+
+## 4. File layout and the approval root
+
+### 4.1 Layout
 
 ```text
 .gitattributes                    tests/fixtures/** -text  (no newline conversion)
 Makefile                          all commands in section 10
 simulator/                        Go module networkpulse/simulator
-  cmd/np-gen/main.go              flags, exit codes, atomic file publishing
+  cmd/np-gen/main.go              wiring and exit codes
+  internal/cli/args.go            strict argument parser
   internal/gen/config.go          validation, bounds, node IDs, time grid
   internal/gen/hash.go            H(field), event ID, payload hash
   internal/gen/encode.go          canonical JSONL and manifest bytes
+  internal/publish/publish.go     no-overwrite file publishing
 engine/                           one Rust crate: np-engine
   Cargo.toml  Cargo.lock
-  src/lib.rs                      public API; #![forbid(unsafe_code)]
-  src/main.rs                     np-eval binary (thin)
+  src/lib.rs  src/main.rs         library; thin np-eval binary; both forbid unsafe code
   src/cli.rs                      argument parsing, exit codes
+  src/source.rs                   trait that opens the manifest and input
   src/limits.rs                   every cap as a named constant
   src/scan.rs                     byte-level JSON scanner
   src/time.rs                     timestamp parse, format, bounds
@@ -91,113 +159,307 @@ engine/                           one Rust crate: np-engine
   src/aggregate.rs                windows, sums, ranks
   src/result.rs                   normative output types
   src/error.rs                    RunError
+  examples/parse_profile.rs       parser-only memory measurement (Gate B)
   tests/                          integration and property tests
 tests/reference/                  oracle.py, refgen.py, test_*.py, HAND_CALCULATIONS.md
-tests/harness/                    run.py, compare.py, recipes.py, mutants.py, test_*.py
+tests/harness/                    INTERFACE.md, run.py, compare.py, recipes.py,
+                                  mutants.py, test_*.py
 tests/fixtures/golden/            golden-gen-v1 (unchanged), golden-gen-v2
 tests/fixtures/curated/<case>/    case.json, input.jsonl, manifest.json, expected.json
-tests/approved/                   FINGERPRINTS.sha256, namespace_bindings.json
-tests/mutants/                    one patch per mutant, plus map.json
+tests/fixtures/controls/<case>/   tampered files for harness_rejection cases
+tests/approved/                   FINGERPRINTS.sha256, RECIPE_FINGERPRINTS.json,
+                                  namespace_bindings.json, COVERAGE.json
+tests/mutants/{harness,go,rust}/  one patch per mutant, plus map.json
 docs/learning/                    M1 notes and owner exercise
-docs/reviews/m1-impl/             evidence and code reviews
+docs/reviews/m1-impl/             gate records, evidence, audit reports
 ```
 
-- The `contracts/` folder in the Spec's candidate layout is not needed in M1; the contract is the approved documents.
-- `.gitignore` ignores any folder named `bin/`, so the CLI lives in `src/main.rs`, not `src/bin/`.
-- Large cases are built by `recipes.py` in `$NP_SCRATCH`, outside the repository. Only their hashes are committed.
+- The `contracts/` folder in the Spec's candidate layout is not needed; the contract is the approved documents.
+- `.gitignore` ignores folders named `bin/` and `coverage/`, so neither name is used.
+- `unsafe` is forbidden for the library **and** the binary, through `[lints.rust] unsafe_code = "forbid"` in `Cargo.toml`.
 
-## 5. Oracle independence
+### 4.2 The approval root (R01)
 
-| Rule | How it is enforced |
-|---|---|
-| Oracle author sees only the approved documents and golden v1 | Fresh session with an explicit reading list |
-| Oracle is written before production code | M1-A freeze commit precedes the first commit under `simulator/` or `engine/` |
-| No shared code | `oracle.py` imports only the Python standard library; the harness checks this |
-| Hand values come first | `HAND_CALCULATIONS.md` is committed before `oracle.py` |
-| Later oracle fixes stay independent | Work from a checkout of the freeze commit; owner approves; the reason is recorded |
-| Expected results never change to match code | A fingerprint change needs a new owner approval |
+**Problem.** `certified=true` only means that an input matches the manifest supplied with it. A checksum table in the working folder is no better if someone can edit the fixture and the table together.
 
-**Excluded material:** during closure review, this Claude Code session wrote a scratch evaluator and proposed hashes for golden v2. The oracle author must not see the evaluator or this session. The proposed hashes must not be used as input or as a target; `M1_SPEC_CLOSURE_Claude_Code.md` contains them, so it is excluded from the reading list.
+**Two kinds of fingerprint:**
 
-**Traps for the Python author:**
+| File | Covers | Checked by |
+|---|---|---|
+| `FINGERPRINTS.sha256` | Files that exist in a clean checkout: Spec, VPlan, Errata, both goldens, every file in `curated/` and `controls/`, `HAND_CALCULATIONS.md`, `refgen.py`, `oracle.py`, `run.py`, `compare.py`, `recipes.py`, `INTERFACE.md`, the `test_*.py` files beside them, and the other three files in `tests/approved/` | `shasum -a 256 -c` |
+| `RECIPE_FINGERPRINTS.json` | Files built in scratch, keyed by case and logical name (`input`, `manifest`, `expected`), with SHA-256 and byte size. A file that must not exist is recorded as `"absent": true`, never with a made-up hash. | `run.py`, one recipe at a time |
+
+**The root.** The approval root is the SHA-256 of `FINGERPRINTS.sha256` itself. That one digest covers every other approved file.
+
+- The owner records the root digest and freeze commit in the Gate A approval on Linear. That record is outside the working tree.
+- It is not circular: `FINGERPRINTS.sha256` does not list itself, and neither value is stored in the freeze commit.
+- Every acceptance command needs `APPROVED_ROOT=<digest>`. There is **no default**, and the harness never reads the digest from a repository file. A missing value is a setup failure.
+- `docs/reviews/m1-impl/GATE_A.md` repeats the values for convenience. It is not a trust source.
+
+**Order of checks** at every acceptance entry point (`verify-approved`, `verify`, `verify-limits`, `mutants`):
+
+1. Hash `FINGERPRINTS.sha256` and compare it with `APPROVED_ROOT`.
+2. Check every listed file. Fail on any unlisted file under `tests/fixtures/` or `tests/approved/`, other than the table itself.
+3. Only then read a case, the namespace catalog or an expected result.
+
+Step 1 and the listed files in step 2 can also be checked with two plain shell commands (section 10), which do not depend on harness code being honest. Those commands do not notice unlisted files; `run.py` does that.
+
+**Tampered fixtures are pinned too.** Files in `controls/` are listed so that nobody can change a control unnoticed. For a `harness_rejection` case, `case.json` also names the baseline entry it pretends to be, and the harness checks the files against **that** entry.
+
+**Changing anything under the root** needs a new owner approval with a new digest and a stated reason. This includes fixes to the harness or oracle. `mutants.py` and `tests/mutants/` are outside the root because later checkpoints add to them; they cannot change an expected result.
+
+**Limit of this design.** It detects changed files. It cannot stop someone with full access from running different code and claiming otherwise, so the audit reruns the checks from a clean checkout.
+
+## 5. Independence (R06)
+
+### 5.1 Roles
+
+| Role | Who | Produces |
+|---|---|---|
+| Oracle author | Codex, fresh session | All of M1-A |
+| Production author | Claude Code | `simulator/`, `engine/`, Go and Rust mutant patches |
+| Auditor | Antigravity | Gate A audit, then the M1-D code review |
+| Approver | Owner | Every gate |
+
+### 5.2 Reading rules
+
+| | Oracle author (M1-A) | Production author (M1-B onward) |
+|---|---|---|
+| **May read** | Spec, VPlan, Errata, golden v1, `AGENTS.md`, and the M1-A task brief | Spec, VPlan, Errata, this plan, `HAND_CALCULATIONS.md`, frozen fixtures and expected results, `INTERFACE.md`, harness output |
+| **Must not read** | Anything under `docs/reviews/`, any production source or output, any scratch evaluator, any review-proposed golden v2 value, any Claude Code session | `oracle.py`, `refgen.py`, `tests/reference/test_*.py`, `recipes.py`; no copying from them. The harness is used as a black box through `INTERFACE.md`. |
+
+- **M1-A task brief.** The owner approves a short brief taken only from sections 4, 5, 6, 9, 10 and 12 of the approved plan. It leaves out the Rust and Go designs in sections 7 and 8.
+- **Known contamination.** An earlier Claude Code session wrote a scratch evaluator and proposed golden v2 hashes. `docs/reviews/m1-spec/closure/M1_SPEC_CLOSURE_Claude_Code.md` contains those hashes. Neither may be used as input or as a target. The scratch evaluator must not be used as a test oracle for production either.
+- **Same agent, different session.** Codex also reviewed the specification and this plan. The oracle session must be new and must not resume or import those sessions.
+
+### 5.3 Making separation practical
+
+1. Before M1-A, export only the allowlisted files from the approved commit into a separate folder with `git archive`. The oracle session works there, and its output is copied into the repository for commit.
+2. The production session works in a checkout and does not open the barred files. The harness runs the oracle as a separate process, never as an import.
+3. Both sessions record which files they opened. `docs/reviews/m1-impl/INDEPENDENCE.md` holds the records.
+
+**Honest limit.** Both sessions run on one Mac under one user account, so these are working rules with a record, not technical isolation. A fresh session is not proof of independence. The evidence must say so.
+
+### 5.4 Two derivations, not one repeated
+
+Hashing the same generated preimages twice would only prove that SHA-256 works. Golden v2 is therefore derived twice from the Spec:
+
+1. **By hand (A2):** write out node order, source sequences, times, every `np-gen-v1|...` preimage, event IDs, payload strings, expected rows, sort order and metrics from the Spec text. Compute hashes with OpenSSL and integers with `bc`. Commit this **before** `refgen.py` exists.
+2. **By program (A3, A4):** `refgen.py` builds the same files from the Spec.
+3. Compare the two and record the agreement **before** the freeze.
+
+### 5.5 Disagreements
+
+1. Reduce the disagreement to the smallest input.
+2. Identify the governing clause, and work out the answer by hand from that clause.
+3. If production is wrong, fix production.
+4. If the oracle is wrong, the oracle author fixes it from a checkout of the freeze commit, using only the clause and the hand-worked counterexample. They must not see the production diff or be told "the output should be X".
+5. If the contract is unclear, stop and ask the owner.
+
+An oracle or fixture change needs a new approval root. Production output is never a reason to change an expected result.
+
+## 6. M1-A: reference and fixtures
+
+### 6.1 Tasks
+
+All tasks belong to the oracle author. The order follows the dependencies, not the numbers.
+
+| Task | Needs | Output | Done when |
+|---|---|---|---|
+| **A1** | Entry checklist | Folders, `.gitattributes`, Makefile, `/build/` appended to `.gitignore` | Existing ignore rules unchanged; golden v1 hashes unchanged |
+| **A2** | A1 | `HAND_CALCULATIONS.md` | Covers 6.2; committed before any Python file |
+| **A3** | A2 | `refgen.py` | Reproduces golden v1 bytes and all four generator vectors |
+| **A4** | A2, A3 | Golden v2 | Agrees with the hand derivation byte for byte (6.3) |
+| **A5** | A2, A4 | `oracle.py`, with the same two flags, output and exit codes as `np-eval` | Matches both goldens and every hand value |
+| **A7a** | A1 | `INTERFACE.md`, `run.py`, `compare.py`, self-tests | Every self-test in 6.6 passes, except coverage (A8a) |
+| **A6a** | A2, A7a | Curated cases and controls | Inputs, manifests and expected results written from the Spec and committed **before** `oracle.py` is committed |
+| **A6b** | A5, A6a | Agreement record | The oracle agrees with every expected result; each disagreement is resolved through 5.5 and recorded |
+| **A7b** | A3, A5, A7a | `recipes.py` | Each recipe builds identical bytes twice |
+| **A8a** | A4, A6b, A7b | The four files in `tests/approved/`, with recipe hashes and coverage entries | Root and coverage checks pass, including the missing-variant self-test |
+| **A7c** | A7a, A8a | `mutants.py` and the harness mutants | Harness mutants caught as in 9.4 |
+| **A8b** | A7c, A8a | Freeze commit | Everything in 6.7 passes |
+| **Gate A** | A8b, Antigravity audit | Freeze commit and root digest | Owner approval recorded. **No production code before this.** |
+
+**Commits in M1-A:** A1; A2; A3 with A4; A7a; A6a; A5 with A6b; A7b; A8a with A7c; freeze (A8b). Each is local.
+
+### 6.2 What the hand calculations must cover
+
+- VPlan §3 values, the rank table, and the nested populations.
+- Golden v2 in full (5.4).
+- **Lexical and precedence examples, not only arithmetic:** the CR hold-back rule, one example for each adjacent pair of row reasons, each E01 phase boundary, and the PI-1 controls.
+- The difference between physical attempts and canonical observations in a duplicate and a conflict.
+
+### 6.3 Golden v2 (E04)
+
+Use the Errata's recommended candidate: namespace `golden-gen-v2`, seed 42, 2 nodes × 3 observations, 10-second interval, base `2026-01-01T12:00:00.000000Z`, `region-1`/`core`, 20-second windows over [12:00:00, 12:00:40).
+
+Confirm all of these before freezing:
+
+- both null and non-null latency samples;
+- at least two buckets with data;
+- sorted `event_id` order differs from delivery order.
+
+If the candidate fails one, stop and ask the owner for a different namespace or seed. `golden-gen-v2.expected.json` is written from the hand derivation first and then confirmed by the oracle.
+
+### 6.4 Case modes (R03)
+
+Every `case.json` names exactly one mode. A mode decides which checks apply, so a test cannot pass because an unrelated generic check failed.
+
+| Mode | Used for | Passes only when |
+|---|---|---|
+| `evaluator_result` | Any run that yields a normative result, including `run_error` | Exit code matches, stdout parses strictly, and the whole result equals `expected.json` |
+| `generator_output` | `np-gen` success | Exit 0, and both files equal the frozen bytes |
+| `cli_non_result` | Usage errors and failed stdout | Exit is **exactly** 4 through normal termination. Usage: stdout empty, stderr non-empty and sanitized. Failed stdout: the harness finds no acceptable result. |
+| `harness_rejection` | Tampered fixtures | The harness rejects at the **named stage**. If the case says so, the evaluator is also run directly and must certify the pair. |
+
+`generator_output` is added to the three modes in the review because V01 requires exact generator bytes, and `np-gen` does not produce a normative result.
+
+**Rejection stages**, in order: `APPROVAL_ROOT`, `FINGERPRINT`, `NAMESPACE_BINDING`, `SETUP`, `RESOURCE_BUDGET`, `PROCESS`, `RESULT_SYNTAX`, `RESULT_MISMATCH`.
+
+- A signal, a crash, a timeout, exit 101 or a `SETUP` failure is never a pass in any mode.
+- **Missing-file cases** use `evaluator_result`. The recipe leaves the path missing on purpose, the fingerprint entry says `absent`, and the harness confirms it is absent before running. The expected result is the exact `MANIFEST_IO` or `INPUT_IO` object.
+- **Sanitized** means stderr contains no argument value, path, or payload text. Each usage case includes a unique marker string that must not appear.
+
+### 6.5 Checks for one case
+
+1. Approval root and fingerprints (4.2). For a recipe: build it, then check its hashes before use.
+2. For a normal profile, compare the typed tuple in Spec §1 with `namespace_bindings.json`. Cases whose manifest is meant to be rejected record `"namespace_check": "not_applicable"` and why; that choice is frozen too.
+3. Run the program, with stdout and stderr written to capped files (section 10.2).
+4. Check the process outcome.
+5. Parse stdout strictly and compare.
+
+**Strict parsing** rejects: a byte-order mark, invalid UTF-8, lone surrogates, duplicate decoded keys, floats and exponents, `NaN` and `Infinity`, trailing content, and more than one value.
+
+**Strict comparison** requires `type(a) is type(b)` at every level, because Python treats `True == 1` as true. It also requires the same key sets, array order and values.
+
+### 6.6 Harness self-tests
+
+They use small stub programs in place of the evaluator, so they run at Gate A.
+
+| Group | Must be rejected | Stage |
+|---|---|---|
+| Types and shape | `true` for `1`; a number for a string; a float; an extra key; a missing key; an unsorted array | `RESULT_SYNTAX` or `RESULT_MISMATCH`, as named per test |
+| Syntax | BOM; `NaN`; duplicate decoded key; lone surrogate; trailing content; truncated JSON | `RESULT_SYNTAX` |
+| Process | Correct JSON with the wrong exit code; crash; signal; timeout | `PROCESS` |
+| Non-results | Usage stub that prints JSON; usage stub that exits 2; usage stub that echoes the marker | `PROCESS` |
+| Approval | Edited `expected.json`; edited `expected.json` plus a matching edit to `FINGERPRINTS.sha256`; edited namespace catalog; unlisted extra fixture; missing `APPROVED_ROOT` | `FINGERPRINT`; `APPROVAL_ROOT`; `FINGERPRINT`; `FINGERPRINT`; `SETUP` |
+| Coverage | One required variant removed while its parent V label remains | Coverage check names the missing ID |
+
+Each group also has an unmodified control that passes. Approval tests run on scratch copies, never on the real files.
+
+### 6.7 Before the freeze
+
+- The oracle reproduces every `expected.json` and recipe result. At this gate the harness runs with the oracle as the program under test, so the whole path is exercised before production exists.
+- `COVERAGE.json` contains one entry for every row and variant in section 9, and each `H`, `G`, `N` and `X` row resolves to a real case or labelled row.
+- Large recipes have been built and evaluated within the limits in 10.2, or the owner has recorded a disposition for each one that was not.
+- The Antigravity audit has checked the independence record, the hand derivation and the coverage list.
+
+### 6.8 Traps for the Python author
 
 - `json.loads` accepts `NaN` and lone surrogates and keeps the last duplicate key, so the oracle needs its own strict scanner.
 - Python refuses to convert integers above 4,300 digits by default. Compare the digit count before calling `int()`.
 - Read files as bytes, never in text mode.
-
-## 6. M1-A: reference and fixtures
-
-| Task | Output | Done when |
-|---|---|---|
-| A1 | Folders, `.gitattributes`, Makefile | Golden v1 hashes unchanged |
-| A2 | `HAND_CALCULATIONS.md` | VPlan §3 values, rank table, boundary and nested examples worked by hand |
-| A3 | `refgen.py` | Reproduces golden v1 bytes and all four generator vectors |
-| A4 | Golden v2 (E04) | See below |
-| A5 | `oracle.py` | Matches golden v1, golden v2 and every hand value |
-| A6 | Curated cases (section 9) | Expected result written from the Spec first, then confirmed by the oracle |
-| A7 | `run.py`, `compare.py` | Self-tests reject each tampered result listed below |
-| A8 | `FINGERPRINTS.sha256`, `namespace_bindings.json` | Every fixture and recipe output listed |
-| **Gate A** | **Owner approves the freeze commit** | **No production code before this** |
-
-**Golden v2 (E04):** namespace `golden-gen-v2`, seed 42, 2 nodes × 3 observations, 10-second interval, base `2026-01-01T12:00:00.000000Z`, `region-1`/`core`, 20-second windows over [12:00:00, 12:00:40). Confirm that it has null and non-null samples, and that sorted ID order differs from delivery order. Compute it with `refgen.py`, then recompute every hash and generator integer with OpenSSL and `bc`. Record both sets before the owner approves it.
-
-**Harness behavior:** for each case, in this order:
-
-1. Check input and manifest against `FINGERPRINTS.sha256`. Fail if they differ, even if `np-eval` certifies.
-2. For normal profiles, compare the namespace tuple with `namespace_bindings.json`.
-3. Run `np-eval`; capture stdout, stderr and exit code.
-4. Parse stdout strictly: one object, no duplicate keys, no floats.
-5. Compare keys, types, values, array order and exit code with `expected.json`.
-
-**Harness self-tests** must reject: a number where a string is required, an unsorted array, an extra key, a missing key, a wrong exit code, truncated JSON, a crash, and a jointly replaced input and manifest.
+- With `-I`, Python does not add a script's own folder to the import path. `run.py` must add its folder explicitly. `unittest discover -s` does this by itself. Both behaviors were checked on this Mac.
+- Use compiled patterns and slices rather than one Python step per byte, or the largest cases will be very slow.
 
 ## 7. M1-B: generator and parser
 
-### 7.1 Why a hand-written scanner
+### 7.1 Tasks
 
-The approved contract needs behavior that a general JSON library does not offer directly:
+Entry: Gate A approval with its root digest, plus separate M1-B authorization.
 
-- Nesting limit of 32. `serde_json` uses 128.
-- First fault in byte order decides between depth and syntax (E01 step 2).
-- Decoded duplicate keys at any depth, reported after syntax.
-- Exact number text, so `1.0`, `-0` and 400-digit integers get the right reason.
+| Task | Needs | Work | Main checks |
+|---|---|---|---|
+| **B1** | Entry | Rust bootstrap (3.2); Go module; `make versions` | Versions, host, lockfile hash, features and licenses recorded |
+| **B2** | B1 | Go config validation, H(field), node and time grid | Four vectors; node order; bounds and overflow |
+| **B3** | B2 | Go encoders, strict arguments, publishing | V01 `G` rows; section 7.5 tests |
+| **B4** | B1 | Rust `scan`, `time`, `domain`, `digest` | V02 and V05 values; scanner tests |
+| **B5** | B4 | Rust `framing`, `source` | V04; caps; counting reader |
+| **B6** | B4, B5 | Rust `record` | Every V03 row: digest, reason and typed values |
+| **B7** | B4, B5 | Rust `manifest` | V18, E01 and PI-1 rows; opener test |
+| **B8** | B5–B7 | `np-eval` CLI, plus `result` for `run_error` output | E05; `run_error` cases end to end |
+| **B9** | B3, B6–B8 | Generator, parser and CLI mutants | Rows marked B in 9.4 |
+| **B10** | B5–B7 | `parse_profile` and memory measurements | Section 7.4 |
+| **Gate B** | B1–B10 | Evidence and new effort estimate | Owner approval before M1-C |
 
-The scanner is also good Rust practice: slices, lifetimes, enums and `Result`. `serde_json` is still used in tests to cross-check which documents are valid JSON.
+At Gate B, a valid snapshot cannot be evaluated yet. Until C5, `np-eval` handles that path by exiting 4 with a plain "not implemented" message and empty stdout. It must never print a made-up result.
 
-**Do not build a full JSON tree for the manifest.** A 128 MiB manifest filled with a tiny repeated value such as `0,` holds about 67 million values. At a typical 32 bytes per tree node that is about 2 GiB before vector growth, which puts the 4 GiB limit at risk. Instead, walk the same bytes several times:
+### 7.2 Why a hand-written scanner
 
-| Pass | E01 step | Work |
-|---|---|---|
-| 1 | 2 | Syntax, UTF-8 and depth in byte order; no allocation per value |
-| 2 | 2 | Duplicate decoded keys |
-| 3 | 3 | Object root, then list lengths |
-| 4 | 4 | Typed decoding, schema and scalar rules, window rules, then semantic checks |
+General JSON libraries do not directly give the behavior the contract needs: depth 32, first fault in byte order, decoded duplicate keys at any depth, and exact number text. A full JSON tree is also too large. About 67 million tiny values fit in 128 MiB; at 32 bytes per node that is about 2 GiB, and growing the vector can briefly need far more.
 
-**UTF-8 trap:** do not validate the whole manifest as UTF-8 first. A depth fault at byte 100 must win over a bad UTF-8 byte at 200.
+The scanner stays small. It is not a general JSON library:
 
-### 7.2 Tasks
+- one shared lexical walker over a byte slice, which yields tokens as spans (offset and length);
+- no JSON tree, no number conversion, and no public API outside the crate;
+- `serde_json` appears in tests only, to cross-check documents where both must agree.
 
-| Task | Work | Main tests |
-|---|---|---|
-| B1 | Install toolchain and fetch crates (approved in D2) | Versions recorded |
-| B2 | Go config validation, H(field), node and time grid | Four vectors; `node-9999` then `node-10000`; bounds and overflow |
-| B3 | Go encoders and `np-gen` CLI | Byte-identical golden v1 and v2; two runs identical |
-| B4 | Rust `scan`, `time`, `domain`, `digest` | V05 values; ID and payload vectors |
-| B5 | Rust `framing` | V04 at buffer sizes 1, 7 and 65536 bytes |
-| B6 | Rust `record` | Every VPlan V03 row, plus adjacent-category pairs |
-| B7 | Rust `manifest` | E01 controls (a)–(e); V18 cases |
-| B8 | `np-eval` CLI | Usage errors exit 4 with empty stdout |
-| **Gate B** | Re-estimate remaining effort; first memory measurement | Owner confirms before M1-C |
+### 7.3 Manifest phases (R04, R07)
 
-**Details that are easy to get wrong:**
+**Reading.** Read at most 134,217,729 bytes. The extra byte proves the cap was passed: stop and return `RESOURCE_LIMIT` with null hashes. A read error before that is `MANIFEST_IO` with null hashes. Only a successful end of file sets `manifest_sha256`.
 
-- **CR handling:** hold back one CR until the next byte is known. Drop it only if LF follows; otherwise it counts toward length and hash.
-- **Long lines:** keep hashing after 65,536 bytes without storing the rest.
-- **Input caps:** stop on the first byte past 256 MiB, or the first byte of record 100,001. Set `input_sha256` to null in both cases.
-- **Huge integers:** compare digit count, then digits. Never convert first.
-- **Go JSON:** write strings and numbers directly rather than with `encoding/json`, so key order and bytes are explicit.
+**Then run these phases in order. The first failing phase decides the reason.**
 
-### 7.3 Command lines
+| Phase | E01 step | Check | Failure |
+|---|---|---|---|
+| **1. Lexical** | 2 | Syntax, UTF-8, escapes, surrogate pairs and depth, all **inline in byte order** | Depth 33 → `RESOURCE_LIMIT`; any other fault → `MANIFEST_INVALID` |
+| **2. Duplicates** | 2 | Decoded duplicate keys in any object | `MANIFEST_INVALID` |
+| **3. Root and lengths** | 3 | Object root. Then match **decoded** top-level key names, and check **both** arrays independently, whatever their siblings look like | Non-object → `MANIFEST_INVALID`; length over 100,000 → `RESOURCE_LIMIT` |
+| **4a. Shape and single values** | 4 | Required and unknown keys, JSON types, each scalar on its own, and nullability set by `profile` | `MANIFEST_INVALID` |
+| **4b. Window range** | 4 | `start < end`, and both aligned to `window_us` | `MANIFEST_INVALID` |
+| **4c. Window count** | 4 | At most 100,000 windows | `RESOURCE_LIMIT` |
+| **4d. Meaning across fields** | 4 | Everything that relates two or more values | `MANIFEST_INVALID` |
+
+**The 4a / 4d boundary (PI-1).** 4a looks at one value at a time, plus the null-or-not rule for the three profile fields (`generator_version`, `seed`, `base_time`) and `generator_config`. 4d has everything else:
+
+| 4a | 4d |
+|---|---|
+| `node_count` and `observations_per_node` each 1..100000 | Their product at most 100,000 |
+| `packets_sent` and `packets_lost` each in range | `packets_lost <= packets_sent` |
+| `observed_at` and `interval_us` each in range | Interval start inside the event domain and the window range |
+| A hash is 64 lowercase hex digits | Recomputed `event_id` and `payload_hash` match; item ID equals embedded ID |
+| `dataset_id` is a valid identifier | Embedded `dataset_id` equals the manifest's |
+| `delivery_index` is canonical and 0..99999 | Indices unique and complete; IDs unique |
+| `expected_disposition` and `expected_reason` use known values; `event_id` is a hash or null | Reason and ID agree with the disposition; VALID, DUPLICATE and CONFLICT planning rules |
+| | Normal-profile grid: counts, node IDs, sequences, times, region and domain |
+
+The disposition row applies the approved PI-1 rule to a case the Errata does not name individually: E01 places planned-attempt consistency after the window count. It only matters when the same manifest also has too many windows.
+
+**A window-count trap:** compute the count with checked arithmetic after 4b. Never allocate the bucket list before 4c.
+
+**Row precedence is separate.** Rows use the eight reasons in Spec §2. A row at depth 33 is `INVALID_JSON`, not a run error. A row has a 65,536-byte cap, so the same walker handles it with small reused buffers.
+
+### 7.4 Memory design and measurement (R07)
+
+**Duplicate keys in bounded memory.** Phase 2 does not copy keys into hash sets:
+
+- Keep one vector of 8-byte key spans for all objects that are currently open. Each open object owns the tail segment of that vector.
+- When an object closes, sort its segment by decoded key bytes, compare neighbors, then truncate the segment. Closed siblings therefore keep nothing.
+- Compare escaped keys by decoding them on the fly, without allocating a string.
+
+The smallest object member takes 5 bytes (`"":0,`), so 128 MiB holds at most about 27 million keys. Their spans need about 205 MiB, or about 384 MiB while the vector doubles. This is a calculation, not a measurement. It introduces no extra limit on the wire format.
+
+**Other rules:**
+
+| Data | Bound |
+|---|---|
+| Manifest bytes | Held once, and dropped before the input is opened |
+| Long strings and numbers | Strings are decoded only up to the field's limit (64 bytes for an identifier), then rejected. Numbers are compared as spans. |
+| Hashes | Stored as 32 bytes, not 64-character strings |
+| Typed lists | Allocated only after phase 3 has proved at most 100,000 entries |
+| Input | One reused 64 KiB line buffer; an oversized line is hashed without being stored |
+| Result | Written through a buffered writer, never built as one string |
+
+**Gate B measurements.** The aggregator does not exist yet, so `parse_profile` runs only reading, parsing and framing. Run each under `/usr/bin/time -l`:
+
+1. Dense malformed manifest near 128 MiB: one object with as many short distinct keys as fit.
+2. Largest legal manifest: 100,000 logical entries and 100,000 attempts, with 64-character identifiers. By calculation this is about 94 MiB for a normal profile, so it fits under the cap.
+3. Small valid manifest padded to exactly 128 MiB.
+4. 256 MiB input without a newline.
+
+If any peak exceeds 2 GiB, stop and review the design before M1-C. That is half the approved 4 GiB ceiling, and leaves room for the harness. It is a warning level, not a new contract limit.
+
+### 7.5 Command lines (R08)
 
 ```text
 np-gen  --dataset-id ID --seed N (--base-time TS | --base-now)
@@ -211,198 +473,540 @@ np-eval --manifest PATH --input PATH
 
 | Exit | `np-eval` | `np-gen` |
 |---:|---|---|
-| 0 | complete | both files written |
+| 0 | complete | both files published |
 | 2 | conflicted | not used |
 | 3 | incomplete | not used |
 | 4 | run_error, usage error or output failure | any failure |
 
-- `np-eval` usage errors print a short message to stderr and nothing to stdout (E05).
-- Go's `flag` package exits 2 by default. Use `flag.ContinueOnError` and map failures to 4.
-- `np-gen` refuses to overwrite files. It validates everything, writes temporary files, then renames both. If the second rename fails, it removes the first output.
-- `--base-now` prints the resolved base to stderr. Replaying with `--base-time` must give identical bytes. Tests inject a fixed clock.
+**One strict argument policy for both programs.** Each has a small hand-written parser. Go's `flag` package is not used: even with `ContinueOnError` it accepts repeated flags, hexadecimal and octal numbers, signs and underscores, and ignores trailing arguments.
+
+- Only the form `--name value` is accepted. `--name=value`, `-name`, `--help` and `--` are unknown arguments.
+- The token after a value flag is always its value, even if it starts with `--`. This keeps legal identifiers such as `--x` usable, and `--seed --base-now` fails because `--base-now` is not a number.
+- These are usage errors: a repeated, unknown or missing flag; a flag with no value; any positional argument; both or neither of `--base-time` and `--base-now`.
+- Integers must match `0|[1-9][0-9]*` and be in range. `+1`, `-0`, `010`, `0x10`, `1_000` and `1.0` are errors.
+- Rust reads arguments as OS strings, so a path that is not UTF-8 cannot cause a panic.
+- Stderr names the flag from a fixed list and the kind of problem. It never repeats a supplied value.
+- `np-eval` prints nothing to stdout on a usage error (E05).
+
+**Publishing two files without overwriting.** `os.Rename` can replace an existing file, so it is not used:
+
+1. Validate all configuration and build both outputs. Reject equal paths, and reject paths that resolve to the same parent folder and file name.
+2. Create each temporary file with exclusive creation in its target's own folder. Write it, then check the write and close results.
+3. Publish the input with `os.Link(temp, target)`, then the manifest the same way. A hard link fails if the target exists, even if it appeared a moment ago.
+4. If the second link fails, remove the first target only if it is still the same file as our temporary. Exit 4.
+5. Remove both temporary files.
+
+- Existing bytes are never changed. On a case-insensitive disk, names that differ only by case fail at step 3, which is safe.
+- If the disk does not support hard links, exit 4. Do not fall back to rename.
+- **This is not one atomic operation.** Exit 0 is the only signal that the pair is complete. A kill or power loss can leave a temporary file, or an input without its manifest. The manifest is published last so that a lone manifest is not a normal result.
+
+**Tests for B3:** existing target for each output; target created between validation and publishing (injected); equal, relative-versus-absolute and symlinked-parent aliases; second publish fails (injected); existing bytes unchanged; no leftovers after an ordinary failure.
+
+**`--base-now`** resolves the clock once to a microsecond and prints it to stderr. The manifest still says `mode: "fixed"`. Tests inject a fixed clock.
+
+### 7.6 Details that are easy to get wrong
+
+- **CR handling:** hold back one CR until the next byte is known. Drop it only if LF follows; otherwise it counts toward length and hash. For CR CR LF, the first CR stays in the content.
+- **Long lines:** keep hashing after 65,536 bytes without storing the rest.
+- **Input caps:** stop on the first byte past 256 MiB, or the first byte of record 100,001, even if that byte is only LF. Set `input_sha256` to null in both cases.
+- **"Stop reading" and buffers:** after the byte that proves a cap is seen, make no further `read` call. Bytes already in the buffer may be there, but they are not parsed or hashed.
+- **Huge integers:** compare digit count, then digits. Never convert first.
+- **Go JSON:** write strings and numbers directly, so key order and bytes are explicit.
+- **Output:** handle errors from both `write_all` and `flush`. Never use `println!`, which panics on failure.
 
 ## 8. M1-C: reconciliation and aggregation
 
-| Task | Work | Main tests |
-|---|---|---|
-| C1 | Group valid attempts by ID across the whole file; assign dispositions | V02, V06, E02 |
-| C2 | Compare attempts and logical sets in both directions | V07 |
-| C3 | Status priority and certification | V08 table, V13 |
-| C4 | Windows, checked i128 sums, exact ratios, nearest rank | V09–V13 |
-| C5 | Normative result output | Golden v1 and v2 end to end |
-| C6 | Property tests | V14 |
-| C7 | Targeted mutants for C1–C5 | Section 9.2 |
-| **Gate C** | All curated cases pass | Owner confirms |
+| Task | Needs | Work | Main checks |
+|---|---|---|---|
+| **C1** | Gate B | Group valid attempts by ID across the whole file; assign dispositions | V02, V06, E02 |
+| **C2** | C1 | Compare attempts and logical sets in both directions | V07 |
+| **C3** | C2 | Status priority and certification | V08, V13 |
+| **C4** | C1 | Windows, checked `i128` sums, exact ratios, nearest rank | V09–V13 |
+| **C5** | C3, C4 | Full normative output; remove the "not implemented" path | Both goldens end to end |
+| **C6** | C5 | Property tests | V14 |
+| **C7** | C5 | Reconciliation and aggregation mutants | Rows marked C in 9.4 |
+| **Gate C** | C1–C7 | All `H` cases except large ones pass | Owner approval before M1-D |
 
-**Property tests (`proptest`):**
+**Property tests (`proptest`), with bounded sizes:**
 
 - Reordering attempts, with a remapped manifest, keeps the same aggregates.
-- Read buffer size never changes the result.
-- Fine-window sums equal coarse-window sums. Coarse ratios come from summed parts, and coarse percentiles from pooled samples.
-- Nearest rank matches a simple counting definition, and p99 is at least p95.
-- For arbitrary bytes, the scanner never panics.
+- Read size and processing segment size never change the result.
+- Fine-window sums equal coarse-window sums; coarse ratios come from summed parts and coarse percentiles from pooled samples.
+- Nearest rank matches a simple counting definition.
+- The scanner never panics on arbitrary bytes.
 
-**Arithmetic:** use `checked_add` and `checked_mul` on `i128`, and set `overflow-checks = true` in the release profile. Real input cannot overflow `i128`, so a unit test starts an accumulator near its maximum and expects `ARITHMETIC_ERROR`.
+**Replay:** commit the regression files `proptest` writes, print the seed on failure, and record the seed for the evidence run. At B1, confirm the exact seed setting for 1.12.0 and prove once, with a deliberately failing property on a scratch copy, that a recorded seed reproduces the failure.
 
-## 9. Verification map
+**Arithmetic:** use `checked_add` and `checked_mul` on `i128`, and set `overflow-checks = true` in the release profile. Real input cannot overflow `i128`, so a unit test starts an accumulator near its maximum and expects `ARITHMETIC_ERROR`. A second test checks that this error maps to exit 4 with both file hashes kept.
 
-### 9.1 Requirements to cases
+## 9. Verification matrix (R02)
 
-Every case records the V and E items it covers in `case.json`. The harness fails if any item has no case. "Recipe" means built in scratch at test time.
+### 9.1 How to read it
 
-| Item | Cases | Expected result | Spec / files |
-|---|---|---|---|
-| V01 | `golden-v1`, `golden-v2`, `replay-base`, `node-10000` (recipe), `binding-altered`, `pair-replaced` | Exact bytes; harness rejects the last two even though the evaluator certifies `pair-replaced` | §1 / `simulator`, harness |
-| V02 | `vectors-ds001`, `reordered-json`, `ingested-at-differs`, `payload-changed`, `timestamp-changed`, `old-id-new-tuple` | complete; DUPLICATE; DUPLICATE; conflicted; conflicted; IDENTITY_MISMATCH | §3 / `digest`, `record` |
-| V03 | One case per VPlan row, plus adjacent pairs | First applicable reason | §2 / `scan`, `record` |
-| V04 | `lf`, `crlf`, `no-final-lf`, `content-65536`, `content-65537`, `65536-crlf`, `65536-cr-eof`, `blank-line`, `empty-file`, `oversize-then-valid`, `lf-to-crlf-old-manifest` | Exact line hashes; last case incomplete with matching line hashes | §2 / `framing` |
-| V05 | `i64-max`, `i64-max-plus-1`, `digits-400`, `lost-gt-sent`, `leap-valid`, `leap-invalid`, `second-60`, `offset-time`, `time-ends`, `interval-underflow` | Accepted at bounds; DOMAIN_RANGE or FIELD_SHAPE outside | §2 / `domain`, `time` |
-| V06 + E02 | `xx-equivalent`, `x-plus-malformed`, `x-plus-malformed-wrong-reason`, `xxy`, `yxx`, `xxy-across-windows`, `two-conflicts` | 0; 0; 3; then 2 for each conflict case | §5, E02 / `reconcile` |
-| V07 | `reject-swapped-for-duplicate`, `content-altered`, `extra-equivalent`, `missing-equivalent`, `logical-missing` | incomplete, exact diagnostics | §5–6 / `reconcile` |
-| V08 | `all-invalid-planned`, `invalid-wrong-reason`, `conflict-planned`, `conflict-plus-missing`, `conflict-plus-hash`, `cap-after-conflict` (recipe) | VPlan status table | §5–6 / `reconcile`, `result` |
-| V09 | `start-1us-before`, `start-on-boundary`, `ends-on-boundary`, `spans-boundary` | Start decides the bucket | §6 / `aggregate` |
-| V10 | `weighted-loss`, `zero-sent` | 1/100; null | §6 / `aggregate` |
-| V11 | `ranks-n` for n = 0, 1, 19, 20, 21, 99, 100, 101; `null-vs-zero`; `repeated-samples` | Hand-calculated ranks | §6 / `aggregate` |
-| V12 | `two-max`, `three-max`, `adjacent-2p53` | Exact decimal strings | §6 / `aggregate` |
-| V13 | `empty-bucket`, `empty-logical`, `expected-out-of-range`, `actual-out-of-range`, `out-of-range-conflict`, `end-2099`, `start-2000` | 0; 0; 4; 3; 2; 0; 0 | §4–6 / `manifest`, `aggregate` |
-| V14 | Property tests plus `nested-fine`, `nested-coarse`, `permuted` | Same metrics; pooled percentiles | §6 / engine tests |
-| V15 | Mutants in 9.2 | Each fails its named case | harness |
-| V16 + E03 | See 9.3 | Row reason or run error as stated | §4, E01, E03 |
-| V17 | Format, lint, build, tests, owner exercise | Evidence package | section 10 |
-| V18 + E01 | Manifest cases for each rule in Spec §4; E01 controls (a)–(e) | Exact `run_error_reason` and hash nullability; input never opened | §4, E01 / `manifest` |
-| E04 | `golden-v2` | Exact bytes; sort mutant fails | §4 / `simulator` |
-| E05 | `usage-missing`, `usage-unknown`, `usage-duplicate` | Exit 4, empty stdout; harness rejects as a result | E05 / `cli` |
+Each row is one mandatory subcase. A V or E label is never credited by itself.
 
-To prove the input is never opened after a manifest rejection, V18 passes an input path that does not exist: the reason must stay `MANIFEST_INVALID` or `RESOURCE_LIMIT`, not `INPUT_IO`.
-
-### 9.2 Mutants
-
-`mutants.py` copies the source to scratch, applies one patch, builds it and runs the named cases. A mutant counts as caught only if it **builds, runs normally and gives a wrong answer** in the named case. A compile error or crash does not count.
-
-| Mutant | Must fail |
+| Column | Meaning |
 |---|---|
-| Average the per-row loss rates | V10, V14 |
-| Remove repeated samples; count null as a sample; rank off by one | V11, V14 |
-| Attribute by interval end; include the bucket end | V09 |
-| Last write wins; first write wins | V06 |
-| Drop earlier equivalent duplicates | V06, V08 |
-| Compare counts only; compare IDs only | V07 |
-| Ignore invalid rows | V07, V08 |
-| Wrong unit in the generator | V01 |
-| Convert counts through floating point; sum in i64 | V12 |
-| Skip the external fingerprint check; skip the namespace check (harness mutants) | V01 |
-| Skip manifest identity and hash checks | V18 |
-| Skip dataset validation; swap two reason checks | V03 |
-| Include CR in the CRLF line hash | V04 |
-| Skip the `expected_logical` sort | E04 golden v2 |
-| Usage error exits 2 | E05 |
-| Keep hashing after the attempt cap | E01 control (b) |
-| Check manifest shape before list length | E01 control (a) |
+| **ID** | Stable name, used in `COVERAGE.json` |
+| **Case** | Fixture or test. `case#label` is one labelled row inside a shared snapshot. |
+| **Kind** | `H` evaluator result, `G` generator output, `N` CLI non-result, `X` harness rejection, `R` Rust test, `T` Go test, `O` evidence reviewed by a person |
+| **Gate** | First gate where it must pass on **production** code. The expected value for every `H`, `G`, `N` and `X` row is frozen at Gate A. `N` rows use stubs at Gate A. |
 
-Afterwards, rerun the full suite on the unmodified source to prove a clean baseline.
+**Result shorthand.** Every `H` row compares the whole result object, not just the parts named.
+
+| Code | Meaning |
+|---|---|
+| `OK0` | complete, certified, aggregates present, exit 0 |
+| `INC3` | incomplete, not certified, aggregates null, exit 3 |
+| `CON2` | conflicted, not certified, aggregates null, exit 2 |
+| `RE4(reason; M, I)` | run_error, not certified, reconciliation and aggregates null, exit 4. M and I say whether the manifest and input hashes are `full` or `null`. `dataset_id` is null unless the manifest was accepted. |
+
+**Variants are counted one by one.** When a row lists several cases, labels or variants, each gets its own entry in `COVERAGE.json`, such as `V18-10/gap` and `V18-10/duplicate`. "Missing and unknown in each" means one entry for every combination.
+
+**Coverage check.** `run.py coverage --gate A|B|C|D` fails, naming the ID, when a row due by that gate has no case, no labelled row, or no passing named test. Removing a row from `COVERAGE.json` changes the approval root. Rust and Go results are read from test output by exact test name, so a deleted or ignored test is a failure.
+
+At Gate B, before the full evaluator exists, Rust tests read the frozen `expected.json` and compare each row's digest and reason. Gate C compares the whole result.
+
+Shared snapshots keep the file count down: one planned-INVALID snapshot can hold many bad rows and still be `OK0`, because each row's exact reason is planned and compared.
+
+### 9.2 Matrix
+
+**V01: generation, namespaces and acceptance**
+
+| ID | Case | Kind | Gate | Exact observation |
+|---|---|---|---|---|
+| V01-01 | `gen-golden-v1` | G | B | Both files equal golden v1 bytes; no `ingested_at` |
+| V01-02 | `gen-golden-v2` | G | B | Both files equal golden v2 bytes |
+| V01-03 | `gen-repeat` | G | B | Two runs with the same arguments give identical files |
+| V01-04 | `base_now_replay` | T | B | Fixed clock with `--base-now`, then `--base-time` with the recorded base: identical bytes, `mode` is `fixed` |
+| V01-05 | `vectors` | T | B | All four generator vectors, seeds 0 and 42, all fields |
+| V01-06 | `gen-namespace-only` | G | B | Only `dataset_id` differs from golden v2: every event ID differs, every generated measure is equal |
+| V01-07 | `gen-node-10000` (recipe) | G | B | `node-9999` is followed by `node-10000`; exact file hashes |
+| V01-08 | `golden-v1`, `golden-v2` | H | C | `OK0` |
+| V01-09 | `pair-replaced` | X | C | Same namespace tuple as golden v1, one measure changed, all hashes consistent. Evaluator alone: `OK0`. Harness: `FINGERPRINT`. |
+| V01-10 | `binding-altered` | X | C | Seed 43 in namespace `golden-gen-v1`, with its own correct pinned bytes. Evaluator alone: `OK0`. Harness: `NAMESPACE_BINDING`. |
+| V01-11 | `expected-altered` | X | A | `FINGERPRINT` |
+| V01-12 | `approval-altered` | X | A | The V01-09 pair and its own correct result replace golden v1, and the fingerprint table is edited to match. Everything agrees internally; harness: `APPROVAL_ROOT`. |
+| V01-13 | `gen-invalid-config` | N | B | Product over 100,000; interval start outside window; time overflow: exit 4, no file published |
+
+**V02: identity and typed equality**
+
+| ID | Case | Kind | Gate | Exact observation |
+|---|---|---|---|---|
+| V02-01 | `vectors-ds001` | H, R | B/C | Both published event IDs and payload hashes; `OK0` |
+| V02-02 | `reordered-json` | H | C | Same values, different key order: VALID, DUPLICATE; same payload hash |
+| V02-03 | `ingested-at-differs` | H | C | Only `ingested_at` differs: VALID, DUPLICATE |
+| V02-04 | `payload-changed` | H | C | `CON2`, two payload hashes |
+| V02-05 | `timestamp-changed` | H | C | Only `observed_at` differs: `CON2` |
+| V02-06 | `old-id-new-tuple` | H | C | `INVALID` / `IDENTITY_MISMATCH`, null ID |
+
+**V03: row reasons.** All rows are planned INVALID in shared `OK0` snapshots, next to one valid row. Each fault sits in an otherwise legal record. Rust checks digest and reason at Gate B; the full result is compared at Gate C.
+
+| ID | Case and labels | Expected reason |
+|---|---|---|
+| V03-01..09 | `v03-json`: `#bom`, `#utf16`, `#bad-utf8`, `#bad-escape`, `#lone-surrogate`, `#nan`, `#infinity`, `#syntax-error`, `#leading-zero` | INVALID_JSON |
+| V03-10..13 | `v03-json`: `#root-array`, `#root-scalar`, `#blank`, `#trailing-bytes` | INVALID_JSON |
+| V03-14 | `v03-json#depth-33` | INVALID_JSON |
+| V03-15..17 | `v03-keys`: `#plain-duplicate`, `#escaped-duplicate` (`"bytes\u005fdelta"`), `#nested-escaped-duplicate` in an unknown field | DUPLICATE_KEY |
+| V03-18..22 | `v03-version`: `#missing`, `#null`, `#string-1`, `#1.0`, `#1e0` | SCHEMA_VERSION |
+| V03-23..28 | `v03-shape`: `#missing-field`, `#unknown-field`, `#wrong-case`, `#wrong-type`, `#null-ingested-at`, `#null-required` | FIELD_SHAPE |
+| V03-29..32 | `v03-shape`: `#minus-zero`, `#negative`, `#fraction`, `#exponent` | FIELD_SHAPE |
+| V03-33 | `v03-shape#depth-32` (unknown nested field; depth itself is legal) | FIELD_SHAPE |
+| V03-34..36 | `v03-domain`: `#digits-400`, `#digits-5000`, `#bad-identifier` | DOMAIN_RANGE |
+| V03-37..38 | `v03-domain`: `#bad-stream`, `#bad-ingested-at` | DOMAIN_RANGE |
+| V03-39..41 | `v03-identity`: `#wrong-id`, `#short-id`, `#uppercase-id` | IDENTITY_MISMATCH |
+| V03-42 | `v03-identity#foreign-valid` (fully valid row, other dataset) | DATASET_MISMATCH |
+
+| ID | Two faults in one row (`v03-pairs`) | Expected reason |
+|---|---|---|
+| V03-50 | Oversized + invalid UTF-8 | LINE_TOO_LARGE |
+| V03-51, 52 | Bad escape + duplicate key; depth 33 + duplicate key | INVALID_JSON |
+| V03-53, 54 | Duplicate key + wrong version; duplicate key + missing field | DUPLICATE_KEY |
+| V03-55..57 | Version `"1"`, `1.0` and missing, each + unknown field | SCHEMA_VERSION |
+| V03-58..60 | `-0`, `-1` and `1e0`, each + wrong ID | FIELD_SHAPE |
+| V03-61 | `-1` in one field + 400 digits in another | FIELD_SHAPE |
+| V03-62, 63 | Lost > sent + wrong ID; 400 digits + wrong ID | DOMAIN_RANGE |
+| V03-64 | Wrong ID + other dataset | IDENTITY_MISMATCH |
+
+**V04: framing**
+
+| ID | Case | Kind | Gate | Exact observation |
+|---|---|---|---|---|
+| V04-01 | `lf`, `crlf`, `no-final-lf` | H, R | B/C | Same line digests; different file hashes; exact attempt count; `OK0` each |
+| V04-02 | `empty-file` | H | C | Zero attempts; `OK0` with empty buckets |
+| V04-03 | `blank-line` | H | C | One attempt, INVALID_JSON, digest of empty content |
+| V04-04 | `content-65536`, `65536-crlf` | H, R | B/C | Both VALID; the CR is not counted or hashed |
+| V04-05 | `content-65537` | H, R | B/C | LINE_TOO_LARGE; digest covers all 65,537 bytes; `OK0` when planned |
+| V04-06 | `65536-cr-eof` | H, R | B/C | LINE_TOO_LARGE; the final CR is counted and hashed |
+| V04-07 | `mid-line-cr` | H, R | B/C | CR between JSON tokens: VALID; digest includes it |
+| V04-08 | `cr-cr-lf` | H, R | B/C | VALID; digest includes the first CR only |
+| V04-09 | `oversize-then-valid` | H | C | LINE_TOO_LARGE, then VALID with index 1 |
+| V04-10 | `lf-to-crlf-old-manifest` | H | C | Every attempt `matched=true`, `input_sha256_matched=false`, `INC3` |
+| V04-11 | `chunk_sizes` | R | B | All cases above are identical at read sizes 1, 7 and 65,536 |
+
+**V05: numbers and times**
+
+| ID | Case and labels | Kind | Gate | Exact observation |
+|---|---|---|---|---|
+| V05-01 | `v05-valid#above-2p53`, `#i64-max` | H, R | B/C | VALID; exact typed value |
+| V05-02 | `v05-valid#leap-day` | H, R | B/C | 2028-02-29 VALID |
+| V05-03 | `v05-valid#earliest` | H, R | B/C | Interval start exactly 2000-01-01T00:00:00.000000Z, observed later: VALID |
+| V05-04 | `v05-valid#latest` | H, R | B/C | Observed 2099-12-31T23:59:59.999999Z: VALID |
+| V05-05 | `v05-invalid#i64-max-plus-1`, `#lost-gt-sent`, `#interval-underflow` | H, R | B/C | DOMAIN_RANGE |
+| V05-06 | `v05-invalid#bad-leap-day`, `#second-60`, `#offset`, `#before-2000`, `#after-2099` | H, R | B/C | DOMAIN_RANGE |
+| V05-07 | `v05-invalid#negative`, `#fraction`, `#exponent` | H, R | B/C | FIELD_SHAPE, as the lexical contrast |
+
+**V06 and E02: duplicates and conflicts**
+
+| ID | Case | Kind | Gate | Exact observation |
+|---|---|---|---|---|
+| V06-01 | `xx-equivalent` | H | C | VALID, DUPLICATE; one observation; `OK0` |
+| V06-02 | `x-plus-malformed` | H | C | Second row INVALID / DOMAIN_RANGE, null ID; one observation; `OK0` |
+| V06-03 | `x-plus-malformed-wrong-reason` | H | C | Same input, only the planned reason differs: `INC3` |
+| V06-04, 05 | `xxy`, `yxx` | H | C | All three CONFLICT; two sorted hashes; `CON2` |
+| V06-06, 07 | `xxy-across-windows`, `yxx-across-windows` | H | C | Versions fall in different windows, both orders: same as above |
+| V06-08 | `xxy_yxx_segments` | R | C | Both orders with a segment boundary at every position: same result |
+| V06-09 | `two-conflicts` | H | C | Both IDs reported, sorted; each hash list sorted |
+
+**V07: attempt and logical comparison.** All are `INC3`. Except in V07-09, `input_sha256` matches the actual file, so the result cannot be `INC3` just because the file hash differs.
+
+| ID | Case | Kind | Gate | Exact observation |
+|---|---|---|---|---|
+| V07-01 | `reject-swapped-for-duplicate` | H | C | Equal totals; the two changed indexes have `matched=false`; INVALID side has null ID |
+| V07-02 | `logical-content-only` | H | C | Input hash and every attempt match. Only `logical_content_mismatches` has the ID. |
+| V07-03 | `extra-equivalent` | H | C | Extra index has `expected=null` |
+| V07-04 | `missing-equivalent` | H | C | Missing index has `actual=null` |
+| V07-05 | `logical-missing` | H | C | ID in `missing_logical_ids` only |
+| V07-06 | `logical-unexpected` | H | C | Extra in-window ID in `unexpected_logical_ids` only |
+| V07-07 | `equal-count-substitution` | H | C | Same counts; one ID missing and a different one unexpected |
+| V07-08 | `sorted-diagnostics` | H | C | Several IDs in each list, planned out of order: lists sorted |
+| V07-09 | `raw-content-altered` | H | C | Same ID, changed bytes: digest differs, `matched=false`, ID in `logical_content_mismatches` |
+
+**V08: status priority**
+
+| ID | Case | Kind | Gate | Exact observation |
+|---|---|---|---|---|
+| V08-01 | `all-invalid-planned` | H | C | `OK0` with empty logical set |
+| V08-02 | `invalid-wrong-reason` | H | C | `INC3` |
+| V08-03 | `conflict-planned` | H | C | Every attempt matched, still `CON2` |
+| V08-04 | `conflict-planned-not-actual` | H | C | Two equivalent rows planned as CONFLICT: `INC3` |
+| V08-05 | `hash-mismatch-only` | H | C | `INC3` |
+| V08-06, 07 | `conflict-plus-missing`, `conflict-plus-hash` | H | C | `CON2`; the mismatch is still reported |
+| V08-08 | `cap-after-conflict` (recipe) | H | C | `RE4(RESOURCE_LIMIT; full, null)` |
+| V08-09 | `io_after_conflict` | R | C | Reader fails after conflicting rows: `RE4(INPUT_IO; full, null)` |
+| V08-10 | `no_status_before_eof` | R | C | No status is produced before end of file |
+
+**V09–V13: metrics**
+
+| ID | Case | Kind | Gate | Exact observation |
+|---|---|---|---|---|
+| V09-01 | `start-1us-before`, `start-on-boundary` | H | C | Whole row in the earlier, then the later bucket; the other bucket is zero |
+| V09-02 | `worked-boundary` | H | C | Ends 12:01:00 → 12:00 bucket; starts 12:01:00 → 12:01 bucket |
+| V09-03 | `spans-boundary` | H | C | All counts and the sample in the start bucket only |
+| V10-01 | `worked-base` | H | C | VPlan §3: 330, 100, 10; loss `10/100` **unreduced**; mean `50/2`; p95 = p99 = 40 |
+| V10-02 | `worked-loss` | H | C | Loss `1/100` |
+| V10-03 | `weighted-loss` | H | C | 10/1 and 90/0: `1/100`, not 5% |
+| V10-04 | `zero-sent` | H | C | `packet_loss` is null |
+| V11-01..08 | `ranks-n`, n = 0, 1, 19, 20, 21, 99, 100, 101 | H | C | Hand-calculated p95, p99, count, sum and mean; all null at n = 0 |
+| V11-09 | `null-vs-zero` | H | C | Null is not a sample; zero is |
+| V11-10 | `repeated-samples` | H | C | Nineteen 1s and one 100: p95 = 1, p99 = 100, count 20 |
+| V12-01 | `two-max` | H | C | `18446744073709551614` |
+| V12-02 | `three-max` | H | C | `27670116110564327421` |
+| V12-03 | `adjacent-2p53` | H | C | Values either side of 2^53 stay distinct in sums and ranks |
+| V13-01 | `empty-bucket` | H | C | Zero counts, null ratios and ranks, `coverage` complete |
+| V13-02 | `empty-logical` | H | C | Planned INVALID rows only: `OK0`, all buckets empty |
+| V13-03 | `expected-out-of-range` | H | B | `RE4(MANIFEST_INVALID; full, null)` |
+| V13-04 | `actual-out-of-range` | H | C | `INC3`; ID in `out_of_range_logical_ids` and `unexpected_logical_ids` |
+| V13-05 | `out-of-range-conflict` | H | C | `CON2`; ID also in the out-of-range list |
+| V13-06 | `end-2099` | H | C | Last minute bucket ends 2100-01-01T00:00:00.000000Z |
+| V13-07 | `start-2000` | H | C | 7-hour windows: the bucket starts **1999-12-31T18:00:00.000000Z**. Shorter common windows align to 2000 exactly and would not test this. |
+
+**V14: same facts, different arrangement**
+
+| ID | Case | Kind | Gate | Exact observation |
+|---|---|---|---|---|
+| V14-01 | `permuted` | H | C | Same aggregates as `worked-base`; different attempt provenance |
+| V14-02 | `segments` | R | C | Same result at several read and segment sizes |
+| V14-03 | `nested-fine`, `nested-coarse` | H | C | [1,100] with loss 1/10 and [2,3,4] with loss 0/90, plus one null-latency row and one empty bucket. Coarse: loss `1/100`, p95 = p99 = 100, five samples. |
+| V14-04 | `nested-repeated` | H | C | [1,1,100] keeps three samples |
+| V14-05 | `prop_*` | R | C | Properties in section 8 |
+
+**V15** is section 9.4. **V16, E01 and E03** are section 9.3. **E02** is covered by V06-01 to V06-07, and **E03** by V16-01, V16-02 and V16-06; `COVERAGE.json` tags those entries with both labels.
+
+**V17: build and learning**
+
+| ID | Evidence | Kind | Gate | Exact observation |
+|---|---|---|---|---|
+| V17-01 | `make versions lint test build` | O | B, C, D | Exit 0; versions match pins |
+| V17-02 | Clean offline checkout | O | B, D | Build, test and lint pass with no network |
+| V17-03 | Learning notes | O | D | Topics in section 11 |
+| V17-04 | Owner defect exercise | O | D | Failing case, explanation, fix and new test |
+
+**V18: manifest rules.** Unless stated, every row is `RE4(MANIFEST_INVALID; full, null)` at Gate B. Each is one small fixture that differs from a valid manifest in one way.
+
+| ID | Family | Variants |
+|---|---|---|
+| V18-01 | Top-level keys | missing, unknown, duplicate, escaped duplicate |
+| V18-02 | Nested keys: `generator_config`, logical item, `business_content`, attempt item | missing and unknown in each; `ingested_at` in `business_content` |
+| V18-03 | Version and profile | version `2`, `"1"`, `1.0`; unknown profile |
+| V18-04 | Nullability | each of the four generator fields null in normal; non-null in curated; null elsewhere |
+| V18-05 | Decimal strings | number instead of string; `"01"`, `"+1"`, `"-1"`, `""`; over the bound |
+| V18-06 | Scalars | bad identifier; hash with 63 digits; uppercase hash; bad timestamp; wrong `mode` |
+| V18-07 | Window range | start = end; reversed; start unaligned; end unaligned; outside the analytical range |
+| V18-08 | Embedded identity | wrong `event_id`; wrong `payload_hash`; item ID differs from embedded ID; other dataset |
+| V18-09 | Logical set | duplicate ID; interval start before and at the end of the range; lost > sent |
+| V18-10 | Attempt indexes | gap; duplicate; not starting at 0 |
+| V18-11 | Attempt plan | logical ID without VALID; two VALID; DUPLICATE before VALID; VALID without a logical entry; one lone CONFLICT; CONFLICT with a logical entry; CONFLICT with VALID; INVALID with an ID; INVALID without a reason; VALID with a reason |
+| V18-12 | Normal profile | product over 100,000; wrong counts; wrong node ID, sequence, time, region, domain or interval; planned DUPLICATE |
+| V18-13 | Encoding | BOM; invalid UTF-8; lone surrogate; `NaN`; trailing bytes; array root |
+| V18-14 | **Accepted** controls | curated manifest with other key order and whitespace; attempts listed out of order: `OK0` (Gate C) |
+| V18-15 | **Inaccurate but valid** | correct embedded hash for content that differs from the input: `INC3`, not a run error (Gate C; same shape as V07-02) |
+| V18-16 | `manifest_rejection_never_opens_input` (R, Gate B) | For **every** rejected manifest in the frozen set, the injected opener counts zero input opens |
+
+**E04 and E05**
+
+| ID | Case | Kind | Gate | Exact observation |
+|---|---|---|---|---|
+| E04-01 | Hand and `refgen.py` derivations | O | A | Byte-equal; both recorded before the freeze |
+| E04-02 | Golden v2 properties | O | A | Null and non-null samples, several buckets, sorted order differs from delivery order |
+| E04-03 | `gen-golden-v2` with the sort mutant (M06) | G | B | M06 is caught: manifest bytes differ |
+| E05-01 | `usage-none`, `usage-missing-flag`, `usage-missing-value` | N | B | Exit 4, stdout empty, stderr sanitized |
+| E05-02 | `usage-unknown`, `usage-positional`, `usage-duplicate`, `usage-equals-form` | N | B | Same |
+| E05-03 | `gen-usage`: E05-01 and 02 variants, noncanonical integers, both and neither base flags | N | B | Same; no file published |
+| E05-04 | `xxy` | H | C | A real conflict still exits 2 with exact JSON |
 
 ### 9.3 Limits and failures (V16, E01, E03)
 
-| Case | Built as | Expected |
-|---|---|---|
-| 65,537-byte row, or row depth 33, planned | Fixture recipe | Row INVALID; complete; exit 0 |
-| Exactly 100,000 attempts; exactly 100,000 windows | Recipe | complete; compared with the oracle |
-| 100,001 attempts | Recipe | RESOURCE_LIMIT; input hash null |
-| Input of exactly 256 MiB; of 256 MiB + 1 byte with no newline | Sparse file: one oversized row | Row LINE_TOO_LARGE with a full input hash; RESOURCE_LIMIT with a null input hash |
-| Manifest at 128 MiB; at 128 MiB + 1 | Valid manifest padded with spaces | Accepted; RESOURCE_LIMIT with null hashes |
-| 100,001 list items; 100,001 windows | Recipe | RESOURCE_LIMIT; manifest hash present |
-| Manifest depth 33 before, and after, a syntax fault | Small fixture | RESOURCE_LIMIT; MANIFEST_INVALID |
-| Manifest or input missing | Path that does not exist | MANIFEST_IO; INPUT_IO |
-| Read failure partway through | Unit test with a failing reader | INPUT_IO; input hash null |
-| Output failure | stdout is a pipe whose read end is already closed | Exit 4; harness rejects |
+| ID | Case | Kind | Gate | Expected |
+|---|---|---|---|---|
+| V16-01 | Row of 65,537 bytes, planned | H | C | Row LINE_TOO_LARGE; `OK0` (V04-05) |
+| V16-02 | Row depth 32, then 33, planned | H | C | FIELD_SHAPE, then INVALID_JSON; `OK0` |
+| V16-03 | Exactly 100,000 attempts and logical entries (recipe) | H | D | `OK0`, equal to the oracle |
+| V16-04 | 100,001 short input records (recipe) | H | B | `RE4(RESOURCE_LIMIT; full, null)` — E01 control (b) |
+| V16-05 | 100,000 records, then a single extra LF (recipe) | H | B | Same as V16-04. With only the final LF of record 100,000, no cap error. |
+| V16-06 | Input of exactly 256 MiB with no newline; its one oversized row is planned (recipe) | H | D | `OK0`, full input hash |
+| V16-07 | Input of 256 MiB + 1 byte with no newline (recipe) | H | B | `RE4(RESOURCE_LIMIT; full, null)` |
+| V16-08 | Manifest of exactly 128 MiB, padded (recipe) | H | D | `OK0` |
+| V16-09 | Manifest of 128 MiB + 1 (recipe) | H | B | `RE4(RESOURCE_LIMIT; null, null)` — E01 control (d) |
+| V16-10 | 100,001 `expected_attempts`; item 0 lacks `raw_line_sha256` (recipe) | H | B | `RE4(RESOURCE_LIMIT; full, null)` — E01 control (a) |
+| V16-11 | 100,001 `expected_logical` (recipe) | H | B | Same |
+| V16-12 | V16-10 with key `"expected\u005fattempts"` (recipe) | H | B | Same |
+| V16-13 | `expected_logical` is a number, and 100,001 `expected_attempts` (recipe) | H | B | Same |
+| V16-14 | Exactly 100,000 windows (recipe) | H | D | `OK0`, equal to the oracle |
+| V16-15 | 100,001 windows, everything else legal | H | B | `RE4(RESOURCE_LIMIT; full, null)` |
+| V16-16 | Manifest depth 33, then a syntax fault | H | B | `RE4(RESOURCE_LIMIT; full, null)` — E01 control (c) |
+| V16-17 | Syntax fault, then depth 33 | H | B | `RE4(MANIFEST_INVALID; full, null)` |
+| V16-18 | Lone surrogate, then depth 33 | H | B | Same as V16-17 |
+| V16-19 | Manifest depth 32 in an unknown field | H | B | `RE4(MANIFEST_INVALID; full, null)`, not a limit |
+| V16-20 | Malformed manifest within the cap | H | B | `RE4(MANIFEST_INVALID; full, null)` — E01 control (e) |
+| V16-21 | Manifest path missing; input path missing (recipe, `absent`) | H | B | `RE4(MANIFEST_IO; null, null)`; `RE4(INPUT_IO; full, null)` with the dataset ID |
+| V16-22 | `manifest_read_fails_partway` | R | B | `RE4(MANIFEST_IO; null, null)` |
+| V16-23 | `input_read_fails_partway` | R | B | `RE4(INPUT_IO; full, null)` |
+| V16-24 | `no_read_after_cap` for attempts, input bytes and manifest bytes | R | B | Counting reader sees **no `read` call** after the byte that proves the cap, at read sizes 1 and 65,536 |
+| V16-25 | `accumulator_overflow` | R | C | Typed `ARITHMETIC_ERROR`; maps to exit 4, both hashes kept |
+| V16-26 | `stdout-closed-pipe`, with a normal-stdout control | N | C | Control: `OK0`. Closed pipe: exit exactly 4, not a signal, no accepted result |
+| V16-27 | `stdout-closes-midway`: reader closes after the first bytes of a large result (recipe) | N | D | Exit 4; partial content is allowed and rejected |
 
-**Output failure trap:** macOS has no `/dev/full`, and closing stdout (`>&-`) proves nothing: Rust reopens it as `/dev/null` and also treats a bad stdout descriptor as success. Use a closed pipe, and handle errors from both `write_all` and `flush`. Never use `println!`, which panics on failure.
+**PI-1 phase controls.** All use small manifests, because 100,001 windows need only a small `window_us`. Gate B.
 
-## 10. Commands and evidence
+| ID | 100,001 aligned windows, plus | Expected | Same fault with few windows |
+|---|---|---|---|
+| E01-01 | `node_count` 2 × `observations_per_node` 50001 | `RESOURCE_LIMIT` | `MANIFEST_INVALID` |
+| E01-02 | `packets_lost > packets_sent` in `business_content` | `RESOURCE_LIMIT` | `MANIFEST_INVALID` |
+| E01-03 | Interval start underflow | `RESOURCE_LIMIT` | `MANIFEST_INVALID` |
+| E01-04 | Well-formed but wrong `payload_hash` | `RESOURCE_LIMIT` | `MANIFEST_INVALID` |
+| E01-05 | INVALID attempt with an `event_id` | `RESOURCE_LIMIT` | `MANIFEST_INVALID` |
+| E01-06 | `payload_hash` with 63 digits | `MANIFEST_INVALID` | — |
+| E01-07 | `node_count` of `"0"` | `MANIFEST_INVALID` | — |
+| E01-08 | Range unaligned, otherwise over the cap | `MANIFEST_INVALID` | — |
+| E01-09 | Range reversed | `MANIFEST_INVALID` | — |
+
+Every row has exit 4, a full manifest hash, a null input hash and a null dataset ID.
+
+**Output failure trap.** macOS has no `/dev/full`, and closing stdout (`>&-`) proves nothing: Rust reopens it as `/dev/null`. The harness creates a pipe, closes the read end **before** starting the program, and passes the write end as stdout.
+
+### 9.4 Mutants (V15)
+
+**Rules.** `mutants.py` works on one mutant at a time in a fresh scratch copy: run the unmodified detector and require a pass, apply one patch, build, then run the detector again.
+
+- A mutant is **caught** only if it builds, ends normally, and the **named field** has the **recorded wrong value**.
+- A compile error, panic, signal, timeout or patch that does not apply is a failure of the mutant, not a catch.
+- `map.json` records the target, patch, case or test, field, correct value and mutated value. The wrong value is worked out from the mutation, then confirmed.
+- Go, Rust and Python mutants use their own build steps.
+- At Gate B, a Rust mutant whose case needs the full evaluator (M07 to M11) is detected by the library test for the same frozen case.
+- After the last mutant, the full suite reruns on the unmodified source.
+
+| ID | Target | Mutant | Detector | What changes | Gate |
+|---|---|---|---|---|---|
+| M01 | Harness | Skip fingerprint check | V01-09 | `FINGERPRINT` → accepted | A |
+| M02 | Harness | Skip namespace check | V01-10 | `NAMESPACE_BINDING` → accepted | A |
+| M03 | Harness | Skip approval root check | V01-12 | `APPROVAL_ROOT` → accepted | A |
+| M04 | Harness | Compare with plain `==` | `true` for `1` self-test | rejected → accepted | A |
+| M05 | Go | Write `interval_us` in milliseconds in **both** files (shared wrong unit) | V01-01 | input and manifest bytes; still exits 0 | B |
+| M06 | Go | Skip the `expected_logical` sort | V01-02 | manifest bytes | B |
+| M07 | Rust | Skip dataset check | V03-42 | reason DATASET_MISMATCH → row VALID | B |
+| M08 | Rust | Swap DOMAIN_RANGE and IDENTITY_MISMATCH | V03-62 | reason | B |
+| M09 | Rust | Swap SCHEMA_VERSION and FIELD_SHAPE | V03-55 | reason | B |
+| M10 | Rust | Include CR in the CRLF line hash | V04-01 `crlf` | `raw_line_sha256` | B |
+| M11 | Rust | Skip identity and hash checks in the manifest | V18-08 | `MANIFEST_INVALID` → accepted | B |
+| M12 | Rust | Check shape before list length | V16-10 | `RESOURCE_LIMIT` → `MANIFEST_INVALID` | B |
+| M13 | Rust | Check the product before window count | E01-01 | `RESOURCE_LIMIT` → `MANIFEST_INVALID` | B |
+| M14 | Rust | After the attempt cap, hash to the end and output the hash | V16-04 | `input_sha256` null → hash | B |
+| M15 | Rust | After the attempt cap, read to the end but still output null | V16-24 | read calls after the cap: 0 → more than 0 | B |
+| M16 | Rust | Open the input before checking the manifest, and ignore the error | V18-16 | opens: 0 → 1 | B |
+| M17 | Rust | Usage error exits 2 | E05-01 | exit 4 → 2 | B |
+| M18 | Rust | Last write wins | V06-04 | `CON2` → not conflicted | C |
+| M19 | Rust | First write wins | V06-05 | `CON2` → not conflicted | C |
+| M20 | Rust | Keep only the latest equivalent copy | V06-01 | VALID, DUPLICATE → reversed | C |
+| M21 | Rust | Compare counts only | V07-07 | `INC3` → `OK0` | C |
+| M22 | Rust | Compare logical IDs only | V07-02 | `INC3` → `OK0` | C |
+| M23 | Rust | Ignore invalid rows | V08-01, V07-01 | `attempt_counts.invalid` and rows | C |
+| M24 | Rust | Use interval end for the bucket | V09-02 | bucket counts | C |
+| M25 | Rust | Treat the bucket end as inclusive | V09-01 `start-on-boundary` | bucket counts | C |
+| M26 | Rust | Average the loss rates | V10-03, V14-03 | ratio | C |
+| M27 | Rust | Remove repeated samples | V11-10 | p95 1 → 100; count 20 → 2 | C |
+| M28 | Rust | Count null as a zero sample | V11-09, V14-03 | `sample_count` | C |
+| M29 | Rust | Rank off by one | V11-04 (n = 20) | p95 or p99 | C |
+| M30 | Rust | Convert counts through `f64` | V12-03 | sum | C |
+| M31 | Rust | Sum with `i64::wrapping_add` | V12-01 | `18446744073709551614` → `-2` | C |
+
+- **M31** uses `wrapping_add` on purpose. Plain `+` would panic under `overflow-checks`, and a panic is not a catch.
+- **M14 and M15** are separate because a program that keeps reading but still prints null looks correct from outside.
+
+## 10. Commands, resources and evidence
+
+### 10.1 Commands
+
+`PY` is `/opt/homebrew/bin/python3.14 -I -B`. Rust commands run with the toolchain in 3.2 and use `--manifest-path engine/Cargo.toml --locked --offline`.
 
 | Command | Runs | Success |
 |---|---|---|
-| `make verify-approved` | `shasum -a 256 -c tests/approved/FINGERPRINTS.sha256` | All OK |
-| `make lint` | `gofmt -l`, `go vet ./...`, `cargo fmt --check`, `cargo clippy --locked --offline --all-targets -- -D warnings` | No output from `gofmt`; all exit 0 |
-| `make test-go` | `go test ./...` in `simulator/` | Exit 0 |
-| `make test-rust` | `cargo test --locked --offline` in `engine/` | Exit 0 |
-| `make build` | `go build` and `cargo build --release --locked --offline`, both to `build/` | Exit 0 |
-| `make test-oracle` | `python3.14 -I -m unittest discover -s tests/reference`, then the same for `tests/harness` | Exit 0 |
-| `make verify` | Harness over all committed and small recipe cases | All pass; coverage complete |
+| `make versions` | Compare Go, Python and (from M1-B) Rust with the pins | All equal |
+| `make verify-approved` | The two shell commands below | Root equal; all files OK |
+| `make lint` | `gofmt -l`, `go vet ./...`, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` | No `gofmt` output; all exit 0 |
+| `make test-go` | `go -C simulator test ./...` | Exit 0 |
+| `make test-rust` | `cargo test` | Exit 0 |
+| `make build` | `go -C simulator build -o ../build/np-gen ./cmd/np-gen`; `cargo build --release`; copy `engine/target/release/np-eval` to `build/np-eval` | Both files are arm64 |
+| `make test-oracle` | `$PY -m unittest discover -s tests/reference`, then `-s tests/harness` | Exit 0 |
+| `make coverage-check GATE=X` | `run.py coverage` | No missing ID |
+| `make verify` | All committed and small recipe cases | All pass |
 | `make verify-limits` | Large cases, one at a time | All pass within budget |
-| `make mutants` | Section 9.2, then the clean rerun | All caught; clean rerun passes |
-| `make profile` | `/usr/bin/time -l` on the 100,000-attempt case | Peak memory recorded |
+| `make mutants GATE=X` | Section 9.4, then the clean rerun | All caught; clean rerun passes |
+| `make profile` | Section 7.4 at Gate B; the full large cases at Gate D | Peaks recorded |
 
-M1-A adds `/build/` to `.gitignore`; the other generated folders are already ignored.
+```text
+test "$(shasum -a 256 tests/approved/FINGERPRINTS.sha256 | cut -d' ' -f1)" = "$APPROVED_ROOT"
+shasum -a 256 -c tests/approved/FINGERPRINTS.sha256
+```
 
-**Resource rules:** run one process at a time. Before `verify-limits`, check for at least 8 GiB of available memory and 5 GiB of free disk; otherwise stop and report. The harness deletes each large file after use and fails if scratch passes 2 GiB or peak memory passes 4 GiB. On macOS, `/usr/bin/time -l` reports peak memory in bytes. Any size not actually run is reported as untested.
+The build copies the binary because stable Cargo has no stable option for choosing the final output folder.
 
-**Evidence package** (`docs/reviews/m1-impl/M1_EVIDENCE.md`): approved and actual hashes, tool and dependency versions, source commits for oracle and implementation, every command with its exit code, result hashes, time, peak memory and scratch use, mutant results, the clean rerun, limitations, and the owner exercise.
+### 10.2 Resource rules (R07)
+
+The approved ceilings are 4 GiB of memory and 2 GiB of scratch across **all** verification processes together.
+
+| Rule | How |
+|---|---|
+| Preflight | Large runs need at least 8 GiB available memory and 5 GiB free disk; otherwise stop and report |
+| One heavy process | Oracle, `np-gen` and `np-eval` run one after another, as child processes. The harness never runs the oracle inside itself. |
+| Memory while running | The harness polls its own and the child's resident memory. It stops the child when the total passes 4 GiB, and reports `RESOURCE_BUDGET`. |
+| Memory peak | `/usr/bin/time -l` records each child's peak, in bytes on macOS |
+| Scratch | Count logical bytes, including sparse files. Each recipe declares its size, and the harness checks the total **before** building it. One recipe exists at a time and is deleted before the next. |
+| Recipes | Written in chunks, never built in memory |
+| Output | stdout goes to a scratch file capped at 256 MiB, stderr at 64 KiB. Passing a cap stops the child and fails the case. |
+| Large results | Do not hold two full parsed results. Parse the actual result strictly, write it in canonical form, and compare that hash with the frozen one. Load the expected result only to explain a difference. A self-test proves that this gives the same verdict as the normal comparison on every tampered result in 6.6. |
+| Mutants | One shared `CARGO_TARGET_DIR` in scratch. Each source copy is deleted after its run. |
+
+By calculation, a 100,000-attempt result is about 44 MiB of attempts, and 100,000 windows add up to about 52 MiB. The 256 MiB cap is far above both.
+
+**Limits of these checks.** Polling can miss a short spike, and macOS does not enforce a reliable per-process memory cap, so the recorded peak is the evidence. Any case not run is reported as untested and needs an owner disposition. No performance claim is made.
+
+### 10.3 Evidence package
+
+`docs/reviews/m1-impl/M1_EVIDENCE.md` records:
+
+- approval root, freeze commit and all 11 baseline fingerprints, checked again;
+- tool versions, compiler host, lockfile hash, features and licenses;
+- source commits for the oracle and for production, showing the freeze came first;
+- the independence record and its limits;
+- every command with its exit code, result hashes, time, peak memory and scratch use;
+- coverage by ID, mutant results with the observed field change, and the clean rerun;
+- property seeds;
+- what was not run, and the owner's disposition;
+- the owner exercise.
 
 ## 11. M1-D, learning and effort
 
-| Task | Work |
-|---|---|
-| M1-D.1 | Full suite from a clean checkout |
-| M1-D.2 | All mutants, limits and profiling |
-| M1-D.3 | Independent code review by an agent that wrote neither production code nor the oracle |
-| M1-D.4 | Owner exercise and learning notes |
-| **Gate D** | Owner accepts M1. M2 needs its own approval. |
+| Task | Needs | Work |
+|---|---|---|
+| **M1-D.1** | Gate C | Full suite from a clean, offline checkout |
+| **M1-D.2** | M1-D.1 | All mutants, limits and profiling, including the harness's own memory |
+| **M1-D.3** | M1-D.2 | Independent audit by Antigravity: code, coverage by ID, evidence rerun |
+| **M1-D.4** | M1-D.1 | Owner exercise and learning notes |
+| **Gate D** | All | Owner accepts M1 |
 
-**Owner exercise:** the reviewer plants one small defect on a scratch branch and does not say where. The owner finds it from a failing case, explains it, fixes it and adds a test. Good candidates are CR handling, a rank error or a missed checked operation.
+**Required owner exercise.** The auditor plants one small Rust defect on a scratch branch and does not say where. The owner reproduces it from a failing case, explains the type, ownership or contract rule involved, fixes it and adds a test. Good candidates are CR handling, a rank error or a missed checked operation.
 
-| Checkpoint | Rust and Go topics for `docs/learning/` |
+**Optional earlier exercise.** The owner writes one small function first: timestamp parsing in `time.rs` (B4) or nearest rank in `aggregate.rs` (C4). The frozen cases check it. This spreads hands-on Rust across the heavier checkpoints and does not replace the required exercise.
+
+| Checkpoint | Topics for `docs/learning/` |
 |---|---|
-| M1-A | Why an oracle must be independent; exact versus floating arithmetic |
-| M1-B | Ownership, borrowing and lifetimes in the scanner; newtypes; `Option` and `Result`; Go error values compared with Rust enums |
-| M1-C | Traits, iterators, checked arithmetic, exhaustive `match` for status |
+| M1-A | Why an oracle must be independent; what a trust root is; exact versus floating arithmetic |
+| M1-B | Ownership, borrowing and lifetimes in the scanner; newtypes; `Option` and `Result`; traits for injected readers; Go error values compared with Rust enums |
+| M1-C | Iterators, checked arithmetic, exhaustive `match` for status |
 | M1-D | Property tests, mutation testing, reading a profile |
 
-**Effort, in owner learning days** (including reading, review and practice). These are judgment-based ranges, not measurements:
+**Effort, in owner learning days.** These are judgment, not measurement (D5):
 
 | M1-A | M1-B | M1-C | M1-D | Total |
 |---|---|---|---|---|
 | 1.5–2 | 2–2.5 | 1–1.5 | 1–1.5 | **5.5–7.5** |
 
-This is above the Master Plan's 4–5 day hypothesis, mainly because of the fixture set and the strict parser. If time runs short, extend the schedule; do not drop P0 cases.
+Revision 0.2 adds verification detail, so the upper end is more likely. Track the owner's hands-on hours separately from setup, review and agent time. Re-estimate at Gate B from those records. If time runs short, extend the schedule within the flexible six-week horizon; do not drop mandatory cases.
 
-## 12. Plan interpretations
+## 12. Plan interpretations (approved, D4)
 
-These fill small gaps without changing the contract. Any that the owner rejects goes back to the Spec.
-
-| ID | Gap | Choice |
+| ID | Question | Approved answer |
 |---|---|---|
-| PI-1 | A manifest where `node_count × observations_per_node` exceeds 100,000 and the window count also exceeds 100,000 | The product is a config rule in E01 step 4 and is checked before window count: `MANIFEST_INVALID`. |
-| PI-2 | `np-gen` exit codes are not specified | 0 or 4 only, matching `np-eval`. |
-| PI-3 | `--base-now` with explicit windows | The caller still supplies the window range. Generation fails if the resolved grid falls outside it. |
-| PI-4 | Repeated CLI flags | Usage error, exit 4. |
+| PI-1 | A bad cross-field value and too many windows in one manifest | Cross-field checks run **after** the window count (7.3). With legal single values and a legal, aligned range of more than 100,000 windows, the result is `RESOURCE_LIMIT`, exit 4, full manifest hash, null input hash. With windows in range, it is `MANIFEST_INVALID`. |
+| PI-2 | `np-gen` exit codes | 0 or 4 only |
+| PI-3 | `--base-now` with explicit windows | Existing contract: resolve the base once, keep the given windows, and fail if a generated interval start falls outside them |
+| PI-4 | Repeated flags | Usage error, exit 4, in both programs |
+
+PI-1 is a narrow reading of E01 step 4. It does not change the frozen documents.
 
 ## 13. Risks
 
 | Risk | Response |
 |---|---|
-| Oracle and production share a misreading of the Spec | Hand calculations first; different authors; disagreements go to the owner |
-| Large manifest exceeds the memory limit | Multi-pass design (7.1); measured at Gate B, before M1-C |
-| Fixture count grows beyond the estimate | One idea per case; recipes for variants; re-estimate at Gate B |
+| Oracle and production share a misreading of the Spec | Hand derivations first, different authors, audit; disagreements go through 5.5 |
+| Independence rests on rules, not technical isolation | Scoped export, access records, stated limit (5.3) |
+| The oracle author's agent has seen earlier reviews | New session and allowlist; the owner checks the record at Gate A |
+| Large manifest exceeds the memory limit | Bounded design (7.4); measured at Gate B, before M1-C |
+| Python is too slow or too large for the biggest cases | Measured in M1-A; owner disposition if a case cannot run |
+| Fixture count grows beyond the estimate | Shared snapshots with labelled rows; re-estimate at Gate B |
+| A harness fix after the freeze needs new approval | Accepted cost; self-tests and the audit come before the freeze |
 | Mutant patches go stale | A patch that does not apply is a failure, not a skip |
+| rustup 1.25.1 cannot install the pinned toolchain | Stop; a rustup update is a separate owner decision |
 | An agent misses the Errata, because `AGENTS.md` does not mention it | Every task brief names it; the owner may update `AGENTS.md` separately |
-| New crate or toolchain problem | Stop and ask; never change versions silently |
 
 ## 14. Sources
 
 - Rust 1.101.0: <https://blog.rust-lang.org/2026/12/24/Rust-1.101.0/> and <https://static.rust-lang.org/dist/channel-rust-stable.toml>
 - rustup toolchain file: <https://rust-lang.github.io/rustup/overrides.html>
+- Cargo lockfile and fetch: <https://doc.rust-lang.org/cargo/commands/cargo-generate-lockfile.html> and <https://doc.rust-lang.org/cargo/commands/cargo-fetch.html> (cited by the Codex review)
 - Crate versions and minimum Rust versions: <https://index.crates.io/>
 - Go releases: <https://go.dev/dl/>
+- Go `os.Rename`: <https://pkg.go.dev/os#Rename> (cited by the Codex review)
 - `serde_json` depth limit: <https://github.com/serde-rs/json/blob/v1.0.157/src/de.rs>
 - `clap` usage exit code: <https://github.com/clap-rs/clap/blob/v4.6.10/clap_builder/src/util/mod.rs>
-- Go `flag` exit code: <https://github.com/golang/go/blob/go1.27.5/src/flag/flag.go>
+- Go `flag` behavior: <https://github.com/golang/go/blob/go1.27.5/src/flag/flag.go>
 - Rust stdout and startup behavior: <https://github.com/rust-lang/rust/blob/1.101.0/library/std/src/io/stdio.rs> and <https://github.com/rust-lang/rust/blob/1.101.0/library/std/src/sys/pal/unix/mod.rs>
 
-These were read, not run. Local tool versions and the Python digit limit were checked on this Mac.
+**Checked on this Mac:** tool versions, the `--no-self-update` option in rustup 1.25.1, Python's isolated-mode imports, the Python digit limit, and the arithmetic for bucket starts, ranks, sums and file sizes. **Read, not run:** everything else.
 
 ## 15. Next step
 
-1. An independent reviewer checks this plan against the Spec, VPlan and Errata.
-2. The owner decides D1–D5 and approves the plan.
-3. M1-A starts under its own explicit authorization.
+1. Focused closure review of this revision against R01–R09.
+2. The owner approves this file's exact SHA-256, and XIA-145 closes.
+3. M1-A starts only under its own authorization (2.2, 2.3).
