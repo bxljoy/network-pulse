@@ -1,9 +1,12 @@
-# M1 Evidence Record — Gate A Provisional Candidate (`M1_EVIDENCE.md`)
+# M1 Evidence Record — Gate A Provisional Candidate (Post-Remediation, `M1_EVIDENCE.md`)
 
-**Status:** **PROVISIONAL (NOT APPROVED).** Gate A requires independent Codex audit and explicit owner approval.
-**Milestone / Stage:** M1-A only (no `simulator/`, `engine/`, Go, or Rust code exists; M1-B has not started).
-**Provisional Approval Root (`SHA-256` of `tests/approved/FINGERPRINTS.sha256`):**
-`6d996ed2dba8ea4c4ffe84d154135cc701594077f8351e93cd57e69b1907e127` (868 pinned entries; not stored as a trust source — repeated here for convenience only).
+**Status:** **PROVISIONAL (NOT APPROVED).** Gate A requires independent Codex closure audit and explicit owner approval.
+**Milestone / Stage:** M1-A only (no `simulator/`, `engine/`, `.gitignore`, Go, or Rust code exists; M1-B has not started).
+**New Provisional Approval Root (`SHA-256` of `tests/approved/FINGERPRINTS.sha256`):**
+`797d8356373448f9ad1c5e09ce5edb4cd117c24544ab04da4e6c168e64bb8f36` (884 pinned entries; not stored as a trust source — repeated here for convenience only).
+**Superseded Historical Candidate / Root (preserved intact in Git history):**
+- Commit `04b77c7d7cc7f3cea9cf6a68b9decd207902854f`
+- Provisional root `6d996ed2dba8ea4c4ffe84d154135cc701594077f8351e93cd57e69b1907e127` (868 pinned entries)
 
 ---
 
@@ -29,10 +32,10 @@ Clean-room brief verified: `M1_A_CLEAN_ROOM_BRIEF.md` = `2b56a9eba95d1a24d38ba55
 | `tests/fixtures/golden/golden-gen-v2.jsonl` | `e12be06446000746d5371677240abf3aa01611a7001e292551bd4a70b9f443e8` | 2,278 |
 | `tests/fixtures/golden/golden-gen-v2.manifest.json` | `d5ea43d8b77d3b4939bd33d89d174f1cd9e92f1ed9e58434d6629cadef59f8bc` | 5,347 |
 | `tests/fixtures/golden/golden-gen-v2.expected.json` | `cbc4eab65f846643722986743705a0aa18a4327ef265e0009df27fc34065674a` | — |
-| `tests/approved/FINGERPRINTS.sha256` | `6d996ed2dba8ea4c4ffe84d154135cc701594077f8351e93cd57e69b1907e127` | — |
+| `tests/approved/FINGERPRINTS.sha256` | `797d8356373448f9ad1c5e09ce5edb4cd117c24544ab04da4e6c168e64bb8f36` | — |
 | `tests/approved/RECIPE_FINGERPRINTS.json` | `aed4c861782cb53c8eedceae5a6437b1c62471e9680fdb9345abfc961954f43f` | — |
 | `tests/approved/namespace_bindings.json` | `db1425d79347358b50e126a4ec8ac9f5b71dac4f912a93c1c7062a45c079afb7` | — |
-| `tests/approved/COVERAGE.json` | `548419660e4791252e34351fc57a68f8fe203d248e424fd61300e75fd212e3e1` | — |
+| `tests/approved/COVERAGE.json` | `0124f4b076befe727ff62177b66101e2b467acc1c4c536132102c3b164af3f65` | — |
 
 ## 3. Tool versions, host, and deferred build metadata
 
@@ -41,10 +44,10 @@ Clean-room brief verified: `M1_A_CLEAN_ROOM_BRIEF.md` = `2b56a9eba95d1a24d38ba55
 - **OpenSSL:** `OpenSSL 4.1.1 1 Dec 2026`.
 - **`bc`:** `bc 7.0.3`.
 - **Rust toolchain, lockfile hash, Cargo features, licenses:** **deferred** (M1-B+).
-- **Host:** macOS arm64, 24 GiB RAM (`25769803776` bytes), 303 GiB free disk at entry.
+- **Host:** macOS arm64, 24 GiB RAM (`25,769,803,776` bytes), ~301 GiB (`323,584,000,000` bytes) free disk during remediation verification.
 - **Note:** `.gitignore` is intentionally absent here (integrator appends `/build/` when importing A1 per Brief §B5); `/build/` is excluded locally via `.git/info/exclude`.
 
-## 4. Commit order (local clean-room repository, §6.1)
+## 4. Commit order (local clean-room repository, §6.1 + GA01–GA08 remediation)
 
 | Order | Local SHA | Scope |
 |---|---|---|
@@ -58,7 +61,18 @@ Clean-room brief verified: `M1_A_CLEAN_ROOM_BRIEF.md` = `2b56a9eba95d1a24d38ba55
 | A5+A6b | `0957865` | `oracle.py`, `test_oracle.py`, 200/200 agreement check |
 | A7b | `4ccbf0c` | `recipes.py`, `test_recipes.py` |
 | A8a+A7c | `4e14b22` | `tests/approved/*`, `REQUIRED_COVERAGE_IDS`, coverage/entry-point self-tests, `mutants.py` |
-| A8b | *HEAD commit* | `docs/learning/m1a-notes.md`, `INDEPENDENCE.md`, `M1_EVIDENCE.md`, `GATE_A.md` (local freeze candidate; final SHA reported in owner handoff message; commit IDs will change upon integration) |
+| A8b (historical) | `04b77c7` | Original provisional freeze candidate (root `6d996ed2...e127`, preserved untouched) |
+| GA01 | `e5162a0` | Separate measurement and termination scopes in `run.py`; `TestGA01CallerSurvival` |
+| GA02 | `07cdb5f` | Validate enum scalar types before membership in `oracle.py`; `v18-ga02-disposition-{array,object}` |
+| GA03 | `56abc7a` | Unbuffered `remaining+1` streaming reads & immediate limit abort in `oracle.py` |
+| GA04 (1) | `2a1244f` | Supervise `recipe_build`, `compare`, `preflight`, and `mutants.py` phases; visible measurement failures |
+| GA05 | `e38af44` | Split `V18-14` variants; enforce targets, label slots, and verdicts in `check_coverage` (402 IDs) |
+| GA06 | `65a8ec1` | Failed-stdout stubs exit 4 only on `BrokenPipeError`/`EPIPE`; verify `midway_pipe` prefix & syntax rejection |
+| GA07 | `61f50f0` | Real `oracle.main()` open-spy test; wire-input-derived leak markers in `test_oracle.py` |
+| GA04 (2) | `64f4bf0` | Supervise `generator_output`, `cli_non_result`, and `V01-12` `setup_copy` with full `scratch_dirs` |
+| GA08 | `890b4a9` | Document `refgen.py` fresh-output-path assumption and updated `INTERFACE.md` |
+| Pin | `a99aab4` | Regenerate `tests/approved/FINGERPRINTS.sha256` (884 files, root `797d8356...8f36`) |
+| Docs | *HEAD commit* | Updated `INDEPENDENCE.md`, `M1_EVIDENCE.md`, `GATE_A.md`, `m1a-notes.md`, and new `M1_GATE_A_REMEDIATION_RESOLUTION.md` |
 
 Production commits: **none** (M1-B not started).
 
@@ -70,19 +84,19 @@ See `docs/reviews/m1-impl/INDEPENDENCE.md` (including the §5.3 honest limit: sa
 - <a id="e04-02"></a>**E04-02 (`record`):** `golden-gen-v2` contains both null (`idx 0, 1`) and non-null (`idx 2, 3, 4, 5`) latency samples; two populated buckets (`[12:00:00, 12:00:20)` with 4 obs, `[12:00:20, 12:00:40)` with 2 obs); and sorted `event_id` order (`5, 1, 4, 3, 0, 2` by original delivery index) differs from delivery order (`0, 1, 2, 3, 4, 5`).
 - **A6b disagreement resolved (§5.5):** Initial `oracle.py` run against 200 committed cases passed 194 and failed 6 (`golden-gen-v1`, `golden-gen-v2`, wrappers `golden-v1`/`golden-v2`, `pair-replaced`, `binding-altered`). Cause: `oracle.py`'s normal-profile grid validator applied no-leading-zero `UINT_STR_RE` to the zero-padded `node-0001` suffix. Spec §1 mandates minimum width 4 zero-padding (`node-0001`, `node-10000`). Fixed `oracle.py` to accept ASCII digits with `len <= 6` and exact `f"node-{idx:04d}"` match. Rerun: **200/200 passed**.
 
-## 6. Gate A command results (provisional root `6d996ed2...e127`)
+## 6. Gate A command results (new provisional root `797d8356...8f36`)
 
-| Command | Exit | Result | Output SHA-256 | Notes |
-|---|---:|---|---|---|
-| `make versions` | 0 | PASS | — | `Python 3.14.11`, `go version go1.27.5 darwin/arm64` |
-| `make test-oracle` | *not completed* | **canceled** | — | Returned `Tool execution was canceled` 3× when invoked directly via `run_command`; underlying two commands run directly below |
-| `python3.14 -I -B -m unittest discover -s tests/reference` | 0 | PASS | — | 12/12 tests, 1.443 s |
-| `python3.14 -I -B -m unittest discover -s tests/harness` | 0 | PASS | — | 13/13 tests, 4.213 s (includes coverage-removal, `V01-14`, `V01-15` via `make`, `test_recipes`) |
-| `make verify-approved` | 0 | PASS | — | `shasum -c` OK + `preflight:ok files=868` |
-| `make coverage-check GATE=A` | 0 | PASS | — | 398 IDs (`reference=281`, `refgen=5`, `stub=22`, `harness=16`, `record=2`, `deferred=72`) |
-| `make verify GATE=A` | 0 | PASS | `60429cf5b0b29cb24d4e8b986048e2720c3b7dee67a2da524b6548462196d475` | 231/231 passed (201 `evaluator_result`, 5 `generator_output`, 21 `cli_non_result`, 4 `harness_rejection`); stderr 0 B |
-| `make verify-limits GATE=A` | 0 | PASS | `65d2341aac5a441b58948cb6d7cee9779f7b88706fb1bb71f6a4832e591a8222` | 12/12 passed sequentially; stderr 0 B |
-| `make mutants GATE=A` | 0 | PASS | `8fa3338e15e1358203300c40692e86f8bcffcf2d4148fbe95d6828b89698d412` | 4/4 caught + clean rerun (`verify` 231/231, `verify-limits` 12/12); stderr 0 B |
+All 7 exact approved Gate A commands exited `0` (see `docs/reviews/m1-impl/M1_GATE_A_REMEDIATION_RESOLUTION.md` for full remediation details and earlier transient host-memory preflight rejections before the owner freed memory).
+
+| Command | Exit | Result | Output SHA-256 | Elapsed | Notes |
+|---|---:|---|---|---:|---|
+| `make versions` | 0 | PASS | — | <1 s | `Python 3.14.11`, `go version go1.27.5 darwin/arm64` |
+| `make test-oracle` | 0 | PASS | — | 11.4 s | `tests/reference`: **15/15** (2.898 s); `tests/harness`: **22/22** (8.543 s); Make survived cleanly |
+| `make verify-approved` | 0 | PASS | — | <1 s | `shasum -c` OK + `preflight:ok files=884` |
+| `make coverage-check GATE=A` | 0 | PASS | — | <1 s | 402 IDs (`reference=285`, `refgen=5`, `stub=22`, `harness=16`, `record=2`, `deferred=72`) |
+| `make verify GATE=A` | 0 | PASS | `ce203bdd0c99182a670ede2cd8c5e65c8a814d97f860cf0d8b2d22df8d40d628` | 36 s | **235/235** passed (205 `evaluator_result`, 5 `generator_output`, 21 `cli_non_result`, 4 `harness_rejection`); stderr 0 B |
+| `make verify-limits GATE=A` | 0 | PASS | `18630af8d3ced7b0cd21d2166e15a08c386dd13c616a3ec848f2c6c006584986` | 52 s | **12/12** passed sequentially (`avail_mem=9,073,868,800` B >= 8 GiB); stderr 0 B |
+| `make mutants GATE=A` | 0 | PASS | `a1af1d3cce9fe28d35e163a1c236da7cc4b1b0d4506f521f1ad1c62a660be679` | 97 s | **4/4** caught + clean rerun (`verify` **235/235**, `verify-limits` **12/12**); stderr 0 B |
 
 ### 6.1 Negative harness controls and rejection stages (`verify GATE=A`)
 
@@ -91,60 +105,72 @@ See `docs/reviews/m1-impl/INDEPENDENCE.md` (including the §5.3 honest limit: sa
 | `pair-replaced` | V01-09 | `rejected:FINGERPRINT` | true | `accepted` (`OK0`) |
 | `binding-altered` | V01-10 | `rejected:NAMESPACE_BINDING` | true | `accepted` (`OK0`) |
 | `expected-altered` | V01-11 | `rejected:FINGERPRINT` | true | n/a |
-| `approval-altered` | V01-12 | `rejected:APPROVAL_ROOT` | true | n/a |
+| `approval-altered` | V01-12 | `rejected:APPROVAL_ROOT` | true | n/a (`setup_copy` supervised: `2,592,885` B scratch, `71,188,480` B tree RSS) |
 | `entry-missing-root` (4 targets) | V01-14 | `rejected:SETUP` (via `test_harness.py`) | true | n/a |
 | `entry-unlisted-file` (4 targets) | V01-15 | `rejected:FINGERPRINT` (via `test_harness.py`) | true | n/a |
 
-Failed-stdout controls (Gate A stubs + `oracle.py` `OK0` controls):
-- `v16-26-stdout-closed-pipe`: `accepted` (exit 4, closed pipe, no leaked markers); `OK0` control `accepted` (`time_rss=22,708,224` B, `0.04 s`).
-- `v16-27-stdout-closes-midway`: `accepted` (`midway_bytes_read=1024`, exit 4, no leaked markers); `OK0` control `accepted` (`time_rss=119,603,200` B, `tree_rss=251,527,168` B, `scratch=64,804,556` B, `0.64 s`).
+Failed-stdout controls (Gate A stubs exiting 4 only on `BrokenPipeError`/`EPIPE` + `oracle.py` `OK0` controls):
+- `v16-26-stdout-closed-pipe`: `accepted` (exit 4, closed pipe, `partial_stdout_accepted=false`, no leaked markers); `OK0` control `accepted` (`time_rss=23,560,192` B); aggregate `peak_time_rss=38,518,784` B, `peak_tree_rss=59,932,672` B, `peak_scratch=56,896` B.
+- `v16-27-stdout-closes-midway`: `accepted` (`midway_bytes_read=1024`, `midway_prefix_rejected_syntax=true`, `partial_stdout_accepted=false`, exit 4, no leaked markers); `OK0` control `accepted`; aggregate `peak_time_rss=120,193,024` B, `peak_tree_rss=165,429,248` B, `peak_scratch=65,394,637` B.
+
+New regression cases in `verify GATE=A`:
+- `v18-ga02-disposition-array`: `accepted` (`RE4/MANIFEST_INVALID`, exit 4, no traceback).
+- `v18-ga02-disposition-object`: `accepted` (`RE4/MANIFEST_INVALID`, exit 4, no traceback).
+- `v18-14-manifest-property-order`: `accepted` (`OK0`, reversed keys + 4-space whitespace + CRLF, attempts in order `[0, 1]`).
+- `v18-14-attempts-out-of-order`: `accepted` (`OK0`, compact canonical key order, attempts out of order `[1, 0]`).
 
 ### 6.2 Large-recipe measurements (`verify-limits GATE=A`, limits: 4 GiB RSS / 2 GiB scratch)
 
-| Recipe | Outcome | `/usr/bin/time -l` peak RSS (B) | `libproc` peak tree RSS (B) | Peak scratch (B) | Elapsed (s) |
-|---|---|---:|---:|---:|---:|
-| `v16-03-100k-valid` | `accepted` (`OK0`) | 923,713,536 | 1,053,458,432 | 212,231,547 | 10.70 |
-| `v16-05-final-lf-result` | `accepted` (`OK0`) | 265,453,568 | 395,296,768 | 92,369,678 | 1.76 |
-| `v16-06-input-256mib` | `accepted` (`OK0`) | 23,396,352 | 153,223,168 | 268,439,343 | 0.30 |
-| `v16-07-input-256mib-plus-1` | `accepted` (`RE4/RESOURCE_LIMIT`) | 23,134,208 | 153,976,832 | 268,437,175 | 0.27 |
-| `v16-08-manifest-128mib` | `accepted` (`OK0`) | 293,502,976 | 425,394,176 | 134,220,314 | 0.34 |
-| `v16-09-manifest-128mib-plus-1` | `accepted` (`RE4/RESOURCE_LIMIT`) | 158,908,416 | 285,474,816 | 134,218,925 | 0.11 |
-| `v16-10-attempts-100001` | `accepted` (`RE4/RESOURCE_LIMIT`) | 192,659,456 | 322,060,288 | 19,390,708 | 0.99 |
-| `v16-11-logical-100001` | `accepted` (`RE4/RESOURCE_LIMIT`) | 569,704,448 | 701,546,496 | 55,591,155 | 4.22 |
-| `v16-12-escaped-attempts-100001` | `accepted` (`RE4/RESOURCE_LIMIT`) | 192,741,376 | 322,142,208 | 19,390,713 | 1.05 |
-| `v16-13-logical-num-attempts-100001` | `accepted` (`RE4/RESOURCE_LIMIT`) | 192,577,536 | 321,978,368 | 19,390,707 | 1.00 |
-| `v16-14-windows-100000` | `accepted` (`OK0`) | 119,701,504 | 251,609,088 | 64,802,321 | 0.57 |
-| `v16-27-stdout-closes-midway` (stub) | `accepted` (exit 4) | 13,139,968 | 131,989,504 | 32,403,448 | 0.03 |
+Preflight: `time_max_rss_bytes=34,586,624`, `peak_tree_rss_bytes=34,586,624`, `peak_scratch_bytes=590,043`, `elapsed_s=0.0421`.
+Run aggregate: `peak_time_rss_bytes=921,911,296`, `peak_tree_rss_bytes=1,048,100,864`, `peak_scratch_bytes=269,029,424`, `total_elapsed_s=46.9756`.
 
-Note: `libproc` tree RSS sums the harness Python process plus all live descendants, which is why it exceeds `/usr/bin/time -l`'s single-process peak RSS. Polling (~20 ms) can miss transient spikes, and shared pages may be counted twice (§10.2).
+| Recipe | Outcome | `recipe_build` time RSS (B) | `subject` time RSS (B) | `compare` time RSS (B) | Agg. `libproc` tree RSS (B) | Agg. scratch (B) | Agg. elapsed (s) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `v16-03-100k-valid` | `accepted` (`OK0`) | 106,692,608 | 921,911,296 | 67,223,552 | 1,048,100,864 | 212,821,628 | 18.72 |
+| `v16-05-final-lf-result` | `accepted` (`OK0`) | 25,133,056 | 265,551,872 | 57,229,312 | 391,741,440 | 92,959,759 | 7.63 |
+| `v16-06-input-256mib` | `accepted` (`OK0`) | 24,379,392 | 23,248,896 | 21,053,440 | 150,552,576 | 269,029,424 | 0.71 |
+| `v16-07-input-256mib-plus-1` | `accepted` (`RE4/RESOURCE_LIMIT`) | 24,494,080 | 23,216,128 | 20,840,448 | 150,667,264 | 269,027,322 | 0.69 |
+| `v16-08-manifest-128mib` | `accepted` (`OK0`) | 25,264,128 | 293,617,664 | 20,594,688 | 419,774,464 | 134,810,395 | 0.59 |
+| `v16-09-manifest-128mib-plus-1` | `accepted` (`RE4/RESOURCE_LIMIT`) | 25,575,424 | 159,367,168 | 20,480,000 | 281,886,720 | 134,809,150 | 0.31 |
+| `v16-10-attempts-100001` | `accepted` (`RE4/RESOURCE_LIMIT`) | 24,461,312 | 192,544,768 | 20,873,216 | 316,243,968 | 19,980,850 | 1.17 |
+| `v16-11-logical-100001` | `accepted` (`RE4/RESOURCE_LIMIT`) | 25,182,208 | 569,688,064 | 20,824,064 | 694,386,688 | 56,181,294 | 4.64 |
+| `v16-12-escaped-attempts-100001` | `accepted` (`RE4/RESOURCE_LIMIT`) | 25,231,360 | 192,856,064 | 20,889,600 | 235,585,536 | 19,980,879 | 1.17 |
+| `v16-13-logical-num-attempts-100001` | `accepted` (`RE4/RESOURCE_LIMIT`) | 24,756,224 | 192,577,536 | 20,840,448 | 235,307,008 | 19,980,885 | 1.17 |
+| `v16-14-windows-100000` | `accepted` (`OK0`) | 24,723,456 | 119,930,880 | 52,920,320 | 165,167,104 | 65,392,402 | 5.08 |
+| `v16-27-stdout-closes-midway` (stub) | `accepted` (exit 4) | 24,723,456 | 13,041,664 | n/a (`control_compare`) | 165,429,248 | 65,394,637 | 5.06 |
+
+Note: `libproc` tree RSS sums the harness Python process plus its verified live descendants only (never unrelated process-group members). Polling (~20 ms) is best-effort and cannot guarantee catching brief sub-interval spikes or provide an absolute OS hard-memory cap; shared pages may double-count across PIDs.
 
 ### 6.3 Small-suite summary (`verify GATE=A`)
 
-- Max `/usr/bin/time -l` peak RSS: `55,132,160` B (`v16-05-extra-lf`).
-- Max `libproc` peak tree RSS: `93,454,336` B (`v16-04-100001-records`).
-- Max logical scratch: `11,858,483` B (`v01-07-gen-node-10000`).
+- Preflight: `time_max_rss_bytes=34,095,104`, `peak_tree_rss_bytes=34,095,104`, `peak_scratch_bytes=53,082`, `elapsed_s=0.0403`.
+- Run aggregate: `peak_time_rss_bytes=55,066,624` (`v08-08-cap-after-conflict`), `peak_tree_rss_bytes=93,814,784` (`v16-04-100001-records`), `peak_scratch_bytes=11,911,565` (`v01-07-gen-node-10000`), `total_elapsed_s=21.4439`.
 
 ### 6.4 Harness mutants (`mutants GATE=A`) and clean rerun
 
-| Mutant | Run 1 (unmod `golden-v1`) | Run 2 (unmod detector) | Run 3 (patched `golden-v1`) | Run 4 (patched detector) | Caught | `r2`/`r4` time RSS (B) |
-|---|---|---|---|---|---|---|
-| M01 | `accepted` | `rejected:FINGERPRINT` | `accepted` | `accepted` | **true** | 32,063,488 / 31,834,112 |
-| M02 | `accepted` | `rejected:NAMESPACE_BINDING` | `accepted` | `accepted` | **true** | 31,883,264 / 32,194,560 |
-| M03 | `accepted` | `rejected:APPROVAL_ROOT` | `accepted` | `accepted` | **true** | 31,703,040 / 32,129,024 |
-| M04 | `accepted` | `rejected:RESULT_MISMATCH` | `accepted` | `accepted` | **true** | 20,824,064 / 20,529,152 |
+Preflight: `time_max_rss_bytes=33,472,512`, `peak_tree_rss_bytes=33,472,512`, `peak_scratch_bytes=599,544`, `elapsed_s=0.0389`.
+Overall aggregate (preflight + 4 mutants + both clean reruns): `peak_time_rss_bytes=923,762,688`, `peak_tree_rss_bytes=1,085,669,376`, `peak_scratch_bytes=269,038,925`, `total_elapsed_s=92.6189`.
 
-Clean rerun on unmodified tree with original provisional root:
-- `verify GATE=A`: exit `0`, `231/231` passed, `time_max_rss_bytes=55,246,848`, `peak_tree_rss_bytes=128,843,776`, `peak_scratch_bytes=12,103,090`, `elapsed_s=17.78`.
-- `verify-limits GATE=A`: exit `0`, `12/12` passed, `time_max_rss_bytes=923,828,224`, `peak_tree_rss_bytes=1,088,094,208`, `peak_scratch_bytes=268,683,950`, `elapsed_s=47.24`.
+| Mutant | Run 1 (unmod `golden-v1`) | Run 2 (unmod detector) | Run 3 (patched `golden-v1`) | Run 4 (patched detector) | Caught | `r2`/`r4` time RSS (B) | Agg. tree RSS (B) | Agg. scratch (B) |
+|---|---|---|---|---|---|---|---|---|
+| M01 | `accepted` | `rejected:FINGERPRINT` | `accepted` | `accepted` | **true** | 34,275,328 / 34,308,096 | 89,014,272 | 3,597,543 |
+| M02 | `accepted` | `rejected:NAMESPACE_BINDING` | `accepted` | `accepted` | **true** | 34,488,320 / 34,586,624 | 86,048,768 | 3,596,238 |
+| M03 | `accepted` | `rejected:APPROVAL_ROOT` | `accepted` | `accepted` | **true** | 34,095,104 / 34,701,312 | 92,700,672 | 6,138,257 |
+| M04 | `accepted` | `rejected:RESULT_MISMATCH` | `accepted` | `accepted` | **true** | 20,922,368 / 20,856,832 | 80,461,824 | 3,407,868 |
+
+Clean rerun on unmodified tree with new provisional root (`797d8356...8f36`):
+- `verify GATE=A`: exit `0`, **235/235** passed, `time_max_rss_bytes=55,017,472`, `peak_tree_rss_bytes=127,647,744`, `peak_scratch_bytes=12,458,027`, `elapsed_s=35.81`, stderr `""`.
+- `verify-limits GATE=A`: exit `0`, **12/12** passed, `time_max_rss_bytes=923,762,688`, `peak_tree_rss_bytes=1,085,669,376`, `peak_scratch_bytes=269,038,925`, `elapsed_s=51.16`, stderr `""`.
+
+Scratch cleanup: `build/harness-scratch/` was empty (`total 0`) after verification completed.
 
 ## 7. Coverage and deferred items (never reported as run or passed)
 
-`COVERAGE.json` holds **398** entries (`make coverage-check GATE=A` passed with 0 missing IDs):
-- Gate A executed: `reference=281` (`H` via `oracle.py`), `refgen=5` (`G` via `refgen.py`), `stub=22` (`N` via Gate A stubs + `oracle.py` controls), `harness=16` (`X`: `V01-09..12`, `V01-14`×4, `V01-15`×4, `V15/M01..M04`), `record=2` (`O`: `E04-01`, `E04-02`).
+`COVERAGE.json` holds **402** entries (`make coverage-check GATE=A` passed with 0 errors):
+- Gate A executed: `reference=285` (`H` via `oracle.py`, incl. `V18-14/property-order-whitespace`, `V18-14/attempts-out-of-order`, `V18-GA02/array`, `V18-GA02/object`), `refgen=5` (`G` via `refgen.py`), `stub=22` (`N` via Gate A stubs + `oracle.py` controls), `harness=16` (`X`: `V01-09..12`, `V01-14`×4, `V01-15`×4, `V15/M01..M04`), `record=2` (`O`: `E04-01`, `E04-02`).
 - **Deferred (72 entries at Gate A):**
   - `E04-03` (`G`, Gate B): definition only — requires Go mutant `M06`.
-  - 63 Rust `R` tests (Gates B/C): exact names and assertions frozen in `COVERAGE.json`.
+  - 63 Rust `R` tests (Gates B/C): exact names and assertions frozen in `COVERAGE.json` (including the deferred production reader-injection test).
   - 4 Go `T` tests (`V01-04`, `V01-05`, `V15/M05`, `V15/M06`, Gate B).
   - 4 `V17` `O` rows (`V17-01..04`, Gates B/C/D).
-- **Also deferred to later gates:** all `np-gen` / `np-eval` production runs (all `H`, `G`, `N`, plus `V01-09`/`V01-10` rerun with `np-eval` at Gate C), Go/Rust builds/lints/lockfile/licenses, Rust property seeds (`V14-05`), owner defect exercise (`V17-04`), and the remaining 4 of 11 baseline fingerprints (integrator).
-- **Not run directly:** `make test-oracle` (canceled 3× by tool environment; underlying two `unittest discover` commands both passed).
+- **Also deferred to later gates:** all `np-gen` / `np-eval` production runs (all `H`, `G`, `N`, plus `V01-09`/`V01-10` rerun with `np-eval` at Gate C), Go `np-gen` no-overwrite and publication-cleanup semantics (GA08), Go/Rust builds/lints/lockfile/licenses, Rust property seeds (`V14-05`), owner defect exercise (`V17-04`), and the remaining 4 of 11 baseline fingerprints (integrator).
