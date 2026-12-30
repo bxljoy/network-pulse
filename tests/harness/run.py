@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import re
+import secrets
 import shutil
 import signal
 import struct
@@ -1327,6 +1328,31 @@ def _run_generator_check(
         shutil.rmtree(run_dir, ignore_errors=True)
 
 
+def _verify_epipe_evidence(ev_path: str, expected_nonce: str) -> tuple[bool, str]:
+    """Validate invocation-correlated Gate A stub write-error evidence file (GA06-R2)."""
+    if os.path.islink(ev_path) or not os.path.isfile(ev_path):
+        return False, "missing or symlinked closed-pipe write-error evidence"
+    try:
+        with open(ev_path, "rb") as f:
+            raw = f.read(4097)
+        if len(raw) > 4096:
+            return False, "write-error evidence exceeded 4096 bytes"
+        obj = compare.parse_strict_json(raw)
+    except (OSError, compare.ResultSyntaxError) as exc:
+        return False, f"unreadable or invalid write-error evidence: {exc}"
+    if not isinstance(obj, dict):
+        return False, "write-error evidence must be a JSON object"
+    if obj.get("event") != "stdout_write_error":
+        return False, f"unexpected evidence event: {obj.get('event')!r}"
+    if obj.get("error") not in ("EPIPE", "BrokenPipeError"):
+        return False, f"unexpected evidence error: {obj.get('error')!r}"
+    if type(obj.get("errno")) is not int or obj.get("errno") != errno.EPIPE:
+        return False, f"unexpected evidence errno: {obj.get('errno')!r}"
+    if obj.get("nonce") != expected_nonce:
+        return False, "stale or mismatched write-error evidence nonce"
+    return True, ""
+
+
 def _run_cli_non_result_check(
     cmd: list[str],
     sub_kind: str,
@@ -1339,17 +1365,67 @@ def _run_cli_non_result_check(
     pipe_mode: str | None = None,
     midway_read_bytes: int = 1024,
     timeout_s: float = 60.0,
+    paired_stub_epipe: bool = False,
+    expected_open_stdout: bytes | None = None,
 ) -> tuple[str, str, dict[str, Any]]:
     run_dir = tempfile.mkdtemp(prefix="nonres-", dir=scratch_root)
     stdout_path = os.path.join(run_dir, "stdout.bin") if pipe_mode is None else None
     stderr_path = os.path.join(run_dir, "stderr.bin")
+    child_env: dict[str, str] | None = None
+    ev_nonce: str | None = None
+    ev_path: str | None = None
+    open_stub_stats: dict[str, Any] | None = None
     try:
+        if sub_kind == "failed_stdout" and pipe_mode == "closed_pipe" and paired_stub_epipe:
+            # GA06-R2: execute the SAME pinned stub with an open reader first to prove it writes & exits 0.
+            open_out = os.path.join(run_dir, "open-stub.stdout.bin")
+            open_err = os.path.join(run_dir, "open-stub.stderr.bin")
+            open_stub_stats = run_monitored_command(
+                cmd,
+                stdout_path=open_out,
+                stderr_path=open_err,
+                scratch_dirs=scratch_dirs,
+                cleanup_on_breach=[run_dir],
+                memory_limit=memory_limit,
+                scratch_limit=scratch_limit,
+                pipe_mode=None,
+                timeout_s=timeout_s,
+            )
+            open_stub_stats.pop("midway_prefix_bytes", None)
+            if open_stub_stats["breach_stage"] is not None:
+                return f"rejected:{open_stub_stats['breach_stage']}", f"open stub control: {open_stub_stats['breach_detail']}", open_stub_stats
+            if open_stub_stats["terminated_by_signal"] or open_stub_stats["exit_code"] != 0:
+                return "rejected:PROCESS", f"open stub control expected exit 0, got {open_stub_stats['exit_code']}", open_stub_stats
+            with open(open_err, "rb") as f:
+                open_err_b = f.read()
+            for marker in forbidden_markers:
+                if marker.encode("utf-8") in open_err_b:
+                    return "rejected:PROCESS", "open stub control leaked forbidden marker", open_stub_stats
+            with open(open_out, "rb") as f:
+                open_bytes = f.read()
+            if not open_bytes:
+                return "rejected:PROCESS", "open stub control produced no output", open_stub_stats
+            if expected_open_stdout is not None and open_bytes != expected_open_stdout:
+                return "rejected:PROCESS", f"open stub control stdout mismatch ({len(open_bytes)} B)", open_stub_stats
+
+            # Fresh invocation-specific nonce & evidence path (test-only Gate A stub mechanism).
+            ev_nonce = secrets.token_hex(16)
+            ev_path = os.path.join(run_dir, f"epipe-{ev_nonce}.json")
+            if os.path.exists(ev_path) or os.path.islink(ev_path):
+                return "rejected:SETUP", "fresh evidence path unexpectedly already exists", open_stub_stats
+            child_env = {
+                **os.environ,
+                "NP_TEST_WRITE_NONCE": ev_nonce,
+                "NP_TEST_WRITE_EVIDENCE": ev_path,
+            }
+
         stats = run_monitored_command(
             cmd,
             stdout_path=stdout_path,
             stderr_path=stderr_path,
             scratch_dirs=scratch_dirs,
             cleanup_on_breach=[run_dir],
+            env=child_env,
             memory_limit=memory_limit,
             scratch_limit=scratch_limit,
             pipe_mode=pipe_mode,
@@ -1357,6 +1433,9 @@ def _run_cli_non_result_check(
             timeout_s=timeout_s,
         )
         prefix_bytes = stats.pop("midway_prefix_bytes", None)
+        if open_stub_stats is not None:
+            stats["open_stub_stats"] = open_stub_stats
+            stats["open_stub_control_passed"] = True
         if stats["breach_stage"] is not None:
             return f"rejected:{stats['breach_stage']}", stats["breach_detail"], stats
         if stats["terminated_by_signal"] or stats["exit_code"] == 101:
@@ -1366,7 +1445,12 @@ def _run_cli_non_result_check(
 
         with open(stderr_path, "rb") as f:
             stderr_bytes = f.read()
-        for marker in forbidden_markers:
+        check_markers = list(forbidden_markers)
+        if ev_nonce is not None:
+            check_markers.append(ev_nonce)
+        if ev_path is not None:
+            check_markers.append(ev_path)
+        for marker in check_markers:
             if marker.encode("utf-8") in stderr_bytes:
                 return "rejected:PROCESS", "stderr leaked forbidden marker", stats
 
@@ -1383,6 +1467,12 @@ def _run_cli_non_result_check(
         elif sub_kind == "failed_stdout":
             # Verify midway pipe actually delivered the full required prefix before closing.
             stats["partial_stdout_accepted"] = False
+            if pipe_mode == "closed_pipe" and paired_stub_epipe:
+                assert ev_path is not None and ev_nonce is not None
+                ok_ev, ev_err = _verify_epipe_evidence(ev_path, ev_nonce)
+                stats["epipe_evidence_verified"] = ok_ev
+                if not ok_ev:
+                    return "rejected:PROCESS", ev_err, stats
             if pipe_mode == "midway_pipe":
                 got_prefix = stats.get("midway_bytes_read") or 0
                 if got_prefix < midway_read_bytes:
@@ -1759,6 +1849,10 @@ def run_case(
                 cmd = [PYTHON_BIN, "-I", "-B", "-c", stub_code, *cmd_args]
             else:
                 cmd = [*program, *cmd_args]
+            paired_stub = bool(
+                is_gate_a and stub_code is not None and sub_kind == "failed_stdout" and case.get("pipe_mode") == "closed_pipe"
+            )
+            exp_open = case["expected_open_stdout"].encode("utf-8") if "expected_open_stdout" in case else None
             outcome, detail, stats = _run_cli_non_result_check(
                 cmd,
                 sub_kind,
@@ -1770,7 +1864,11 @@ def run_case(
                 scratch_limit,
                 pipe_mode=case.get("pipe_mode"),
                 midway_read_bytes=int(case.get("midway_read_bytes", 1024)),
+                paired_stub_epipe=paired_stub,
+                expected_open_stdout=exp_open,
             )
+            if isinstance(stats, dict) and stats.get("open_stub_stats"):
+                phase_stats["open_stub_control"] = stats["open_stub_stats"]
             phase_stats["subject"] = stats
             passed = outcome == "accepted"
             if control_result is not None and control_result["outcome"] != "accepted":
