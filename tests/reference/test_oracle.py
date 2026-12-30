@@ -223,6 +223,168 @@ class TestOracle(unittest.TestCase):
                 self.assertIsNone(got["reconciliation"], label)
                 self.assertIsNone(got["aggregates"], label)
 
+    def test_ga03_open_fifo_limits_abort_without_eof(self) -> None:
+        import threading
+
+        empty_sha = hashlib.sha256(b"").hexdigest()
+        base_mf = {
+            "manifest_version": 1, "dataset_id": "ga03-fifo", "generator_version": None,
+            "seed": None, "base_time": None, "generator_config": None, "profile": "curated",
+            "input_sha256": empty_sha, "window_us": "60000000",
+            "window_start": "2026-01-01T12:00:00.000000Z", "window_end": "2026-01-01T12:01:00.000000Z",
+            "expected_logical": [], "expected_attempts": [],
+        }
+        mf_bytes = (json.dumps(base_mf, separators=(",", ":")) + "\n").encode("ascii")
+        mf_sha = hashlib.sha256(mf_bytes).hexdigest()
+
+        def run_fifo_case(mf_payload: bytes | None, in_payload: bytes | None, target: str) -> dict:
+            with tempfile.TemporaryDirectory() as tmp:
+                fifo = os.path.join(tmp, "stream.fifo")
+                os.mkfifo(fifo)
+                if target == "manifest":
+                    mf_path = fifo
+                    in_path = os.path.join(tmp, "never-open.jsonl")
+                    stream_bytes = mf_payload or b""
+                else:
+                    mf_path = os.path.join(tmp, "m.json")
+                    with open(mf_path, "wb") as f:
+                        f.write(mf_bytes)
+                    in_path = fifo
+                    stream_bytes = in_payload or b""
+                stop = threading.Event()
+                wrote_all = threading.Event()
+
+                def writer() -> None:
+                    try:
+                        fd = os.open(fifo, os.O_WRONLY)
+                    except OSError:
+                        return
+                    try:
+                        view = memoryview(stream_bytes)
+                        pos = 0
+                        while pos < len(stream_bytes) and not stop.is_set():
+                            try:
+                                n = os.write(fd, view[pos : pos + 65536])
+                                pos += n
+                            except BrokenPipeError:
+                                return
+                        wrote_all.set()
+                        # Keep writer open on purpose until oracle exits or times out!
+                        stop.wait(5.0)
+                    finally:
+                        os.close(fd)
+
+                t = threading.Thread(target=writer, daemon=True)
+                t.start()
+                proc = subprocess.Popen(
+                    [sys.executable, "-I", "-B", ORACLE, "--manifest", mf_path, "--input", in_path],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                )
+                try:
+                    out, err = proc.communicate(timeout=4.0)
+                finally:
+                    stop.set()
+                    if proc.poll() is None:
+                        proc.kill()
+                        proc.communicate()
+                    t.join(timeout=3.0)
+                self.assertEqual(proc.returncode, 4, f"{target}: rc={proc.returncode} err={err!r}")
+                self.assertEqual(err, b"")
+                return compare.parse_strict_json(out)
+
+        # Attempt cap (content byte of 100001st record while writer stays open)
+        r_att = run_fifo_case(None, b"x\n" * 100_000 + b"y", "input")
+        self.assertEqual(r_att["run_error_reason"], "RESOURCE_LIMIT")
+        self.assertEqual(r_att["snapshot"], {"manifest_sha256": mf_sha, "input_sha256": None})
+        self.assertEqual(r_att["dataset_id"], "ga03-fifo")
+
+        # Attempt cap (extra LF after record 100000 while writer stays open)
+        r_lf = run_fifo_case(None, b"x\n" * 100_000 + b"\n", "input")
+        self.assertEqual(r_lf["run_error_reason"], "RESOURCE_LIMIT")
+        self.assertEqual(r_lf["snapshot"], {"manifest_sha256": mf_sha, "input_sha256": None})
+        self.assertEqual(r_lf["dataset_id"], "ga03-fifo")
+
+        # Manifest raw byte cap (128 MiB + 1 while writer stays open)
+        r_mf = run_fifo_case(b" " * (oracle.MANIFEST_MAX_BYTES + 1), None, "manifest")
+        self.assertEqual(r_mf["run_error_reason"], "RESOURCE_LIMIT")
+        self.assertEqual(r_mf["snapshot"], {"manifest_sha256": None, "input_sha256": None})
+        self.assertIsNone(r_mf["dataset_id"])
+
+        # Input raw byte cap (256 MiB + 1 while writer stays open)
+        r_in = run_fifo_case(None, b"x" * (oracle.INPUT_MAX_BYTES + 1), "input")
+        self.assertEqual(r_in["run_error_reason"], "RESOURCE_LIMIT")
+        self.assertEqual(r_in["snapshot"], {"manifest_sha256": mf_sha, "input_sha256": None})
+        self.assertEqual(r_in["dataset_id"], "ga03-fifo")
+
+    def test_ga03_read_counts_remaining_quota_and_exact_limit_controls(self) -> None:
+        class SpyRawReader:
+            def __init__(self, data: bytes) -> None:
+                self.data = data
+                self.pos = 0
+                self.requests: list[int] = []
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_a):
+                return False
+
+            def read(self, n: int) -> bytes:
+                self.requests.append(n)
+                chunk = self.data[self.pos : self.pos + n]
+                self.pos += len(chunk)
+                return chunk
+
+        # Manifest raw cap = 10 bytes: excess at byte 11 triggers RESOURCE_LIMIT with read(11) and NO second read.
+        spy_mf = SpyRawReader(b"0123456789Xextra")
+        with mock.patch("builtins.open", return_value=spy_mf):
+            with self.assertRaises(oracle._RunError) as ctx:
+                oracle._read_bounded_manifest("spy-mf", max_bytes=10)
+        self.assertEqual(ctx.exception.reason, "RESOURCE_LIMIT")
+        self.assertEqual(spy_mf.requests, [11])
+        self.assertEqual(spy_mf.pos, 11)
+
+        # Manifest exact limit = 10 bytes succeeds (second read asks for remaining+1 = 1 byte and sees EOF).
+        spy_mf_ok = SpyRawReader(b"0123456789")
+        with mock.patch("builtins.open", return_value=spy_mf_ok):
+            raw, _ = oracle._read_bounded_manifest("spy-mf", max_bytes=10)
+        self.assertEqual(raw, b"0123456789")
+        self.assertEqual(spy_mf_ok.requests, [11, 1])
+
+        # Attempt cap = 3 records with exact final LF: succeeds; second read asks for 1 byte and sees EOF.
+        mf_dummy = {"dataset_id": "spy-ds", "window_start_us": 0, "window_end_us": oracle.EVENT_TIME_MAX_US}
+        spy_att_ok = SpyRawReader(b"a\nb\nc\n")
+        with mock.patch("builtins.open", return_value=spy_att_ok):
+            _sha, atts, _g = oracle._process_input("spy-in", mf_dummy, max_bytes=100, max_records=3)
+        self.assertEqual(len(atts), 3)
+
+        # Input raw cap = 5 bytes, excess at byte 6: requests [6] only, never reads past byte 6.
+        spy_in_over = SpyRawReader(b"123456789")
+        with mock.patch("builtins.open", return_value=spy_in_over):
+            with self.assertRaises(oracle._RunError) as ctx:
+                oracle._process_input("spy-in", mf_dummy, max_bytes=5, max_records=10)
+        self.assertEqual(ctx.exception.reason, "RESOURCE_LIMIT")
+        self.assertEqual(spy_in_over.requests, [6])
+        self.assertEqual(spy_in_over.pos, 6)
+
+        # Attempt cap = 2 records delivered in chunks of 4 bytes -> after 2nd record completes, asks for 1 byte!
+        class Chunk4Reader(SpyRawReader):
+            def read(self, n: int) -> bytes:
+                self.requests.append(n)
+                take = min(n, 4)
+                chunk = self.data[self.pos : self.pos + take]
+                self.pos += len(chunk)
+                return chunk
+
+        spy_rec = Chunk4Reader(b"a\nb\nc\nd\n")
+        with mock.patch("builtins.open", return_value=spy_rec):
+            with self.assertRaises(oracle._RunError) as ctx:
+                oracle._process_input("spy-in", mf_dummy, max_bytes=100, max_records=2)
+        self.assertEqual(ctx.exception.reason, "RESOURCE_LIMIT")
+        self.assertEqual(spy_rec.requests, [101, 1])
+        self.assertEqual(spy_rec.pos, 5)
+
 
 if __name__ == "__main__":
     unittest.main()

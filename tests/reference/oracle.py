@@ -560,19 +560,21 @@ def _compute_payload_hash(bc: tuple[Any, ...]) -> str:
 
 # --- Manifest loading & E01 validation ---
 
-def _read_bounded_manifest(path: str) -> tuple[bytes, str]:
-    """E01 step 1: read <= 128 MiB; abort immediately on byte 128 MiB + 1."""
+def _read_bounded_manifest(path: str, max_bytes: int = MANIFEST_MAX_BYTES) -> tuple[bytes, str]:
+    """E01 step 1: read unbuffered <= max_bytes; constrain each read to remaining+1."""
     buf = bytearray()
     h = hashlib.sha256()
     total = 0
     try:
-        with open(path, "rb") as f:
+        # buffering=0 (io.FileIO) returns available bytes immediately without waiting for EOF/full buffer.
+        with open(path, "rb", buffering=0) as f:
             while True:
-                chunk = f.read(65_536)
+                want = min(65_536, (max_bytes - total) + 1)
+                chunk = f.read(want)
                 if not chunk:
                     break
                 total += len(chunk)
-                if total > MANIFEST_MAX_BYTES:
+                if total > max_bytes:
                     raise _RunError("RESOURCE_LIMIT")
                 h.update(chunk)
                 buf.extend(chunk)
@@ -1017,10 +1019,17 @@ def _validate_row(content: bytes, manifest_dataset_id: str) -> tuple[str | None,
 
 # --- Streaming binary input reader & framing (Spec §2, E01 step 5) ---
 
-def _process_input(input_path: str, manifest: dict[str, Any]) -> tuple[str, list[dict[str, Any]], dict[str, list[tuple[int, tuple[Any, ...], str, int]]]]:
-    """Stream input with binary CR hold-back framing, raw cap 256 MiB, attempt cap 100000.
+def _process_input(
+    input_path: str,
+    manifest: dict[str, Any],
+    max_bytes: int = INPUT_MAX_BYTES,
+    max_records: int = MAX_RECORDS,
+) -> tuple[str, list[dict[str, Any]], dict[str, list[tuple[int, tuple[Any, ...], str, int]]]]:
+    """Stream input unbuffered with binary CR hold-back framing, raw cap, and attempt cap.
 
-    Returns (input_sha256, attempt_records, valid_groups_by_event_id).
+    Constrains every raw read to min(65536, remaining_quota + 1), or 1 byte once
+    max_records complete records have been seen, and aborts immediately when the
+    first definitive excess byte or extra-record delimiter arrives (no EOF wait).
     """
     dataset_id = manifest["dataset_id"]
     input_hasher = hashlib.sha256()
@@ -1098,20 +1107,25 @@ def _process_input(input_path: str, manifest: dict[str, Any]) -> tuple[str, list
                 line_buf.clear()
 
     try:
-        with open(input_path, "rb") as f:
+        # buffering=0 (io.FileIO) returns available bytes immediately without waiting for EOF/full buffer.
+        with open(input_path, "rb", buffering=0) as f:
             while True:
-                chunk = f.read(65_536)
+                if attempt_count >= max_records and not in_record and not held_cr:
+                    want = 1
+                else:
+                    want = min(65_536, (max_bytes - total_bytes) + 1)
+                chunk = f.read(want)
                 if not chunk:
                     break
                 total_bytes += len(chunk)
-                if total_bytes > INPUT_MAX_BYTES:
+                if total_bytes > max_bytes:
                     raise _RunError("RESOURCE_LIMIT")
                 input_hasher.update(chunk)
 
                 # Fast path: chunk has neither LF nor CR.
                 if b"\n" not in chunk and b"\r" not in chunk:
                     if not in_record:
-                        if attempt_count >= MAX_RECORDS:
+                        if attempt_count >= max_records:
                             raise _RunError("RESOURCE_LIMIT")
                         in_record = True
                     _feed_content_bytes(chunk)
@@ -1124,14 +1138,14 @@ def _process_input(input_path: str, manifest: dict[str, Any]) -> tuple[str, list
                     cr = chunk.find(b"\r", pos)
                     if nl == -1 and cr == -1:
                         if not in_record:
-                            if attempt_count >= MAX_RECORDS:
+                            if attempt_count >= max_records:
                                 raise _RunError("RESOURCE_LIMIT")
                             in_record = True
                         _feed_content_bytes(chunk[pos:])
                         break
                     if cr != -1 and (nl == -1 or cr < nl):
                         if not in_record:
-                            if attempt_count >= MAX_RECORDS:
+                            if attempt_count >= max_records:
                                 raise _RunError("RESOURCE_LIMIT")
                             in_record = True
                         if cr > pos:
@@ -1151,7 +1165,7 @@ def _process_input(input_path: str, manifest: dict[str, Any]) -> tuple[str, list
                     else:
                         # LF at nl
                         if not in_record:
-                            if attempt_count >= MAX_RECORDS:
+                            if attempt_count >= max_records:
                                 raise _RunError("RESOURCE_LIMIT")
                             in_record = True
                         if nl > pos:
