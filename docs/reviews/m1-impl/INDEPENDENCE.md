@@ -1,0 +1,46 @@
+# M1-A Independence Record (`INDEPENDENCE.md`)
+
+**Role:** M1-A oracle author (fresh Antigravity session, per Revision 1 D1 role amendment).
+**Folder:** `/Users/bxl/workspace/np-m1a-cleanroom` (exported clean-room folder, offline).
+**Brief approved by owner:** `M1_A_CLEAN_ROOM_BRIEF.md` (Revision 1), SHA-256 `2b56a9eba95d1a24d38ba55e9caced4d5e8e652f73a1a4e18a64b043dd3626c8`.
+
+## 1. Input verification (all 8 hashes matched before work began)
+
+| File | Verified SHA-256 |
+|---|---|
+| `AGENTS.md` | `ff167bce7e2ae293b606ac2e1d67da430f376795442a5e76e2b85c745fdf277b` |
+| `docs/specs/m1-telemetry-core-v0.4.md` | `367288378c2d0fd5b965c4e823bc8979c8c54a38bd09db07af6337ef4d4d8f50` |
+| `docs/specs/m1-verification-plan-v0.4.md` | `1f4c9438e0ff763f2dbd55a3aa40eed1e246adb3240e23f15c91d08a9eb9883b` |
+| `docs/specs/M1_SPEC_FINAL_ERRATA.md` | `a815779f94629c5383149f60b165924f7b0660ad81970170a0c768c2b1bee01f` |
+| `tests/fixtures/golden/golden-gen-v1.jsonl` | `bd5d1db439ca8da15ccfaecbd11fac406e5c2b4c640e2adedb4f68b7d197e866` |
+| `tests/fixtures/golden/golden-gen-v1.manifest.json` | `a474c3c02a57d1700c1bca4f7c824405e022295c4ffd7f9901b3c67a7f742d79` |
+| `tests/fixtures/golden/golden-gen-v1.expected.json` | `c4c1110821a3f2e57177002758eb8e496bc4e0de352e90e4aa4e34f437fbc65d` |
+| `M1_A_CLEAN_ROOM_BRIEF.md` | `2b56a9eba95d1a24d38ba55e9caced4d5e8e652f73a1a4e18a64b043dd3626c8` |
+
+No other project file was present at entry (only the expected owner tool-limit file `.agents/agents/m1a-author.md`, which was not read).
+
+## 2. Files opened and isolation rules
+
+- **Read from inputs:** all eight files listed in §1 above, plus `.git/info/exclude` (to verify `/build/` exclusion).
+- **Not opened / not accessed:** the main repository, the superseded older brief in local Git history, Master Plan / ADRs / threat policy, any `docs/reviews/` file other than the three new files written by this session, any production Go/Rust code or output, any scratch evaluator, any review-proposed golden v2 hashes, Linear, web search, package registries, or any earlier agent session/log/memory.
+- **Earlier-review recall disclosure (§B3):** this fresh session has no recollection of any earlier NetworkPulse review and did not use any prior review material.
+- **Offline tools used:** Python 3.14.11 stdlib (`/opt/homebrew/bin/python3.14 -I -B`), Go 1.27.5 (`go version` check only), OpenSSL 4.1.1, `bc` 7.0.3, `/usr/bin/time -l`, `patch`, `shasum`, `make`, and local `git`. No packages installed, no remotes added, no pushes.
+- **Files created by this session:** `.gitattributes`, `Makefile`, `tests/reference/{HAND_CALCULATIONS.md,refgen.py,oracle.py,test_refgen.py,test_oracle.py}`, `tests/harness/{INTERFACE.md,compare.py,run.py,recipes.py,mutants.py,test_harness.py,test_recipes.py}`, `tests/fixtures/golden/golden-gen-v2.*`, `tests/fixtures/curated/**`, `tests/fixtures/controls/**`, `tests/approved/{COVERAGE.json,RECIPE_FINGERPRINTS.json,namespace_bindings.json,FINGERPRINTS.sha256}`, `tests/mutants/harness/{M01..M04.patch,map.json}`, `tests/mutants/{go,rust}/.gitkeep`, `docs/learning/m1a-notes.md`, and `docs/reviews/m1-impl/{INDEPENDENCE.md,M1_EVIDENCE.md,GATE_A.md}`.
+- **Golden v1 files:** untouched (hashes re-verified unchanged).
+
+## 3. Sandbox and refused/canceled commands
+
+- **Never requested outside-sandbox execution or network access.**
+- `ps` is blocked in this sandbox (as noted in Brief §B5); resident memory monitoring uses Python `ctypes` with `/usr/lib/libproc.dylib` (`proc_listchildpids`, `proc_listpids(PROC_PGRP_ONLY)`, `proc_pidinfo(PROC_PIDTASKINFO)`) plus `/usr/bin/time -l` for recorded peaks.
+- `make test-oracle` returned `Tool execution was canceled` three times when invoked directly via `run_command` (even though `make -n test-oracle`, `make versions`, `make verify-approved`, `make coverage-check`, and `make verify` execute normally inside the sandbox, and `make` called from `subprocess.run` in `test_harness.py` executes normally). The two underlying commands in `make test-oracle` (`python3.14 -I -B -m unittest discover -s tests/reference` and `-s tests/harness`) were run directly and both passed. This anomaly is flagged for the owner and auditor.
+
+## 4. Two independent derivations and A6a/A5 ordering (§5.4, §5.5)
+
+1. **A2 (`68a9eda`):** `tests/reference/HAND_CALCULATIONS.md` was derived with OpenSSL 4.1.1 and `bc` 7.0.3 and committed *before any Python file existed*.
+2. **A3/A4 (`fa0f1de`):** `refgen.py` reproduced golden v1 bytes, all four generator vectors, and golden v2 byte-for-byte against A2.
+3. **A6a (`31f677f`):** all 239 curated directories and 4 control directories (inputs, manifests, `expected.json`, `case.json`) were generated from the Spec and committed *before `oracle.py` existed*.
+4. **A5/A6b (`0957865`):** on its first run against 200 committed evaluator cases (both goldens, 196 curated cases, and `V01-09`/`V01-10` evaluator-alone controls), `oracle.py` passed 194 and failed 6 — all due to one bug in `oracle.py`'s normal-profile grid validator (`UINT_STR_RE` rejected zero-padded `node-0001`). Per §5.5 and Spec §1, `oracle.py` was fixed; rerun passed 200/200.
+
+## 5. Honest limit (§5.3)
+
+Both this session and future production/audit sessions run on one Mac under one user account. These rules and records are **procedural separation, not technical isolation**. A fresh session is not cryptographic or OS-level proof of independence. The Codex Gate A audit and owner approval remain required.

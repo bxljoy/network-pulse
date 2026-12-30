@@ -1,0 +1,72 @@
+# M1-A Learning Notes — Independent Reference, Harness, and Fixtures
+
+**Audience:** Owner learning systems verification, clean-room testing, and deterministic telemetry evaluation.
+**Scope:** M1-A only (before any Go or Rust production code exists).
+
+## 1. Why write the oracle and fixtures before production code?
+
+If you write production code first and generate test expectations from it, bugs in your code become "expected behavior" in your tests. In M1-A we build the specification side in three independent layers:
+
+1. **Hand derivation (`HAND_CALCULATIONS.md`, A2):** computed with `openssl dgst -sha256` and `bc` before any Python code existed.
+2. **Reference generator and oracle (`refgen.py`, `oracle.py`, A3/A5):** separate clean-room Python programs written directly from the Spec, VPlan, and Errata.
+3. **Curated fixtures and expected results (A6a):** committed *before* `oracle.py` existed, then cross-checked against `oracle.py` in A6b.
+
+When `oracle.py` first ran against all 200 committed cases, 194 passed and 6 failed — all from one bug in `oracle.py` (it rejected `node-0001` because it applied the canonical-integer no-leading-zero regex to the zero-padded node suffix). That is exactly how independent cross-checking catches mistakes early.
+
+## 2. Snapshot certification vs independent fixture acceptance
+
+A program outputting `"certified": true` only proves the input file matches the **manifest handed to it**. An attacker (or accidental rewrite) can change a measurement, recompute the hashes, and produce a perfectly self-consistent pair (`V01-09` `pair-replaced`).
+
+That is why the harness enforces three checks *outside* the evaluator:
+
+- **Approval root (`APPROVAL_ROOT`):** SHA-256 of `tests/approved/FINGERPRINTS.sha256`, supplied externally (no default in the repo). Editing both a fixture and the fingerprint table still fails `APPROVAL_ROOT` (`V01-12`).
+- **Fingerprint pinning (`FINGERPRINT`):** every committed file is hashed, and any *unlisted* file under `tests/fixtures/` or `tests/approved/` fails preflight (`V01-15`). Plain `shasum -c` misses unlisted files, which is why it is only a diagnostic.
+- **Namespace binding (`NAMESPACE_BINDING`):** normal-profile datasets tie a `dataset_id` to one exact config tuple in `namespace_bindings.json`. Reusing `golden-gen-v1` with seed `43` fails `NAMESPACE_BINDING` even though its own hashes match (`V01-10`).
+
+## 3. Binary framing and the CR hold-back rule
+
+Never use text-mode universal newlines when hashing wire records. The Spec splits strictly on `0x0A` (LF) and drops at most **one** immediately preceding `0x0D` (CR). If a record ends with `0x0D` at EOF without LF, that CR stays part of the record content and is both counted and hashed.
+
+To handle a `\r\n` pair split right across a 64 KiB read chunk boundary, `oracle.py` keeps a 1-byte `held_cr` state flag: it does not count or hash `\r` until it sees what follows.
+- `\r` followed by `\n` -> drop the held `\r` and finish the line.
+- `\r` followed by `\r` -> flush the first `\r` as content, hold the second (`V04-08`).
+- `\r` followed by EOF -> flush the `\r` as content (`V04-06`: 65536 bytes + `\r` at EOF becomes 65537 -> `LINE_TOO_LARGE`).
+
+## 4. Phase ordering and PI-1 (E01)
+
+When a manifest has two defects, the *first* failing phase decides `run_error_reason`:
+1. Raw byte cap (`128 MiB`) before parsing (`RESOURCE_LIMIT`, null manifest hash).
+2. Inline byte-order JSON/UTF-8/depth scan (`depth 33` -> `RESOURCE_LIMIT`; earlier syntax/surrogate fault -> `MANIFEST_INVALID`). Checking duplicate decoded keys happens **after** this scan so a depth-33 fault later in the file still beats an earlier duplicate key.
+3. Object root, then lengths of recognized `expected_logical` / `expected_attempts` arrays (even if element 0 is malformed or a sibling has the wrong type).
+4. Single-value shape/bounds (`4a`), window range/order/alignment (`4b`), window count (`4c`, `RESOURCE_LIMIT`), and cross-field rules (`4d`, `MANIFEST_INVALID`).
+
+Notice why **4a vs 4d (PI-1)** matters: `packets_sent` and `packets_lost` are each checked individually in `4a`, while `packets_lost <= packets_sent` relates two fields so it lives in `4d`. When the same manifest also has `100,001` aligned windows, `4c` catches the window cap first (`RESOURCE_LIMIT`, `E01-02`).
+
+## 5. Exact integers and strict JSON parsing in Python
+
+Three Python traps we avoided:
+- `json.loads` silently accepts `NaN`, `Infinity`, lone surrogates, and duplicate keys (keeping the last). Both `oracle.py` and `compare.py` use byte-level strict scanners.
+- Python treats `True == 1` as `True`, so `compare.py` checks `type(a) is type(b)` at every level (`M04` flips this to plain `==` to prove the harness catches it).
+- Python refuses `int()` on >4,300-digit strings by default, so we compare digit counts before calling `int()` (`V03-35` has a 5,000-digit integer).
+
+## 6. Physical attempts vs canonical observations
+
+- Physical attempts count every line in the file (`valid + duplicate + conflict + invalid = total`).
+- Canonical observations exist only for **non-conflicting** valid event IDs. An equivalent duplicate (`X, X`) yields 2 attempts (`VALID`, `DUPLICATE`) and 1 canonical observation (`OK0`). A conflict (`X, X, Y`) yields 3 attempts (all `CONFLICT`), 0 canonical observations, and `CON2` regardless of order or accompanying mismatches.
+- A planned `INVALID` row (`V06-02`, `V08-01`) does *not* prevent `complete` / `certified=true` when the exact rejection reason matches.
+
+## 7. Mutation testing proves the tests actually catch bugs
+
+Passing tests alone can be misleading if a check is never exercised. Mutants `M01–M04` deliberately break the harness in scratch copies:
+- `M01` skips case fingerprint check -> `V01-09` flips from `rejected:FINGERPRINT` to `accepted`.
+- `M02` skips namespace check -> `V01-10` flips from `rejected:NAMESPACE_BINDING` to `accepted`.
+- `M03` skips approval root check -> `V01-12` flips from `rejected:APPROVAL_ROOT` to `accepted`.
+- `M04` replaces strict typed equality with `==` -> `true_for_1` flips from `rejected:RESULT_MISMATCH` to `accepted`.
+
+A mutant only counts as **caught** if it compiles, runs normally, and produces the exact predicted wrong outcome — crashes and timeouts never count.
+
+## 8. Resource monitoring on macOS
+
+Inside the sandbox `ps` is blocked, so `run.py` combines two mechanisms:
+- `ctypes` calls into `/usr/lib/libproc.dylib` (`proc_listchildpids` recursively + `proc_pidinfo(PROC_PIDTASKINFO)`) to sum RSS across the harness and all live descendants every ~20 ms (stopping processes if combined RSS exceeds 4 GiB or logical scratch exceeds 2 GiB).
+- `/usr/bin/time -l` (with program stderr separated into its own capped file) records macOS `maximum resident set size` in bytes and wall time.
