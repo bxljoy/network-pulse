@@ -25,12 +25,13 @@ verify-approved:
 		echo "rejected:SETUP missing tests/approved/FINGERPRINTS.sha256" >&2; \
 		exit 4; \
 	fi
-	@actual="$$(shasum -a 256 tests/approved/FINGERPRINTS.sha256 | cut -d' ' -f1)"; \
+	@raw="$$( $(PY) tests/harness/run.py guard -- shasum -a 256 tests/approved/FINGERPRINTS.sha256 )" || exit $$?; \
+	actual="$${raw%%  *}"; \
 	if [ "$$actual" != "$$APPROVED_ROOT" ]; then \
 		echo "rejected:APPROVAL_ROOT root digest mismatch" >&2; \
 		exit 1; \
 	fi
-	@shasum -a 256 -c tests/approved/FINGERPRINTS.sha256 || { \
+	@$(PY) tests/harness/run.py guard -- shasum -a 256 -c tests/approved/FINGERPRINTS.sha256 || { \
 		echo "rejected:FINGERPRINT shasum verification failed" >&2; \
 		exit 1; \
 	}
