@@ -68,18 +68,34 @@ class TestOracle(unittest.TestCase):
             self.assertNotIn(marker.encode("ascii"), proc.stderr)
 
     def test_closed_stdout_pipe_exits_4_sanitized(self) -> None:
-        path_marker = "np_oracle_path_11223344"
-        payload_marker = "np_oracle_payload_55667788"
+        src_dir = os.path.join(REPO_ROOT, "tests", "fixtures", "curated", "v16-26-stdout-closed-pipe")
+        with open(os.path.join(src_dir, "case.json"), "rb") as f:
+            case_cfg = json.loads(f.read().decode("utf-8"))
+        path_marker = case_cfg["path_marker"]
         with tempfile.TemporaryDirectory() as tmp:
             sub = os.path.join(tmp, path_marker)
             os.makedirs(sub)
-            src_dir = os.path.join(REPO_ROOT, "tests", "fixtures", "curated", "v16-26-stdout-closed-pipe")
             mf = os.path.join(sub, "manifest.json")
             inp = os.path.join(sub, "input.jsonl")
             with open(os.path.join(src_dir, "manifest.json"), "rb") as f1, open(mf, "wb") as f2:
                 f2.write(f1.read())
-            with open(os.path.join(src_dir, "input.jsonl"), "rb") as f1, open(inp, "wb") as f2:
-                f2.write(f1.read())
+            with open(os.path.join(src_dir, "input.jsonl"), "rb") as f1:
+                raw_in = f1.read()
+            with open(inp, "wb") as f2:
+                f2.write(raw_in)
+            # Derive payload markers directly from the actual wire input copied for this test (GA07).
+            first_ev = json.loads(raw_in.splitlines()[0].decode("utf-8"))
+            leak_markers = [
+                path_marker,
+                sub,
+                mf,
+                inp,
+                first_ev["region"],
+                first_ev["dataset_id"],
+                first_ev["event_id"],
+            ]
+            for lm in leak_markers:
+                self.assertTrue(lm and isinstance(lm, str))
             r_fd, w_fd = os.pipe()
             os.close(r_fd)
             try:
@@ -93,28 +109,75 @@ class TestOracle(unittest.TestCase):
                 os.close(w_fd)
             _out, err = proc.communicate(timeout=5.0)
             self.assertEqual(proc.returncode, 4, err)
-            self.assertNotIn(path_marker.encode("ascii"), err)
-            self.assertNotIn(payload_marker.encode("ascii"), err)
+            for lm in leak_markers:
+                self.assertNotIn(lm.encode("utf-8"), err, f"stderr leaked {lm!r}")
 
     def test_manifest_rejection_never_opens_input(self) -> None:
+        # Exercise the real oracle.main() entry point with both builtins.open and os.open spied (GA07).
+        with open(
+            os.path.join(REPO_ROOT, "tests", "fixtures", "curated", "v18-ga02-disposition-array", "manifest.json"),
+            "rb",
+        ) as f:
+            ga02_array_mf = f.read()
+        cases = [
+            ("version_2", b'{"manifest_version":2}', "MANIFEST_INVALID"),
+            ("syntax_error", b'{"manifest_version":1,', "MANIFEST_INVALID"),
+            ("ga02_disposition_array", ga02_array_mf, "MANIFEST_INVALID"),
+            ("depth_33", ('{"a":' + '{"d":' * 32 + "1" + "}" * 32 + "}").encode("ascii"), "RESOURCE_LIMIT"),
+        ]
         with tempfile.TemporaryDirectory() as tmp:
-            mf = os.path.join(tmp, "bad.json")
-            with open(mf, "wb") as f:
-                f.write(b'{"manifest_version":2}')
-            inp = os.path.join(tmp, "never-open.jsonl")
-            opened: list[str] = []
-            real_open = open
-
-            def spy_open(path, *args, **kwargs):
-                opened.append(str(path))
-                return real_open(path, *args, **kwargs)
-
-            with mock.patch("builtins.open", side_effect=spy_open):
-                raw, _sha = oracle._read_bounded_manifest(mf)
-                with self.assertRaises(oracle._ManifestError):
-                    oracle._validate_manifest(raw)
-            self.assertEqual(opened, [mf])
-            self.assertNotIn(inp, opened)
+            for label, mf_bytes, expected_reason in cases:
+                mf = os.path.join(tmp, f"{label}.json")
+                inp = os.path.join(tmp, f"never-open-{label}.jsonl")
+                with open(mf, "wb") as f:
+                    f.write(mf_bytes)
+                # Ensure input file actually exists so any premature open would succeed and be caught.
+                with open(inp, "wb") as f:
+                    f.write(b"{}\n")
+                driver = (
+                    "import builtins, io, json, os, sys\n"
+                    f"sys.path.insert(0, {REF_DIR!r})\n"
+                    "import oracle\n"
+                    "opened = []\n"
+                    "real_open = builtins.open\n"
+                    "real_os_open = os.open\n"
+                    "def spy_open(path, *a, **kw):\n"
+                    "    opened.append(str(path))\n"
+                    "    return real_open(path, *a, **kw)\n"
+                    "def spy_os_open(path, *a, **kw):\n"
+                    "    opened.append(str(path))\n"
+                    "    return real_os_open(path, *a, **kw)\n"
+                    "builtins.open = spy_open\n"
+                    "os.open = spy_os_open\n"
+                    "out_buf = io.BytesIO()\n"
+                    "err_buf = io.BytesIO()\n"
+                    "sys.stdout = io.TextIOWrapper(out_buf)\n"
+                    "sys.stderr = io.TextIOWrapper(err_buf)\n"
+                    "exit_code = [None]\n"
+                    "class _Done(Exception): pass\n"
+                    "def fake_exit(code):\n"
+                    "    exit_code[0] = code\n"
+                    "    raise _Done()\n"
+                    "os._exit = fake_exit\n"
+                    "try:\n"
+                    f"    oracle.main(['--manifest', {mf!r}, '--input', {inp!r}])\n"
+                    "except _Done:\n"
+                    "    pass\n"
+                    "builtins.open = real_open\n"
+                    "os.open = real_os_open\n"
+                    "real_stdout = os.fdopen(1, 'w', closefd=False)\n"
+                    "real_stdout.write(json.dumps({'rc': exit_code[0], 'opened': opened, 'out': out_buf.getvalue().decode('utf-8'), 'err': err_buf.getvalue().decode('utf-8')}))\n"
+                    "real_stdout.flush()\n"
+                )
+                proc = subprocess.run([sys.executable, "-I", "-B", "-c", driver], capture_output=True, text=True, check=False)
+                self.assertEqual(proc.returncode, 0, f"{label}: {proc.stderr}")
+                info = json.loads(proc.stdout)
+                self.assertEqual(info["rc"], 4, label)
+                self.assertEqual(info["opened"], [mf], label)
+                self.assertNotIn(inp, info["opened"], label)
+                self.assertEqual(info["err"], "", label)
+                parsed = compare.parse_strict_json(info["out"].encode("utf-8"))
+                self.assertEqual(parsed["run_error_reason"], expected_reason, label)
 
     def test_duplicate_key_before_depth_33_returns_resource_limit(self) -> None:
         inner = "1"
