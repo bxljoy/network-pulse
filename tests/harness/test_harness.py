@@ -887,5 +887,450 @@ class TestGA04PhaseAccounting(unittest.TestCase):
                 self.assertIn(expected_build, [os.path.abspath(p) for p in sd])
 
 
+def _load_real_approval_state() -> tuple[str, dict, dict, dict]:
+    fp_path = os.path.join(REPO_ROOT, "tests", "approved", "FINGERPRINTS.sha256")
+    fp_table = harness_run.parse_fingerprints_table(fp_path)
+    with open(os.path.join(REPO_ROOT, "tests", "approved", "RECIPE_FINGERPRINTS.json"), "rb") as f:
+        recipe_fps = json.loads(f.read().decode("utf-8"))
+    with open(os.path.join(REPO_ROOT, "tests", "approved", "namespace_bindings.json"), "rb") as f:
+        bindings = json.loads(f.read().decode("utf-8"))
+    root, _ = harness_run.sha256_file(fp_path)
+    return root, fp_table, recipe_fps, bindings
+
+
+def _make_scratch_v16_26_case(base_dir: str, stub_code: str, *, expected_open_stdout: str | None = '{"result_version":1') -> tuple[str, dict]:
+    src = os.path.join(REPO_ROOT, "tests", "fixtures", "curated", "v16-26-stdout-closed-pipe")
+    dst = os.path.join(base_dir, "tests", "fixtures", "curated", "v16-26-stdout-closed-pipe")
+    shutil.copytree(src, dst)
+    os.makedirs(os.path.join(base_dir, "scratch"), exist_ok=True)
+    case_path = os.path.join(dst, "case.json")
+    with open(case_path, "r", encoding="utf-8") as f:
+        cfg = json.load(f)
+    cfg["gate_a_stub"] = stub_code
+    if expected_open_stdout is not None:
+        cfg["expected_open_stdout"] = expected_open_stdout
+    with open(case_path, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, indent=2)
+    fp_table: dict[str, str] = {}
+    for fn in ("case.json", "input.jsonl", "manifest.json", "expected.json"):
+        rel = f"tests/fixtures/curated/v16-26-stdout-closed-pipe/{fn}"
+        digest, _ = harness_run.sha256_file(os.path.join(base_dir, rel))
+        fp_table[rel] = digest
+    return case_path, fp_table
+
+
+class TestGA04R2BudgetEnforcement(unittest.TestCase):
+    """GA04-R2 regression tests: enforce RSS/scratch budgets & live RSS errors across fingerprint/preflight."""
+
+    def _make_minimal_case_repo(self, root_dir: str, *, harness_rejection: bool = False) -> tuple[str, str, dict, dict, dict]:
+        sub = "tests/fixtures/controls/expected-altered" if harness_rejection else "tests/fixtures/curated/golden-v1"
+        src = os.path.join(REPO_ROOT, sub)
+        dst = os.path.join(root_dir, sub)
+        os.makedirs(os.path.join(root_dir, "build"), exist_ok=True)
+        os.makedirs(os.path.join(root_dir, "tests", "approved"), exist_ok=True)
+        shutil.copytree(src, dst)
+        with open(os.path.join(root_dir, "tests", "approved", "RECIPE_FINGERPRINTS.json"), "wb") as f:
+            f.write(b'{"recipes":{}}\n')
+        shutil.copy2(
+            os.path.join(REPO_ROOT, "tests", "approved", "namespace_bindings.json"),
+            os.path.join(root_dir, "tests", "approved", "namespace_bindings.json"),
+        )
+        fp_table: dict[str, str] = {}
+        for fn in sorted(os.listdir(dst)):
+            rel = f"{sub}/{fn}"
+            fp_table[rel], _ = harness_run.sha256_file(os.path.join(root_dir, rel))
+        for rel in ("tests/approved/RECIPE_FINGERPRINTS.json", "tests/approved/namespace_bindings.json"):
+            fp_table[rel], _ = harness_run.sha256_file(os.path.join(root_dir, rel))
+        if not harness_rejection:
+            g_src = os.path.join(REPO_ROOT, "tests", "fixtures", "golden")
+            g_dst = os.path.join(root_dir, "tests", "fixtures", "golden")
+            shutil.copytree(g_src, g_dst)
+            for fn in sorted(os.listdir(g_dst)):
+                rel = f"tests/fixtures/golden/{fn}"
+                fp_table[rel], _ = harness_run.sha256_file(os.path.join(root_dir, rel))
+        fp_lines = [f"{fp_table[k]}  {k}\n" for k in sorted(fp_table)]
+        fp_path = os.path.join(root_dir, "tests", "approved", "FINGERPRINTS.sha256")
+        with open(fp_path, "wb") as f:
+            f.write("".join(fp_lines).encode("utf-8"))
+        root_digest, _ = harness_run.sha256_file(fp_path)
+        with open(os.path.join(root_dir, "tests", "approved", "namespace_bindings.json"), "rb") as f:
+            bindings = json.loads(f.read().decode("utf-8"))
+        return os.path.join(dst, "case.json"), root_digest, fp_table, {"recipes": {}}, bindings
+
+    def _make_failing_taskinfo_libproc(self) -> object:
+        real = harness_run._LIBPROC
+
+        class _FailTaskInfoLibproc:
+            def proc_pidinfo(self, pid, flavor, arg, buf, sz):
+                if flavor == harness_run._PROC_PIDTASKINFO:
+                    return 0
+                return real.proc_pidinfo(pid, flavor, arg, buf, sz)
+
+            def proc_listchildpids(self, pid, buf, sz):
+                return real.proc_listchildpids(pid, buf, sz)
+
+            def proc_listpids(self, kind, typeinfo, buf, sz):
+                return real.proc_listpids(kind, typeinfo, buf, sz)
+
+        return _FailTaskInfoLibproc()
+
+    def test_ga04_r2_t01_successful_fingerprint_exceeds_scratch_budget(self) -> None:
+        from unittest import mock
+
+        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
+        refgen_py = os.path.join(REPO_ROOT, "tests", "reference", "refgen.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = os.path.join(tmp, "repo")
+            scratch = os.path.join(tmp, "scratch")
+            os.makedirs(scratch)
+            case_path, root, fp_table, recipe_fps, bindings = self._make_minimal_case_repo(repo, harness_rejection=False)
+            bloat = os.path.join(scratch, "fp-bloat.bin")
+
+            def bloating_fp(*_a, **_kw):
+                with open(bloat, "wb") as f:
+                    f.write(b"x" * 4096)
+
+            with mock.patch.object(harness_run, "check_case_fingerprints", side_effect=bloating_fp):
+                res = harness_run.run_case(
+                    repo, case_path, root, fp_table, recipe_fps, bindings,
+                    [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
+                    scratch, scratch_limit=1024,
+                )
+            self.assertEqual(res["outcome"], "rejected:RESOURCE_BUDGET", res)
+            self.assertFalse(res["test_passed"], res)
+            self.assertIn("fingerprint", res.get("phase_stats") or {}, res)
+            self.assertEqual(res["phase_stats"]["fingerprint"]["breach_stage"], "RESOURCE_BUDGET", res)
+            self.assertFalse(os.path.exists(bloat), "fingerprint scratch breach did not clean scratch")
+
+    def test_ga04_r2_t02_expected_fingerprint_rejection_cannot_bypass_scratch_budget(self) -> None:
+        from unittest import mock
+
+        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
+        refgen_py = os.path.join(REPO_ROOT, "tests", "reference", "refgen.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = os.path.join(tmp, "repo")
+            scratch = os.path.join(tmp, "scratch")
+            os.makedirs(scratch)
+            case_path, root, fp_table, recipe_fps, bindings = self._make_minimal_case_repo(repo, harness_rejection=True)
+            bloat = os.path.join(scratch, "fp-rej-bloat.bin")
+
+            def bloating_rej_fp(*_a, **_kw):
+                with open(bloat, "wb") as f:
+                    f.write(b"y" * 4096)
+                raise harness_run.HarnessRejection("FINGERPRINT", "simulated mismatch")
+
+            with mock.patch.object(harness_run, "check_case_fingerprints", side_effect=bloating_rej_fp):
+                res = harness_run.run_case(
+                    repo, case_path, root, fp_table, recipe_fps, bindings,
+                    [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
+                    scratch, scratch_limit=1024,
+                )
+            self.assertEqual(res["outcome"], "rejected:RESOURCE_BUDGET", res)
+            self.assertFalse(res["test_passed"], res)
+            self.assertIn("fingerprint", res.get("phase_stats") or {}, res)
+            self.assertEqual(res["phase_stats"]["fingerprint"]["breach_stage"], "RESOURCE_BUDGET", res)
+            self.assertFalse(os.path.exists(bloat), "fingerprint rejection scratch breach did not clean scratch")
+
+    def test_ga04_r2_t03_live_rss_unavailable_during_successful_fingerprint(self) -> None:
+        from unittest import mock
+
+        if harness_run._LIBPROC is None:
+            self.skipTest("libproc unavailable")
+        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
+        refgen_py = os.path.join(REPO_ROOT, "tests", "reference", "refgen.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = os.path.join(tmp, "repo")
+            scratch = os.path.join(tmp, "scratch")
+            os.makedirs(scratch)
+            case_path, root, fp_table, recipe_fps, bindings = self._make_minimal_case_repo(repo, harness_rejection=False)
+            with mock.patch.object(harness_run, "_LIBPROC", self._make_failing_taskinfo_libproc()):
+                res = harness_run.run_case(
+                    repo, case_path, root, fp_table, recipe_fps, bindings,
+                    [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
+                    scratch,
+                )
+            self.assertEqual(res["outcome"], "rejected:SETUP", res)
+            self.assertFalse(res["test_passed"], res)
+            self.assertIn("fingerprint", res.get("phase_stats") or {}, res)
+            self.assertEqual(res["phase_stats"]["fingerprint"]["breach_stage"], "SETUP", res)
+
+    def test_ga04_r2_t04_live_rss_unavailable_during_expected_fingerprint_rejection(self) -> None:
+        from unittest import mock
+
+        if harness_run._LIBPROC is None:
+            self.skipTest("libproc unavailable")
+        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
+        refgen_py = os.path.join(REPO_ROOT, "tests", "reference", "refgen.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = os.path.join(tmp, "repo")
+            scratch = os.path.join(tmp, "scratch")
+            os.makedirs(scratch)
+            case_path, root, fp_table, recipe_fps, bindings = self._make_minimal_case_repo(repo, harness_rejection=True)
+            with mock.patch.object(harness_run, "_LIBPROC", self._make_failing_taskinfo_libproc()):
+                res = harness_run.run_case(
+                    repo, case_path, root, fp_table, recipe_fps, bindings,
+                    [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
+                    scratch,
+                )
+            self.assertEqual(res["outcome"], "rejected:SETUP", res)
+            self.assertFalse(res["test_passed"], res)
+            self.assertIn("fingerprint", res.get("phase_stats") or {}, res)
+            self.assertEqual(res["phase_stats"]["fingerprint"]["breach_stage"], "SETUP", res)
+
+    def test_ga04_r2_t05_compliant_expected_fingerprint_rejection_passes_with_evidence(self) -> None:
+        root, fp_table, recipe_fps, bindings = _load_real_approval_state()
+        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
+        refgen_py = os.path.join(REPO_ROOT, "tests", "reference", "refgen.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            for ctrl_name, expect_alone in (("pair-replaced", True), ("expected-altered", False)):
+                case_path = os.path.join(REPO_ROOT, "tests", "fixtures", "controls", ctrl_name, "case.json")
+                res = harness_run.run_case(
+                    REPO_ROOT, case_path, root, fp_table, recipe_fps, bindings,
+                    [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
+                    tmp,
+                )
+                self.assertEqual(res["outcome"], "rejected:FINGERPRINT", f"{ctrl_name}: {res}")
+                self.assertTrue(res["test_passed"], f"{ctrl_name}: {res}")
+                fp_st = (res.get("phase_stats") or {}).get("fingerprint")
+                self.assertIsNotNone(fp_st, f"{ctrl_name} missing phase_stats.fingerprint: {res}")
+                self.assertIsNone(fp_st["breach_stage"], fp_st)
+                self.assertGreater(fp_st["peak_tree_rss_bytes"], 0, fp_st)
+                self.assertIsInstance(fp_st.get("monitored_scope"), dict, fp_st)
+                self.assertEqual(fp_st.get("outcome"), "rejected:FINGERPRINT", fp_st)
+                if expect_alone:
+                    self.assertEqual(res["evaluator_alone"]["outcome"], "accepted", res)
+
+    def test_ga04_r2_t06_preflight_and_makefile_diagnostics_supervised(self) -> None:
+        # 1. Makefile verify-approved must supervise external shasum diagnostics via run.py guard --
+        with open(os.path.join(REPO_ROOT, "Makefile"), "r", encoding="utf-8") as f:
+            mk = f.read()
+        verify_block = mk.split("verify-approved:", 1)[1].split("\ntest-oracle:", 1)[0]
+        for line in verify_block.splitlines():
+            if "shasum" in line and "echo " not in line:
+                self.assertIn("run.py guard --", line, f"unsupervised shasum in Makefile: {line!r}")
+
+        # 2. run_preflight under controlled scratch_limit enforces budget and reports scope/cleanup
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = os.path.join(tmp, "repo")
+            root = _make_scratch_approval_repo(repo)
+            os.makedirs(os.path.join(repo, "build"), exist_ok=True)
+            with open(os.path.join(repo, "build", "big.bin"), "wb") as f:
+                f.write(b"z" * 4096)
+            ns = type("Args", (), {"repo_root": repo})()
+            # Passing scratch_limit via env is test-only or via _run_preflight_monitored helper:
+            with self.assertRaises(harness_run.HarnessRejection) as ctx:
+                harness_run._run_preflight_monitored(repo, root, scratch_limit=1024)
+            self.assertEqual(ctx.exception.stage, "RESOURCE_BUDGET")
+            self.assertIsNotNone(getattr(ctx.exception, "phase_stats", None))
+            self.assertIsInstance(ctx.exception.phase_stats.get("monitored_scope"), dict)
+            # Clean build/ and confirm compliant _run_preflight_monitored succeeds with measurements
+            os.unlink(os.path.join(repo, "build", "big.bin"))
+            (_fp, _rf, _b), pstats = harness_run._run_preflight_monitored(repo, root)
+            self.assertIsNone(pstats["breach_stage"])
+            self.assertGreater(pstats["peak_tree_rss_bytes"], 0)
+            self.assertIsInstance(pstats.get("monitored_scope"), dict)
+            self.assertFalse(pstats.get("cleanup_performed"))
+            with __import__("unittest.mock", fromlist=["patch"]).patch.dict(os.environ, {"APPROVED_ROOT": root}):
+                self.assertEqual(harness_run.cmd_preflight(ns), 0)
+
+
+class TestGA05R2SemanticCoverage(unittest.TestCase):
+    """GA05-R2 regression tests: semantic requirement-to-assertion bindings & recipe verdicts."""
+
+    def _check_mutated_cov(self, mutator) -> tuple[bool, list[str]]:
+        cov_path = os.path.join(REPO_ROOT, "tests", "approved", "COVERAGE.json")
+        with open(cov_path, "rb") as f:
+            cov = json.loads(f.read().decode("utf-8"))
+        mutator(cov["entries"])
+        with tempfile.TemporaryDirectory() as tmp:
+            p = os.path.join(tmp, "COVERAGE.json")
+            with open(p, "w", encoding="utf-8") as f:
+                json.dump(cov, f)
+            return harness_run.check_coverage(REPO_ROOT, "A", p)[:2]
+
+    @staticmethod
+    def _by_id(entries: list[dict], eid: str) -> dict:
+        return next(e for e in entries if e["id"] == eid)
+
+    def test_ga05_r2_t01_bom_reassigned_to_utf16_rejected(self) -> None:
+        ok, errs = self._check_mutated_cov(lambda es: self._by_id(es, "V03-01").__setitem__("target", "v03-json#utf16"))
+        self.assertFalse(ok, "semantic validator accepted V03-01 BOM mapped to v03-json#utf16")
+        self.assertTrue(any("V03-01" in e for e in errs), errs)
+
+    def test_ga05_r2_t02_v16_03_recipe_bad_verdict_rejected(self) -> None:
+        ok, errs = self._check_mutated_cov(
+            lambda es: self._by_id(es, "V16-03").__setitem__(
+                "expected_verdict", {"exit": 99, "status": "wrong", "run_error_reason": None}
+            )
+        )
+        self.assertFalse(ok, "semantic validator accepted V16-03 with exit 99 and status 'wrong'")
+        self.assertTrue(any("V16-03" in e for e in errs), errs)
+
+    def test_ga05_r2_t03_property_order_reassigned_to_attempts_out_of_order_rejected(self) -> None:
+        ok, errs = self._check_mutated_cov(
+            lambda es: self._by_id(es, "V18-14/property-order-whitespace").__setitem__(
+                "target", "v18-14-attempts-out-of-order"
+            )
+        )
+        self.assertFalse(ok, "semantic validator accepted property-order variant mapped to attempts-out-of-order")
+        self.assertTrue(any("V18-14/property-order-whitespace" in e for e in errs), errs)
+
+    def test_ga05_r2_t04_existing_negative_coverage_checks_retained(self) -> None:
+        checks = [
+            (lambda es: self._by_id(es, "V16-03").__setitem__("target", "recipe:does-not-exist"), "V16-03"),
+            (lambda es: self._by_id(es, "V01-14/verify").__setitem__("target", "entry:missing-root:bogus"), "V01-14/verify"),
+            (lambda es: self._by_id(es, "V15/M01").__setitem__("target", "mutant:M99"), "V15/M01"),
+            (lambda es: es[:] if False else es.remove(self._by_id(es, "V18-10/gap")), "V18-10/gap"),
+            (lambda es: self._by_id(es, "V03-01")["expected_verdict"].__setitem__("reason", "FIELD_SHAPE"), "V03-01"),
+            (lambda es: self._by_id(es, "V01-08/golden-v1")["expected_verdict"].__setitem__("status", "incomplete"), "V01-08/golden-v1"),
+            (lambda es: self._by_id(es, "V01-09")["expected_verdict"].__setitem__("rejection", "SETUP"), "V01-09"),
+        ]
+        for mutator, needle in checks:
+            ok, errs = self._check_mutated_cov(mutator)
+            self.assertFalse(ok, f"expected rejection mentioning {needle}")
+            self.assertTrue(any(needle in e for e in errs), errs)
+
+    def test_ga05_r2_t05_approved_coverage_and_bindings_pass(self) -> None:
+        bindings_path = os.path.join(REPO_ROOT, "tests", "approved", "COVERAGE_BINDINGS.json")
+        self.assertTrue(os.path.isfile(bindings_path), "missing tests/approved/COVERAGE_BINDINGS.json")
+        ok, errs, counts = harness_run.check_coverage(REPO_ROOT, "A")
+        self.assertTrue(ok, errs)
+        self.assertEqual(counts["total"], 402)
+        self.assertEqual(counts["deferred"], 72)
+        with open(bindings_path, "rb") as f:
+            bdoc = json.loads(f.read().decode("utf-8"))
+        self.assertEqual(len(bdoc["bindings"]), 402)
+        e0403 = next(b for b in bdoc["bindings"] if b["id"] == "E04-03")
+        self.assertTrue(e0403["definition_only"])
+        self.assertTrue(e0403["deferred"])
+
+
+class TestGA06R2ClosedPipeEvidence(unittest.TestCase):
+    """GA06-R2 regression tests: paired open/closed pinned-stub execution & invocation-correlated EPIPE evidence."""
+
+    def test_ga06_r2_t01_closed_pipe_no_write_exit_4_rejected(self) -> None:
+        _root, _fp, recipe_fps, bindings = _load_real_approval_state()
+        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
+        refgen_py = os.path.join(REPO_ROOT, "tests", "reference", "refgen.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            case_path, fp_table = _make_scratch_v16_26_case(tmp, "import os; os._exit(4)")
+            res = harness_run.run_case(
+                tmp, case_path, "0" * 64, fp_table, recipe_fps, bindings,
+                [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
+                os.path.join(tmp, "scratch"),
+            )
+            self.assertEqual(res["outcome"], "rejected:PROCESS", res)
+            self.assertFalse(res["test_passed"], res)
+
+    def test_ga06_r2_t02_open_ok_closed_exit_4_without_evidence_rejected(self) -> None:
+        _root, _fp, recipe_fps, bindings = _load_real_approval_state()
+        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
+        refgen_py = os.path.join(REPO_ROOT, "tests", "reference", "refgen.py")
+        stub_no_evidence = (
+            "import errno, os, sys\n"
+            "try:\n"
+            "    sys.stdout.write('{\"result_version\":1')\n"
+            "    sys.stdout.flush()\n"
+            "except BrokenPipeError:\n"
+            "    os._exit(4)\n"
+            "except OSError as exc:\n"
+            "    if exc.errno == errno.EPIPE:\n"
+            "        os._exit(4)\n"
+            "    os._exit(3)\n"
+            "os._exit(0)\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            case_path, fp_table = _make_scratch_v16_26_case(tmp, stub_no_evidence)
+            res = harness_run.run_case(
+                tmp, case_path, "0" * 64, fp_table, recipe_fps, bindings,
+                [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
+                os.path.join(tmp, "scratch"),
+            )
+            self.assertEqual(res["outcome"], "rejected:PROCESS", res)
+            self.assertFalse(res["test_passed"], res)
+
+    def test_ga06_r2_t03_conforming_pinned_stub_passes_paired_checks(self) -> None:
+        root, fp_table, recipe_fps, bindings = _load_real_approval_state()
+        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
+        refgen_py = os.path.join(REPO_ROOT, "tests", "reference", "refgen.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            case_path = os.path.join(REPO_ROOT, "tests", "fixtures", "curated", "v16-26-stdout-closed-pipe", "case.json")
+            res = harness_run.run_case(
+                REPO_ROOT, case_path, root, fp_table, recipe_fps, bindings,
+                [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
+                tmp,
+            )
+            self.assertEqual(res["outcome"], "accepted", res)
+            self.assertTrue(res["test_passed"], res)
+            self.assertTrue(res["stats"].get("open_stub_control_passed"), res["stats"])
+            self.assertTrue(res["stats"].get("epipe_evidence_verified"), res["stats"])
+            self.assertFalse(res["stats"].get("partial_stdout_accepted"), res["stats"])
+
+    def test_ga06_r2_t04_normative_real_oracle_control_remains_passing(self) -> None:
+        root, fp_table, recipe_fps, bindings = _load_real_approval_state()
+        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
+        refgen_py = os.path.join(REPO_ROOT, "tests", "reference", "refgen.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            case_path = os.path.join(REPO_ROOT, "tests", "fixtures", "curated", "v16-26-stdout-closed-pipe", "case.json")
+            res = harness_run.run_case(
+                REPO_ROOT, case_path, root, fp_table, recipe_fps, bindings,
+                [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
+                tmp,
+            )
+            self.assertIsNotNone(res.get("control"), res)
+            self.assertEqual(res["control"]["outcome"], "accepted", res["control"])
+
+    def test_ga06_r2_t05_midway_pipe_controls_preserved(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_nw, det_nw, _ = harness_run._run_cli_non_result_check(
+                _make_stub_py("import os; os._exit(4)"),
+                "failed_stdout", [], [], tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+                pipe_mode="midway_pipe", midway_read_bytes=1024,
+            )
+            self.assertEqual(out_nw, "rejected:PROCESS", det_nw)
+            with open(os.path.join(REPO_ROOT, "tests/fixtures/curated/v16-27-stdout-closes-midway/case.json")) as f:
+                v27_stub = json.load(f)["gate_a_stub"]
+            out_mw, det_mw, st_mw = harness_run._run_cli_non_result_check(
+                _make_stub_py(v27_stub),
+                "failed_stdout", [], [], tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+                pipe_mode="midway_pipe", midway_read_bytes=1024,
+            )
+            self.assertEqual(out_mw, "accepted", det_mw)
+            self.assertEqual(st_mw["midway_bytes_read"], 1024)
+            self.assertTrue(st_mw.get("midway_prefix_rejected_syntax"))
+            self.assertFalse(st_mw.get("partial_stdout_accepted"))
+
+    def test_ga06_r2_t06_stale_or_wrong_nonce_evidence_rejected(self) -> None:
+        _root, _fp, recipe_fps, bindings = _load_real_approval_state()
+        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
+        refgen_py = os.path.join(REPO_ROOT, "tests", "reference", "refgen.py")
+        stub_stale_nonce = (
+            "import errno, json, os, sys\n"
+            "try:\n"
+            "    sys.stdout.write('{\"result_version\":1')\n"
+            "    sys.stdout.flush()\n"
+            "except (BrokenPipeError, OSError) as exc:\n"
+            "    if isinstance(exc, BrokenPipeError) or exc.errno == errno.EPIPE:\n"
+            "        ev = os.environ.get('NP_TEST_WRITE_EVIDENCE')\n"
+            "        if ev:\n"
+            "            with open(ev, 'w', encoding='utf-8') as f:\n"
+            "                json.dump({'event':'stdout_write_error','error':'EPIPE','errno':32,'nonce':'stale-0000'}, f)\n"
+            "        os._exit(4)\n"
+            "    os._exit(3)\n"
+            "os._exit(0)\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            case_path, fp_table = _make_scratch_v16_26_case(tmp, stub_stale_nonce)
+            res = harness_run.run_case(
+                tmp, case_path, "0" * 64, fp_table, recipe_fps, bindings,
+                [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
+                os.path.join(tmp, "scratch"),
+            )
+            self.assertEqual(res["outcome"], "rejected:PROCESS", res)
+            self.assertFalse(res["test_passed"], res)
+
+
 if __name__ == "__main__":
     unittest.main()
