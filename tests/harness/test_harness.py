@@ -234,22 +234,71 @@ class TestProcessNonResultAndModeBranch(unittest.TestCase):
         path_marker = "np_selftest_path_33cc44dd"
         payload_marker = "np_selftest_payload_55ee66ff"
         with tempfile.TemporaryDirectory() as tmp:
-            # Control with real closed pipe, partial stdout, empty stderr, exit 4
-            out, det, _ = harness_run._run_cli_non_result_check(
+            # Control with real closed pipe: exits 4 ONLY on BrokenPipeError (GA06)
+            out, det, st_cp = harness_run._run_cli_non_result_check(
                 _make_stub_py(
-                    "import os, sys\n"
+                    "import errno, os, sys\n"
                     "try:\n"
                     "    sys.stdout.write('{\"result_version\":1')\n"
                     "    sys.stdout.flush()\n"
                     "except BrokenPipeError:\n"
                     "    os._exit(4)\n"
-                    "os._exit(4)\n"
+                    "except OSError as exc:\n"
+                    "    if exc.errno == errno.EPIPE:\n"
+                    "        os._exit(4)\n"
+                    "    os._exit(3)\n"
+                    "os._exit(0)\n"
                 ),
                 "failed_stdout", [path_marker, payload_marker], [], tmp, [tmp],
                 harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
                 pipe_mode="closed_pipe",
             )
             self.assertEqual(out, "accepted", det)
+            self.assertFalse(st_cp.get("partial_stdout_accepted"))
+            # GA06 negative control: stub that writes NOTHING and exits 4 on midway_pipe -> rejected:PROCESS
+            out_nw, det_nw, _ = harness_run._run_cli_non_result_check(
+                _make_stub_py("import os; os._exit(4)"),
+                "failed_stdout", [path_marker, payload_marker], [], tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+                pipe_mode="midway_pipe", midway_read_bytes=1024,
+            )
+            self.assertEqual(out_nw, "rejected:PROCESS", det_nw)
+            self.assertIn("prefix", det_nw)
+            # GA06 positive midway control: receives full 1024-byte partial JSON prefix, rejected by strict parser
+            out_mw, det_mw, st_mw = harness_run._run_cli_non_result_check(
+                _make_stub_py(
+                    "import errno, os, sys\n"
+                    "head = '{\"aggregates\":[' + (' ' * 4081)\n"
+                    "tail = ' ' * 4096\n"
+                    "try:\n"
+                    "    sys.stdout.write(head); sys.stdout.flush()\n"
+                    "    for _ in range(1000):\n"
+                    "        sys.stdout.write(tail); sys.stdout.flush()\n"
+                    "except BrokenPipeError:\n"
+                    "    os._exit(4)\n"
+                    "os._exit(0)\n"
+                ),
+                "failed_stdout", [path_marker, payload_marker], [], tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+                pipe_mode="midway_pipe", midway_read_bytes=1024,
+            )
+            self.assertEqual(out_mw, "accepted", det_mw)
+            self.assertEqual(st_mw["midway_bytes_read"], 1024)
+            self.assertTrue(st_mw.get("midway_prefix_rejected_syntax"))
+            self.assertFalse(st_mw.get("partial_stdout_accepted"))
+            # GA06 negative control: v16-26 stub on an OPEN stdout pipe must NOT exit 4 (returns 0 -> rejected:PROCESS)
+            with open(os.path.join(REPO_ROOT, "tests/fixtures/curated/v16-26-stdout-closed-pipe/case.json")) as f:
+                v26_stub = json.load(f)["gate_a_stub"]
+            out_open, _, _ = harness_run._run_cli_non_result_check(
+                _make_stub_py(v26_stub),
+                "failed_stdout", [path_marker, payload_marker], [], tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+                pipe_mode=None,
+            )
+            self.assertEqual(out_open, "rejected:PROCESS")
+            # Partial stdout bytes cannot constitute an accepted result
+            v_part, _ = compare.compare_result_bytes(b'{"result_version":1', b'{"result_version":1}')
+            self.assertEqual(v_part, "RESULT_SYNTAX")
             # Echoes path marker
             out, _, _ = harness_run._run_cli_non_result_check(
                 _make_stub_py(f"import sys; sys.stderr.write('{path_marker}'); raise SystemExit(4)"),

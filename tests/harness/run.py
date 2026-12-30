@@ -419,6 +419,7 @@ def run_monitored_command(
     stdout_file_obj = None
     reader_thread: threading.Thread | None = None
     midway_bytes_read = [0]
+    midway_prefix = bytearray()
 
     if pipe_mode is None:
         if stdout_path is None:
@@ -472,6 +473,7 @@ def run_monitored_command(
                         chunk = os.read(local_r, min(4096, midway_read_bytes - got))
                         if not chunk:
                             break
+                        midway_prefix.extend(chunk)
                         got += len(chunk)
                     midway_bytes_read[0] = got
                 finally:
@@ -606,6 +608,7 @@ def run_monitored_command(
         "peak_scratch_bytes": peak_scratch,
         "elapsed_s": time_real if time_real is not None else round(elapsed_wall, 4),
         "midway_bytes_read": midway_bytes_read[0] if pipe_mode == "midway_pipe" else None,
+        "midway_prefix_bytes": bytes(midway_prefix) if pipe_mode == "midway_pipe" else None,
     }
 
 
@@ -1118,6 +1121,7 @@ def _run_cli_non_result_check(
             midway_read_bytes=midway_read_bytes,
             timeout_s=timeout_s,
         )
+        prefix_bytes = stats.pop("midway_prefix_bytes", None)
         if stats["breach_stage"] is not None:
             return f"rejected:{stats['breach_stage']}", stats["breach_detail"], stats
         if stats["terminated_by_signal"] or stats["exit_code"] == 101:
@@ -1142,8 +1146,23 @@ def _run_cli_non_result_check(
                 if os.path.exists(p):
                     return "rejected:PROCESS", "usage error published an output file", stats
         elif sub_kind == "failed_stdout":
-            # Partial stdout allowed, never accepted; stderr may be empty.
-            pass
+            # Verify midway pipe actually delivered the full required prefix before closing.
+            stats["partial_stdout_accepted"] = False
+            if pipe_mode == "midway_pipe":
+                got_prefix = stats.get("midway_bytes_read") or 0
+                if got_prefix < midway_read_bytes:
+                    return (
+                        "rejected:PROCESS",
+                        f"midway pipe received {got_prefix} bytes < required prefix {midway_read_bytes}",
+                        stats,
+                    )
+                if prefix_bytes is not None:
+                    # Confirm captured partial bytes cannot constitute an accepted normative result.
+                    try:
+                        compare.parse_strict_json(prefix_bytes)
+                        return "rejected:PROCESS", "midway prefix unexpectedly parsed as complete JSON", stats
+                    except compare.ResultSyntaxError:
+                        stats["midway_prefix_rejected_syntax"] = True
         else:
             return "rejected:SETUP", f"unknown cli_non_result sub_kind: {sub_kind}", stats
 

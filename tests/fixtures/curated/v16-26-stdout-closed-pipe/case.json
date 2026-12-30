@@ -24,7 +24,7 @@
     "np_path_marker_4e8b2a1c",
     "np_payload_marker_7c5d9e2f"
   ],
-  "gate_a_stub": "import os, sys\ntry:\n    sys.stdout.write('{\"result_version\":1')\n    sys.stdout.flush()\nexcept BrokenPipeError:\n    os._exit(4)\nos._exit(4)\n",
+  "gate_a_stub": "import errno, os, sys\ntry:\n    sys.stdout.write('{\"result_version\":1')\n    sys.stdout.flush()\nexcept BrokenPipeError:\n    os._exit(4)\nexcept OSError as exc:\n    if exc.errno == errno.EPIPE:\n        os._exit(4)\n    os._exit(3)\nos._exit(0)\n",
   "coverage_ids": [
     "V16-26"
   ]

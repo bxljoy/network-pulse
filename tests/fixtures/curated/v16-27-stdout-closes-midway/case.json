@@ -27,5 +27,5 @@
     "np_path_marker_8f1c3d5e",
     "np_payload_marker_2b9a6e4f"
   ],
-  "gate_a_stub": "import os, sys\nchunk = ' ' * 4096\ntry:\n    for _ in range(1000):\n        sys.stdout.write(chunk)\n        sys.stdout.flush()\nexcept BrokenPipeError:\n    os._exit(4)\nos._exit(4)\n"
+  "gate_a_stub": "import errno, os, sys\nhead = '{\"aggregates\":[' + (' ' * 4081)\ntail = ' ' * 4096\ntry:\n    sys.stdout.write(head)\n    sys.stdout.flush()\n    for _ in range(1000):\n        sys.stdout.write(tail)\n        sys.stdout.flush()\nexcept BrokenPipeError:\n    os._exit(4)\nexcept OSError as exc:\n    if exc.errno == errno.EPIPE:\n        os._exit(4)\n    os._exit(3)\nos._exit(0)\n"
 }
