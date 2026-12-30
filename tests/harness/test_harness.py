@@ -1735,5 +1735,335 @@ class TestGA04R3cMakeFailureClassification(unittest.TestCase):
             self.assertNotIn("rejected:FINGERPRINT", combined, f"mislabeled SETUP as FINGERPRINT: {combined}")
 
 
+class TestGA04R4aIpcScratchAccounting(unittest.TestCase):
+    """GA04-R4a regression tests: fingerprint IPC files live inside tracked scratch roots and obey budgets."""
+
+    def _golden_v1_spec(self) -> tuple[dict, dict]:
+        _root, fp_table, _rfp, _bindings = _load_real_approval_state()
+        case_dir = os.path.join(REPO_ROOT, "tests", "fixtures", "curated", "golden-v1")
+        with open(os.path.join(case_dir, "case.json"), "rb") as f:
+            case = json.loads(f.read().decode("utf-8"))
+        return {"op": "check_case", "repo_root": REPO_ROOT, "case_dir": case_dir, "case": case, "fp_table": fp_table}, case
+
+    def test_ga04_r4a_t01_real_golden_v1_ipc_over_budget_rejected(self) -> None:
+        spec, _case = self._golden_v1_spec()
+        self.assertGreater(len(json.dumps(spec).encode("utf-8")), 32_768)
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = os.path.join(tmp, "scratch")
+            os.makedirs(scratch)
+            with self.assertRaises(harness_run.HarnessRejection) as ctx:
+                harness_run._run_fingerprint_phase_monitored(
+                    spec, [scratch], scratch_root=scratch, scratch_limit=32_768
+                )
+            self.assertEqual(ctx.exception.stage, "RESOURCE_BUDGET")
+            self.assertIsNotNone(ctx.exception.phase_stats)
+            self.assertGreater(ctx.exception.phase_stats["peak_scratch_bytes"], 32_768)
+            self.assertEqual(os.listdir(scratch), [], "IPC directory leaked after budget breach")
+
+    def test_ga04_r4a_t02_ipc_files_measured_in_peak_scratch(self) -> None:
+        spec, _case = self._golden_v1_spec()
+        spec_size = len(json.dumps(spec).encode("utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = os.path.join(tmp, "scratch")
+            os.makedirs(scratch)
+            _res, stats = harness_run._run_fingerprint_phase_monitored(
+                spec, [scratch], scratch_root=scratch, scratch_limit=2 * 1024 * 1024
+            )
+            self.assertIsNone(stats["breach_stage"], stats)
+            self.assertGreaterEqual(stats["peak_scratch_bytes"], spec_size, stats)
+            self.assertEqual(os.listdir(scratch), [], "IPC directory leaked after success")
+
+    def test_ga04_r4a_t03_initial_scratch_includes_ipc_baseline_before_spawn(self) -> None:
+        from unittest import mock
+
+        spec, _case = self._golden_v1_spec()
+        spec_size = len(json.dumps(spec).encode("utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = os.path.join(tmp, "scratch")
+            os.makedirs(scratch)
+            pre = os.path.join(scratch, "pre.bin")
+            with open(pre, "wb") as f:
+                f.write(b"a" * 2000)
+            popen_calls: list[list[str]] = []
+            real_popen = harness_run.subprocess.Popen
+            limit = spec_size + 500  # pre(2000) + spec > limit, though pre(2000) alone < limit
+            with mock.patch.object(
+                harness_run.subprocess, "Popen", side_effect=lambda a, *ar, **kw: (popen_calls.append(list(a)), real_popen(a, *ar, **kw))[1]
+            ):
+                with self.assertRaises(harness_run.HarnessRejection) as ctx:
+                    harness_run._run_fingerprint_phase_monitored(
+                        spec, [scratch], scratch_root=scratch, scratch_limit=limit
+                    )
+            self.assertEqual(ctx.exception.stage, "RESOURCE_BUDGET")
+            self.assertEqual(popen_calls, [], "subprocess spawned despite pre-existing + IPC exceeding limit")
+            self.assertFalse(any(n.startswith("np-fp-ipc-") for n in os.listdir(scratch)))
+
+    def test_ga04_r4a_t04_ipc_serialization_failure_cleans_and_reports_setup(self) -> None:
+        from unittest import mock
+
+        spec, _case = self._golden_v1_spec()
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = os.path.join(tmp, "scratch")
+            os.makedirs(scratch)
+            with mock.patch.object(harness_run.json, "dump", side_effect=ValueError("injected ipc dump failure")):
+                with self.assertRaises(harness_run.HarnessRejection) as ctx:
+                    harness_run._run_fingerprint_phase_monitored(
+                        spec, [scratch], scratch_root=scratch, scratch_limit=2 * 1024 * 1024
+                    )
+            self.assertEqual(ctx.exception.stage, "SETUP")
+            self.assertEqual(os.listdir(scratch), [], "IPC temp dir leaked after serialization failure")
+
+    def test_ga04_r4a_t05_success_and_expected_rejection_cleanup_and_evidence(self) -> None:
+        root, fp_table, _rfp, bindings = _load_real_approval_state()
+        spec_ok, _ = self._golden_v1_spec()
+        ctrl_dir = os.path.join(REPO_ROOT, "tests", "fixtures", "controls", "expected-altered")
+        with open(os.path.join(ctrl_dir, "case.json"), "rb") as f:
+            ctrl_case = json.loads(f.read().decode("utf-8"))
+        spec_rej = {
+            "op": "harness_rejection_check",
+            "repo_root": REPO_ROOT,
+            "case_dir": ctrl_dir,
+            "case": ctrl_case,
+            "fp_table": fp_table,
+            "bindings": bindings,
+            "approved_root": root,
+            "re_preflight": False,
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = os.path.join(tmp, "scratch")
+            os.makedirs(scratch)
+            _r, st_ok = harness_run._run_fingerprint_phase_monitored(
+                spec_ok, [scratch], scratch_root=scratch, scratch_limit=2 * 1024 * 1024
+            )
+            self.assertEqual(st_ok["outcome"], "accepted")
+            self.assertGreater(st_ok["peak_scratch_bytes"], 0)
+            self.assertEqual(os.listdir(scratch), [])
+
+            with self.assertRaises(harness_run.HarnessRejection) as ctx:
+                harness_run._run_fingerprint_phase_monitored(
+                    spec_rej, [scratch], scratch_root=scratch, scratch_limit=2 * 1024 * 1024
+                )
+            self.assertEqual(ctx.exception.stage, "FINGERPRINT")
+            self.assertIsNotNone(ctx.exception.phase_stats)
+            self.assertGreater(ctx.exception.phase_stats["peak_scratch_bytes"], 0)
+            self.assertEqual(os.listdir(scratch), [])
+
+
+class TestGA04R4bNamespaceSupervision(unittest.TestCase):
+    """GA04-R4b regression tests: ordinary namespace validation executes under supervised worker."""
+
+    def test_ga04_r4b_t01_ordinary_golden_v1_namespace_runs_supervised(self) -> None:
+        from unittest import mock
+
+        root, fp_table, recipe_fps, bindings = _load_real_approval_state()
+        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
+        refgen_py = os.path.join(REPO_ROOT, "tests", "reference", "refgen.py")
+        case_path = os.path.join(REPO_ROOT, "tests", "fixtures", "curated", "golden-v1", "case.json")
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(
+                harness_run, "check_namespace_binding", side_effect=AssertionError("caller-side namespace validation executed")
+            ):
+                res = harness_run.run_case(
+                    REPO_ROOT, case_path, root, fp_table, recipe_fps, bindings,
+                    [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
+                    tmp,
+                )
+            self.assertEqual(res["outcome"], "accepted", res)
+            self.assertTrue(res["test_passed"], res)
+            ns_st = (res.get("phase_stats") or {}).get("namespace")
+            self.assertIsNotNone(ns_st, f"missing phase_stats.namespace: {res.get('phase_stats')}")
+            self.assertEqual(ns_st["monitored_scope"]["mechanism"], "run_monitored_command", ns_st)
+
+    def test_ga04_r4b_t02_resource_breach_during_ordinary_namespace_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = os.path.join(tmp, "scratch")
+            os.makedirs(scratch)
+            bloat = os.path.join(scratch, "ns-bloat.bin")
+            completed = os.path.join(tmp, "ns-completed.flag")
+            override = (
+                "def check_namespace_binding(manifest_path, case, bindings):\n"
+                f"    with open({bloat!r}, 'wb') as _f:\n"
+                "        _f.write(b'n' * 131072)\n"
+                "    import time as _t\n"
+                "    _t.sleep(4.0)\n"
+                f"    open({completed!r}, 'w').write('done')\n"
+            )
+            helper = TestGA04R3aCancellableSupervision()
+            repo, case_path, root = helper._make_scratch_run_repo(tmp, harness_rejection=False, override_code=override)
+            res, elapsed = helper._run_driver_in_scratch_repo(repo, case_path, root, scratch, scratch_limit=65_536)
+            self.assertEqual(res["outcome"], "rejected:RESOURCE_BUDGET", res)
+            self.assertFalse(res["test_passed"], res)
+            self.assertFalse(os.path.exists(completed), f"namespace validation was not cancelled (elapsed={elapsed:.2f}s)")
+            self.assertLess(elapsed, 2.5)
+            self.assertIn("namespace", res.get("phase_stats") or {}, res)
+            self.assertEqual(res["phase_stats"]["namespace"]["breach_stage"], "RESOURCE_BUDGET", res)
+            self.assertFalse(os.path.exists(bloat), "namespace breach scratch artifact not cleaned")
+
+    def test_ga04_r4b_t03_binding_altered_preserves_namespace_binding_rejection(self) -> None:
+        root, fp_table, recipe_fps, bindings = _load_real_approval_state()
+        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
+        refgen_py = os.path.join(REPO_ROOT, "tests", "reference", "refgen.py")
+        case_path = os.path.join(REPO_ROOT, "tests", "fixtures", "controls", "binding-altered", "case.json")
+        with tempfile.TemporaryDirectory() as tmp:
+            res = harness_run.run_case(
+                REPO_ROOT, case_path, root, fp_table, recipe_fps, bindings,
+                [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
+                tmp,
+            )
+            self.assertEqual(res["outcome"], "rejected:NAMESPACE_BINDING", res)
+            self.assertTrue(res["test_passed"], res)
+            self.assertEqual(res["evaluator_alone"]["outcome"], "accepted", res)
+
+    def test_ga04_r4b_t04_normal_goldens_accepted_with_supervised_namespace(self) -> None:
+        root, fp_table, recipe_fps, bindings = _load_real_approval_state()
+        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
+        refgen_py = os.path.join(REPO_ROOT, "tests", "reference", "refgen.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            for cname in ("golden-v1", "golden-v2"):
+                case_path = os.path.join(REPO_ROOT, "tests", "fixtures", "curated", cname, "case.json")
+                res = harness_run.run_case(
+                    REPO_ROOT, case_path, root, fp_table, recipe_fps, bindings,
+                    [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
+                    tmp,
+                )
+                self.assertEqual(res["outcome"], "accepted", f"{cname}: {res}")
+                self.assertTrue(res["test_passed"], f"{cname}: {res}")
+                self.assertEqual(res["phase_stats"]["namespace"]["monitored_scope"]["mechanism"], "run_monitored_command")
+
+
+class TestGA04R4cDiscoveryErrorHandling(unittest.TestCase):
+    """GA04-R4c regression tests: Darwin 0 + ENOMEM from proc_listpids/proc_listchildpids fails explicitly."""
+
+    def test_ga04_r4c_t01_proc_listpids_zero_enomem_raises(self) -> None:
+        import ctypes, errno
+        from unittest import mock
+
+        if harness_run._LIBPROC is None:
+            self.skipTest("libproc unavailable")
+        child = subprocess.Popen([PY, "-I", "-B", "-c", "import time; time.sleep(5.0)"], start_new_session=True)
+        try:
+            time.sleep(0.05)
+            found = harness_run.collect_owned_descendants(child.pid, child.pid)
+            self.assertIn(child.pid, found)
+            self.assertGreater(harness_run.measure_rss_scope({child.pid}, include_self_rss=False), 0)
+            real = harness_run._LIBPROC
+
+            class _EnomemListPids:
+                def proc_pidinfo(self, pid, flavor, arg, buf, sz):
+                    return real.proc_pidinfo(pid, flavor, arg, buf, sz)
+
+                def proc_listchildpids(self, pid, buf, sz):
+                    return real.proc_listchildpids(pid, buf, sz)
+
+                def proc_listpids(self, kind, typeinfo, buf, sz):
+                    ctypes.set_errno(errno.ENOMEM)
+                    return 0
+
+            with mock.patch.object(harness_run, "_LIBPROC", _EnomemListPids()):
+                with self.assertRaises(harness_run.MeasurementError):
+                    harness_run.collect_owned_descendants(child.pid, child.pid)
+        finally:
+            child.terminate()
+            child.wait(timeout=5.0)
+
+    def test_ga04_r4c_t02_proc_listchildpids_zero_enomem_raises_for_grandchild(self) -> None:
+        import ctypes, errno
+        from unittest import mock
+
+        if harness_run._LIBPROC is None:
+            self.skipTest("libproc unavailable")
+        parent = subprocess.Popen(
+            [
+                PY, "-I", "-B", "-c",
+                "import subprocess, sys, time\n"
+                "gc = subprocess.Popen([sys.executable, '-I', '-B', '-c', 'import time; time.sleep(5.0)'])\n"
+                "try:\n    time.sleep(5.0)\nfinally:\n    gc.terminate(); gc.wait(timeout=2)\n",
+            ],
+            start_new_session=True,
+        )
+        try:
+            time.sleep(0.2)
+            found = harness_run.collect_owned_descendants(parent.pid, parent.pid)
+            self.assertGreaterEqual(len(found), 2, f"expected parent + grandchild: {found}")
+            real = harness_run._LIBPROC
+
+            class _EnomemListChildPids:
+                def proc_pidinfo(self, pid, flavor, arg, buf, sz):
+                    return real.proc_pidinfo(pid, flavor, arg, buf, sz)
+
+                def proc_listchildpids(self, pid, buf, sz):
+                    if pid == parent.pid:
+                        ctypes.set_errno(errno.ENOMEM)
+                        return 0
+                    return real.proc_listchildpids(pid, buf, sz)
+
+                def proc_listpids(self, kind, typeinfo, buf, sz):
+                    return real.proc_listpids(kind, typeinfo, buf, sz)
+
+            with mock.patch.object(harness_run, "_LIBPROC", _EnomemListChildPids()):
+                with self.assertRaises(harness_run.MeasurementError):
+                    harness_run.collect_owned_descendants(parent.pid, parent.pid)
+        finally:
+            parent.terminate()
+            parent.wait(timeout=5.0)
+
+    def test_ga04_r4c_t03_legitimate_empty_and_exited_do_not_error(self) -> None:
+        if harness_run._LIBPROC is None:
+            self.skipTest("libproc unavailable")
+        leaf = subprocess.Popen([PY, "-I", "-B", "-c", "import time; time.sleep(5.0)"], start_new_session=True)
+        try:
+            time.sleep(0.05)
+            found = harness_run.collect_owned_descendants(leaf.pid, leaf.pid)
+            self.assertEqual(set(found.keys()), {leaf.pid})
+            # Nonexistent pgid returns (0, errno=0) -> valid empty result
+            self.assertEqual(harness_run.collect_owned_descendants(999999, 999999), {})
+        finally:
+            leaf.terminate()
+            leaf.wait(timeout=5.0)
+        self.assertEqual(harness_run.collect_owned_descendants(leaf.pid, leaf.pid), {})
+
+    def test_ga04_r4c_t04_monitor_propagates_discovery_setup_and_cleans_safely(self) -> None:
+        import ctypes, errno
+        from unittest import mock
+
+        if harness_run._LIBPROC is None:
+            self.skipTest("libproc unavailable")
+        unrelated = subprocess.Popen([PY, "-I", "-B", "-c", "import time; time.sleep(5.0)"], start_new_session=True)
+        try:
+            time.sleep(0.05)
+            real = harness_run._LIBPROC
+
+            class _EnomemMonitorDiscovery:
+                def proc_pidinfo(self, pid, flavor, arg, buf, sz):
+                    return real.proc_pidinfo(pid, flavor, arg, buf, sz)
+
+                def proc_listchildpids(self, pid, buf, sz):
+                    return real.proc_listchildpids(pid, buf, sz)
+
+                def proc_listpids(self, kind, typeinfo, buf, sz):
+                    ctypes.set_errno(errno.ENOMEM)
+                    return 0
+
+            with tempfile.TemporaryDirectory() as tmp:
+                sc_file = os.path.join(tmp, "cleanup.bin")
+                with open(sc_file, "wb") as f:
+                    f.write(b"x" * 64)
+                out_p = os.path.join(tmp, "out")
+                err_p = os.path.join(tmp, "err")
+                with mock.patch.object(harness_run, "_LIBPROC", _EnomemMonitorDiscovery()):
+                    st = harness_run.run_monitored_command(
+                        _make_stub_py("import time; time.sleep(2.0)"),
+                        stdout_path=out_p, stderr_path=err_p, scratch_dirs=[tmp],
+                        cleanup_on_breach=[sc_file], timeout_s=5.0,
+                    )
+                self.assertEqual(st["breach_stage"], "SETUP", st)
+                self.assertTrue(st["cleanup_performed"], st)
+                self.assertFalse(os.path.exists(sc_file))
+                self.assertIsNone(unrelated.poll(), "unrelated process was harmed")
+        finally:
+            unrelated.terminate()
+            unrelated.wait(timeout=5.0)
+
+
 if __name__ == "__main__":
     unittest.main()
