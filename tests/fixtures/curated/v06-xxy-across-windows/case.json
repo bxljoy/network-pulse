@@ -1,0 +1,17 @@
+{
+  "id": "v06-xxy-across-windows",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 2,
+  "coverage_ids": [
+    "V06-06"
+  ],
+  "namespace_check_reason": "curated profile"
+}

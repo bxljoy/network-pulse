@@ -1,0 +1,48 @@
+{
+  "id": "v01-13-gen-time-overflow",
+  "mode": "cli_non_result",
+  "sub_kind": "usage",
+  "program": "gen",
+  "tier": "small",
+  "gate": "B",
+  "args": [
+    "--dataset-id",
+    "bad-gen",
+    "--seed",
+    "0",
+    "--base-time",
+    "2099-12-31T23:59:59.000000Z",
+    "--node-count",
+    "1",
+    "--observations-per-node",
+    "1",
+    "--interval-us",
+    "10000000",
+    "--region",
+    "region-1",
+    "--network-domain",
+    "core",
+    "--window-us",
+    "60000000",
+    "--window-start",
+    "2026-01-01T12:00:00.000000Z",
+    "--window-end",
+    "2026-01-01T12:01:00.000000Z",
+    "--out-input",
+    "{OUT_INPUT}",
+    "--out-manifest",
+    "{OUT_MANIFEST}"
+  ],
+  "forbidden_stderr_markers": [
+    "bad-gen",
+    "2099-12-31T23:59:59.000000Z"
+  ],
+  "must_not_exist": [
+    "{OUT_INPUT}",
+    "{OUT_MANIFEST}"
+  ],
+  "gate_a_stub": "import sys; sys.stderr.write('usage error\\n'); raise SystemExit(4)",
+  "coverage_ids": [
+    "V01-13/time-overflow"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "v16-06-input-256mib",
+  "mode": "evaluator_result",
+  "recipe": "v16-06-input-256mib",
+  "tier": "large",
+  "gate": "D",
+  "namespace_check": "not_applicable",
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V16-06"
+  ],
+  "namespace_check_reason": "exact 256 MiB oversized line"
+}

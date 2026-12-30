@@ -1,0 +1,24 @@
+{
+  "id": "v03-keys",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V03-15",
+    "V03-16",
+    "V03-17"
+  ],
+  "namespace_check_reason": "curated profile",
+  "labels": {
+    "plain-duplicate": 1,
+    "escaped-duplicate": 2,
+    "nested-escaped-duplicate": 3
+  }
+}

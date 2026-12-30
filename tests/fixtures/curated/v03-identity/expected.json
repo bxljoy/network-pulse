@@ -1,0 +1,131 @@
+{
+  "result_version": 1,
+  "dataset_id": "v03-identity-v1",
+  "status": "complete",
+  "certified": true,
+  "snapshot": {
+    "manifest_sha256": "b210e6aa419bb391b069b4ca5fa62b28e8d7abea1325a5c64e80ba4fb54a2587",
+    "input_sha256": "803eec011fdec08f865b0e2e7dca2d1c6ce417f9f945900acaac86d59c760bc7"
+  },
+  "run_error_reason": null,
+  "reconciliation": {
+    "input_sha256_matched": true,
+    "attempt_counts": {
+      "total": "5",
+      "valid": "1",
+      "duplicate": "0",
+      "conflict": "0",
+      "invalid": "4"
+    },
+    "attempts": [
+      {
+        "delivery_index": "0",
+        "expected": {
+          "raw_line_sha256": "81c4c0b1403f1b9232f47b52d449170dd5bc6d07a70abe4d734ab64bdfab5ead",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "d24428d0a787398a96c927dc5dcf663e8507b73b44ba525e62b197acc122f713"
+        },
+        "actual": {
+          "raw_line_sha256": "81c4c0b1403f1b9232f47b52d449170dd5bc6d07a70abe4d734ab64bdfab5ead",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "d24428d0a787398a96c927dc5dcf663e8507b73b44ba525e62b197acc122f713"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "1",
+        "expected": {
+          "raw_line_sha256": "17da0c0c8928721e816e328a5494c34825354ec2a37c030842f969ec2d08b8c4",
+          "disposition": "INVALID",
+          "reason": "IDENTITY_MISMATCH",
+          "event_id": null
+        },
+        "actual": {
+          "raw_line_sha256": "17da0c0c8928721e816e328a5494c34825354ec2a37c030842f969ec2d08b8c4",
+          "disposition": "INVALID",
+          "reason": "IDENTITY_MISMATCH",
+          "event_id": null
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "2",
+        "expected": {
+          "raw_line_sha256": "8cc7be047efee33961231563d43f9a65b9cd40bf297c6a898c4825746cd12a6b",
+          "disposition": "INVALID",
+          "reason": "IDENTITY_MISMATCH",
+          "event_id": null
+        },
+        "actual": {
+          "raw_line_sha256": "8cc7be047efee33961231563d43f9a65b9cd40bf297c6a898c4825746cd12a6b",
+          "disposition": "INVALID",
+          "reason": "IDENTITY_MISMATCH",
+          "event_id": null
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "3",
+        "expected": {
+          "raw_line_sha256": "b96fbfdabd7931369afc7c5b64431c007b874daa54f92158db7a2efaee283291",
+          "disposition": "INVALID",
+          "reason": "IDENTITY_MISMATCH",
+          "event_id": null
+        },
+        "actual": {
+          "raw_line_sha256": "b96fbfdabd7931369afc7c5b64431c007b874daa54f92158db7a2efaee283291",
+          "disposition": "INVALID",
+          "reason": "IDENTITY_MISMATCH",
+          "event_id": null
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "4",
+        "expected": {
+          "raw_line_sha256": "b1414fbc72df5e405dafb276df11a5c94b472b3f07d701b1b3e86cac85c74da5",
+          "disposition": "INVALID",
+          "reason": "DATASET_MISMATCH",
+          "event_id": null
+        },
+        "actual": {
+          "raw_line_sha256": "b1414fbc72df5e405dafb276df11a5c94b472b3f07d701b1b3e86cac85c74da5",
+          "disposition": "INVALID",
+          "reason": "DATASET_MISMATCH",
+          "event_id": null
+        },
+        "matched": true
+      }
+    ],
+    "missing_logical_ids": [],
+    "unexpected_logical_ids": [],
+    "logical_content_mismatches": [],
+    "out_of_range_logical_ids": [],
+    "conflicts": []
+  },
+  "aggregates": [
+    {
+      "window_start": "2026-01-01T12:00:00.000000Z",
+      "window_end": "2026-01-01T12:01:00.000000Z",
+      "coverage": "complete",
+      "observation_count": "1",
+      "bytes_sum": "100",
+      "packets_sent_sum": "10",
+      "packets_lost_sum": "1",
+      "packet_loss": {
+        "numerator": "1",
+        "denominator": "10"
+      },
+      "sample_count": "1",
+      "latency_sum_us": "10",
+      "latency_mean_us": {
+        "numerator": "10",
+        "denominator": "1"
+      },
+      "latency_p95_us": "10",
+      "latency_p99_us": "10"
+    }
+  ]
+}

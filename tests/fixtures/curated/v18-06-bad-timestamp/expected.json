@@ -1,0 +1,13 @@
+{
+  "result_version": 1,
+  "dataset_id": null,
+  "status": "run_error",
+  "certified": false,
+  "snapshot": {
+    "manifest_sha256": "8fbdbfbbc0c531ad750b229a58f292c488c880286f7e8f676f55f4b7fd9495db",
+    "input_sha256": null
+  },
+  "run_error_reason": "MANIFEST_INVALID",
+  "reconciliation": null,
+  "aggregates": null
+}

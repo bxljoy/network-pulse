@@ -1,0 +1,13 @@
+{
+  "id": "v16-08-manifest-128mib",
+  "mode": "evaluator_result",
+  "recipe": "v16-08-manifest-128mib",
+  "tier": "large",
+  "gate": "D",
+  "namespace_check": "not_applicable",
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V16-08"
+  ],
+  "namespace_check_reason": "exact 128 MiB padded manifest"
+}

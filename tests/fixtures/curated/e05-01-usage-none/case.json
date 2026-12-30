@@ -1,0 +1,17 @@
+{
+  "id": "e05-01-usage-none",
+  "mode": "cli_non_result",
+  "sub_kind": "usage",
+  "program": "eval",
+  "tier": "small",
+  "gate": "B",
+  "args": [],
+  "forbidden_stderr_markers": [
+    "NP_M_E05_01_NONE"
+  ],
+  "must_not_exist": [],
+  "gate_a_stub": "import sys; sys.stderr.write('usage error\\n'); raise SystemExit(4)",
+  "coverage_ids": [
+    "E05-01/usage-none"
+  ]
+}

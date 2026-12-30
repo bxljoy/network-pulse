@@ -1,0 +1,24 @@
+{
+  "id": "e05-02-usage-duplicate",
+  "mode": "cli_non_result",
+  "sub_kind": "usage",
+  "program": "eval",
+  "tier": "small",
+  "gate": "B",
+  "args": [
+    "--manifest",
+    "a",
+    "--manifest",
+    "NP_M_E05_02_DUP",
+    "--input",
+    "b"
+  ],
+  "forbidden_stderr_markers": [
+    "NP_M_E05_02_DUP"
+  ],
+  "must_not_exist": [],
+  "gate_a_stub": "import sys; sys.stderr.write('usage error\\n'); raise SystemExit(4)",
+  "coverage_ids": [
+    "E05-02/usage-duplicate"
+  ]
+}

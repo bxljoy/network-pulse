@@ -1,0 +1,17 @@
+{
+  "id": "v18-05-leading-zero",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "B",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 4,
+  "coverage_ids": [
+    "V18-05/leading-zero"
+  ],
+  "namespace_check_reason": "manifest rejected before input processing"
+}

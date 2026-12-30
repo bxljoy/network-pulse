@@ -1,0 +1,17 @@
+{
+  "id": "v09-start-1us-before",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V09-01/before"
+  ],
+  "namespace_check_reason": "curated profile"
+}

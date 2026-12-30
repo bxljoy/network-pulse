@@ -1,0 +1,31 @@
+{
+  "id": "v16-27-stdout-closes-midway",
+  "mode": "cli_non_result",
+  "recipe": "v16-27-stdout-closes-midway",
+  "tier": "large",
+  "gate": "D",
+  "namespace_check": "not_applicable",
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V16-27"
+  ],
+  "namespace_check_reason": "recipe case",
+  "sub_kind": "failed_stdout",
+  "program": "eval",
+  "with_control": true,
+  "control_exit": 0,
+  "pipe_mode": "midway_pipe",
+  "midway_read_bytes": 1024,
+  "path_marker": "np_path_marker_8f1c3d5e",
+  "args": [
+    "--manifest",
+    "{MANIFEST}",
+    "--input",
+    "{INPUT}"
+  ],
+  "forbidden_stderr_markers": [
+    "np_path_marker_8f1c3d5e",
+    "np_payload_marker_2b9a6e4f"
+  ],
+  "gate_a_stub": "import os, sys\nchunk = ' ' * 4096\ntry:\n    for _ in range(1000):\n        sys.stdout.write(chunk)\n        sys.stdout.flush()\nexcept BrokenPipeError:\n    os._exit(4)\nos._exit(4)\n"
+}

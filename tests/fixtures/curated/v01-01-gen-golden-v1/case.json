@@ -1,0 +1,45 @@
+{
+  "id": "v01-01-gen-golden-v1",
+  "mode": "generator_output",
+  "tier": "small",
+  "gate": "B",
+  "files": {
+    "input": "../../golden/golden-gen-v1.jsonl",
+    "manifest": "../../golden/golden-gen-v1.manifest.json"
+  },
+  "expected_paths": {
+    "input": "tests/fixtures/golden/golden-gen-v1.jsonl",
+    "manifest": "tests/fixtures/golden/golden-gen-v1.manifest.json"
+  },
+  "args": [
+    "--dataset-id",
+    "golden-gen-v1",
+    "--seed",
+    "42",
+    "--base-time",
+    "2026-01-01T12:00:00.000000Z",
+    "--node-count",
+    "1",
+    "--observations-per-node",
+    "1",
+    "--interval-us",
+    "10000000",
+    "--region",
+    "region-1",
+    "--network-domain",
+    "core",
+    "--window-us",
+    "60000000",
+    "--window-start",
+    "2026-01-01T12:00:00.000000Z",
+    "--window-end",
+    "2026-01-01T12:01:00.000000Z",
+    "--out-input",
+    "{OUT_INPUT}",
+    "--out-manifest",
+    "{OUT_MANIFEST}"
+  ],
+  "coverage_ids": [
+    "V01-01"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "v03-shape",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V03-23",
+    "V03-24",
+    "V03-25",
+    "V03-26",
+    "V03-27",
+    "V03-28",
+    "V03-29",
+    "V03-30",
+    "V03-31",
+    "V03-32",
+    "V03-33"
+  ],
+  "namespace_check_reason": "curated profile",
+  "labels": {
+    "missing-field": 1,
+    "unknown-field": 2,
+    "wrong-case": 3,
+    "wrong-type": 4,
+    "null-ingested-at": 5,
+    "null-required": 6,
+    "minus-zero": 7,
+    "negative": 8,
+    "fraction": 9,
+    "exponent": 10,
+    "depth-32": 11
+  }
+}

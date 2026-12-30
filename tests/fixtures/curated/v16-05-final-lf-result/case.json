@@ -1,0 +1,13 @@
+{
+  "id": "v16-05-final-lf-result",
+  "mode": "evaluator_result",
+  "recipe": "v16-05-final-lf-result",
+  "tier": "large",
+  "gate": "D",
+  "namespace_check": "not_applicable",
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V16-05/result"
+  ],
+  "namespace_check_reason": "curated 100k invalid"
+}

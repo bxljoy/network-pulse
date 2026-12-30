@@ -1,0 +1,71 @@
+{
+  "manifest_version": 1,
+  "dataset_id": "v18-14-v1",
+  "generator_version": null,
+  "seed": null,
+  "base_time": null,
+  "generator_config": null,
+  "profile": "curated",
+  "input_sha256": "b9be605086df828cf24e9a02e23e18f8d75e1c63e77cf1630d19d189d7bb46bf",
+  "window_us": "60000000",
+  "window_start": "2026-01-01T12:00:00.000000Z",
+  "window_end": "2026-01-01T12:01:00.000000Z",
+  "expected_logical": [
+    {
+      "event_id": "1a0cd2c46ef4890ae01d1be0c7fd1588753526b9120a9c34ae8d6ffc94d8c168",
+      "payload_hash": "cc97fddc837c7e9aa58792bcd9f345f59d24dd5fff85cd1c97fe9f59b917e2af",
+      "business_content": {
+        "schema_version": 1,
+        "dataset_id": "v18-14-v1",
+        "node_id": "node-A",
+        "stream_id": "interval-v1",
+        "source_seq": 1,
+        "event_id": "1a0cd2c46ef4890ae01d1be0c7fd1588753526b9120a9c34ae8d6ffc94d8c168",
+        "observed_at": "2026-01-01T12:00:20.000000Z",
+        "interval_us": 10000000,
+        "region": "region-1",
+        "network_domain": "core",
+        "bytes_delta": 100,
+        "packets_sent": 10,
+        "packets_lost": 1,
+        "latency_us": 10
+      }
+    },
+    {
+      "event_id": "a5ab7946c78ba015eb3f8ad7dab6d870188ce4788d0ac6261e8101e60bf30730",
+      "payload_hash": "2be1a981d36ac10e03558a36999c43cb049160c0a5f0d18dbe17ae43c2522a28",
+      "business_content": {
+        "schema_version": 1,
+        "dataset_id": "v18-14-v1",
+        "node_id": "node-A",
+        "stream_id": "interval-v1",
+        "source_seq": 0,
+        "event_id": "a5ab7946c78ba015eb3f8ad7dab6d870188ce4788d0ac6261e8101e60bf30730",
+        "observed_at": "2026-01-01T12:00:10.000000Z",
+        "interval_us": 10000000,
+        "region": "region-1",
+        "network_domain": "core",
+        "bytes_delta": 100,
+        "packets_sent": 10,
+        "packets_lost": 1,
+        "latency_us": 10
+      }
+    }
+  ],
+  "expected_attempts": [
+    {
+      "delivery_index": "1",
+      "raw_line_sha256": "58d0edbba218b59cc99a85462bbad3a9ca7ea38d208299e0321c7ed18556709f",
+      "expected_disposition": "VALID",
+      "expected_reason": null,
+      "event_id": "1a0cd2c46ef4890ae01d1be0c7fd1588753526b9120a9c34ae8d6ffc94d8c168"
+    },
+    {
+      "delivery_index": "0",
+      "raw_line_sha256": "6eb1118a27a51da60096eca4c54cb5b410dd179f0e57982ce83b2ce45c33c011",
+      "expected_disposition": "VALID",
+      "expected_reason": null,
+      "event_id": "a5ab7946c78ba015eb3f8ad7dab6d870188ce4788d0ac6261e8101e60bf30730"
+    }
+  ]
+}

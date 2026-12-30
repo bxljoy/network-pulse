@@ -1,0 +1,13 @@
+{
+  "id": "v16-11-logical-100001",
+  "mode": "evaluator_result",
+  "recipe": "v16-11-logical-100001",
+  "tier": "large",
+  "gate": "B",
+  "namespace_check": "not_applicable",
+  "expected_exit": 4,
+  "coverage_ids": [
+    "V16-11"
+  ],
+  "namespace_check_reason": "100001 expected_logical"
+}

@@ -1,0 +1,83 @@
+{
+  "result_version": 1,
+  "dataset_id": "v12-two-v1",
+  "status": "complete",
+  "certified": true,
+  "snapshot": {
+    "manifest_sha256": "b8f249490a9f1057de7a3096c71675375fa40ccb936f5d400b6c337748f77b03",
+    "input_sha256": "d2cb6cda967078b72d46ea3d18fca63b71d9b7fdedb86ed732cfe6096806de98"
+  },
+  "run_error_reason": null,
+  "reconciliation": {
+    "input_sha256_matched": true,
+    "attempt_counts": {
+      "total": "2",
+      "valid": "2",
+      "duplicate": "0",
+      "conflict": "0",
+      "invalid": "0"
+    },
+    "attempts": [
+      {
+        "delivery_index": "0",
+        "expected": {
+          "raw_line_sha256": "a9371a2ce174a81538148102bc858175042ae7b9ef126eac774ae2d3585039e3",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "fce290319d4926d6489266c61ae511f8ecac995ce6e920185f7b3acb75baa49b"
+        },
+        "actual": {
+          "raw_line_sha256": "a9371a2ce174a81538148102bc858175042ae7b9ef126eac774ae2d3585039e3",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "fce290319d4926d6489266c61ae511f8ecac995ce6e920185f7b3acb75baa49b"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "1",
+        "expected": {
+          "raw_line_sha256": "79e7c9d6f12f43c07c46a1a7945b9310b6a02ffe6585c3e1e40be1f05fef314f",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "ee706959f0698b667007ab14349f7dcaecaebb5da0eb7c8b3182ea8f50c51dc5"
+        },
+        "actual": {
+          "raw_line_sha256": "79e7c9d6f12f43c07c46a1a7945b9310b6a02ffe6585c3e1e40be1f05fef314f",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "ee706959f0698b667007ab14349f7dcaecaebb5da0eb7c8b3182ea8f50c51dc5"
+        },
+        "matched": true
+      }
+    ],
+    "missing_logical_ids": [],
+    "unexpected_logical_ids": [],
+    "logical_content_mismatches": [],
+    "out_of_range_logical_ids": [],
+    "conflicts": []
+  },
+  "aggregates": [
+    {
+      "window_start": "2026-01-01T12:00:00.000000Z",
+      "window_end": "2026-01-01T12:01:00.000000Z",
+      "coverage": "complete",
+      "observation_count": "2",
+      "bytes_sum": "18446744073709551614",
+      "packets_sent_sum": "18446744073709551614",
+      "packets_lost_sum": "18446744073709551614",
+      "packet_loss": {
+        "numerator": "18446744073709551614",
+        "denominator": "18446744073709551614"
+      },
+      "sample_count": "2",
+      "latency_sum_us": "18446744073709551614",
+      "latency_mean_us": {
+        "numerator": "18446744073709551614",
+        "denominator": "2"
+      },
+      "latency_p95_us": "9223372036854775807",
+      "latency_p99_us": "9223372036854775807"
+    }
+  ]
+}

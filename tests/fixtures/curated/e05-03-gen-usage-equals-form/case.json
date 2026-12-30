@@ -1,0 +1,22 @@
+{
+  "id": "e05-03-gen-usage-equals-form",
+  "mode": "cli_non_result",
+  "sub_kind": "usage",
+  "program": "gen",
+  "tier": "small",
+  "gate": "B",
+  "args": [
+    "--dataset-id=NP_M_E05_03_EQ"
+  ],
+  "forbidden_stderr_markers": [
+    "NP_M_E05_03_EQ"
+  ],
+  "must_not_exist": [
+    "{OUT_INPUT}",
+    "{OUT_MANIFEST}"
+  ],
+  "gate_a_stub": "import sys; sys.stderr.write('usage error\\n'); raise SystemExit(4)",
+  "coverage_ids": [
+    "E05-03/usage-equals-form"
+  ]
+}

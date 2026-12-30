@@ -1,0 +1,30 @@
+{
+  "id": "v03-version",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V03-18",
+    "V03-19",
+    "V03-20",
+    "V03-21",
+    "V03-22",
+    "V03-43"
+  ],
+  "namespace_check_reason": "curated profile",
+  "labels": {
+    "missing": 1,
+    "null": 2,
+    "string-1": 3,
+    "1.0": 4,
+    "1e0": 5,
+    "int-2": 6
+  }
+}

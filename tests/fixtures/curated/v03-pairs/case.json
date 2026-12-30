@@ -1,0 +1,48 @@
+{
+  "id": "v03-pairs",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V03-50",
+    "V03-51",
+    "V03-52",
+    "V03-53",
+    "V03-54",
+    "V03-55",
+    "V03-56",
+    "V03-57",
+    "V03-58",
+    "V03-59",
+    "V03-60",
+    "V03-61",
+    "V03-62",
+    "V03-63",
+    "V03-64"
+  ],
+  "namespace_check_reason": "curated profile",
+  "labels": {
+    "p50": 1,
+    "p51": 2,
+    "p52": 3,
+    "p53": 4,
+    "p54": 5,
+    "p55": 6,
+    "p56": 7,
+    "p57": 8,
+    "p58": 9,
+    "p59": 10,
+    "p60": 11,
+    "p61": 12,
+    "p62": 13,
+    "p63": 14,
+    "p64": 15
+  }
+}

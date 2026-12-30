@@ -1,0 +1,13 @@
+{
+  "result_version": 1,
+  "dataset_id": null,
+  "status": "run_error",
+  "certified": false,
+  "snapshot": {
+    "manifest_sha256": "b4f0f35ef4ec072b01807cdba6059c43f03e71900bd9b56041377d4d33b2b5fc",
+    "input_sha256": null
+  },
+  "run_error_reason": "RESOURCE_LIMIT",
+  "reconciliation": null,
+  "aggregates": null
+}

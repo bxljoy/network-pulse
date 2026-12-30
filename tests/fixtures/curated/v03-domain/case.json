@@ -1,0 +1,28 @@
+{
+  "id": "v03-domain",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V03-34",
+    "V03-35",
+    "V03-36",
+    "V03-37",
+    "V03-38"
+  ],
+  "namespace_check_reason": "curated profile",
+  "labels": {
+    "digits-400": 1,
+    "digits-5000": 2,
+    "bad-identifier": 3,
+    "bad-stream": 4,
+    "bad-ingested-at": 5
+  }
+}

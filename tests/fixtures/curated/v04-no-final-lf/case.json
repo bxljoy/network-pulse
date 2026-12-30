@@ -1,0 +1,17 @@
+{
+  "id": "v04-no-final-lf",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V04-01/no-final-lf"
+  ],
+  "namespace_check_reason": "curated profile"
+}

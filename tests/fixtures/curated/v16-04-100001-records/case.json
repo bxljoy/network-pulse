@@ -1,0 +1,13 @@
+{
+  "id": "v16-04-100001-records",
+  "mode": "evaluator_result",
+  "recipe": "v16-04-100001-records",
+  "tier": "small",
+  "gate": "B",
+  "namespace_check": "not_applicable",
+  "expected_exit": 4,
+  "coverage_ids": [
+    "V16-04"
+  ],
+  "namespace_check_reason": "E01 control b"
+}

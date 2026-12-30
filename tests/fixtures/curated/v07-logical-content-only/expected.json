@@ -1,0 +1,47 @@
+{
+  "result_version": 1,
+  "dataset_id": "v07-02-v1",
+  "status": "incomplete",
+  "certified": false,
+  "snapshot": {
+    "manifest_sha256": "9bc9ed6628e5cb109d256a9021f2aba8cb90dcfe7e0735788ea439482ccc9bfb",
+    "input_sha256": "5f9770851f7984a8cd40c09b221096dcb6867dcb90a87a82d329fd2f01a90fde"
+  },
+  "run_error_reason": null,
+  "reconciliation": {
+    "input_sha256_matched": true,
+    "attempt_counts": {
+      "total": "1",
+      "valid": "1",
+      "duplicate": "0",
+      "conflict": "0",
+      "invalid": "0"
+    },
+    "attempts": [
+      {
+        "delivery_index": "0",
+        "expected": {
+          "raw_line_sha256": "13c4e96fae7a1b5a443f34b2fffd0b0ac07d5c5a21effec965c3ec14a4b9466f",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "dc417059ddb7ab8ce2a6b6de5fd8e016207202ec6b8626dd9d8bca41b91df184"
+        },
+        "actual": {
+          "raw_line_sha256": "13c4e96fae7a1b5a443f34b2fffd0b0ac07d5c5a21effec965c3ec14a4b9466f",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "dc417059ddb7ab8ce2a6b6de5fd8e016207202ec6b8626dd9d8bca41b91df184"
+        },
+        "matched": true
+      }
+    ],
+    "missing_logical_ids": [],
+    "unexpected_logical_ids": [],
+    "logical_content_mismatches": [
+      "dc417059ddb7ab8ce2a6b6de5fd8e016207202ec6b8626dd9d8bca41b91df184"
+    ],
+    "out_of_range_logical_ids": [],
+    "conflicts": []
+  },
+  "aggregates": null
+}

@@ -1,0 +1,71 @@
+{
+  "result_version": 1,
+  "dataset_id": "v13-05-v1",
+  "status": "conflicted",
+  "certified": false,
+  "snapshot": {
+    "manifest_sha256": "574af9580295796911fb6002ae1b730571b52f14a7b5681b7f8fce03c89296bc",
+    "input_sha256": "d6887969f4eb15c4e6bc4788c78acc49d338e2c060a4d5f7f0c82ca1293a2c95"
+  },
+  "run_error_reason": null,
+  "reconciliation": {
+    "input_sha256_matched": true,
+    "attempt_counts": {
+      "total": "2",
+      "valid": "0",
+      "duplicate": "0",
+      "conflict": "2",
+      "invalid": "0"
+    },
+    "attempts": [
+      {
+        "delivery_index": "0",
+        "expected": {
+          "raw_line_sha256": "2f8d313e2336ec2f86c8e3977d67ef9614ac4e6c20f9df69af5014aeb4b17340",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "33cec727ca0995d94e60516ea6fe20a900eaa311b2383bfed2c1b2c5c3e520ee"
+        },
+        "actual": {
+          "raw_line_sha256": "2f8d313e2336ec2f86c8e3977d67ef9614ac4e6c20f9df69af5014aeb4b17340",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "33cec727ca0995d94e60516ea6fe20a900eaa311b2383bfed2c1b2c5c3e520ee"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "1",
+        "expected": {
+          "raw_line_sha256": "7edae693a320e0b034a0b64bfa4e316f4e2a14a1acf0498c10f99688b1eef3d5",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "33cec727ca0995d94e60516ea6fe20a900eaa311b2383bfed2c1b2c5c3e520ee"
+        },
+        "actual": {
+          "raw_line_sha256": "7edae693a320e0b034a0b64bfa4e316f4e2a14a1acf0498c10f99688b1eef3d5",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "33cec727ca0995d94e60516ea6fe20a900eaa311b2383bfed2c1b2c5c3e520ee"
+        },
+        "matched": true
+      }
+    ],
+    "missing_logical_ids": [],
+    "unexpected_logical_ids": [],
+    "logical_content_mismatches": [],
+    "out_of_range_logical_ids": [
+      "33cec727ca0995d94e60516ea6fe20a900eaa311b2383bfed2c1b2c5c3e520ee"
+    ],
+    "conflicts": [
+      {
+        "event_id": "33cec727ca0995d94e60516ea6fe20a900eaa311b2383bfed2c1b2c5c3e520ee",
+        "payload_hashes": [
+          "a1a04b1acf8eeeb4e04df4bf71c8ce11437c3c3cff3c286e685f3809cd2a36c6",
+          "cd5408b2cb3353e7f0f9b6da8d45908576060a4db34f696b81743856c88e32b1"
+        ]
+      }
+    ]
+  },
+  "aggregates": null
+}

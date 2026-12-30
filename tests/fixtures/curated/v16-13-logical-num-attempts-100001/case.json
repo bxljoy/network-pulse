@@ -1,0 +1,13 @@
+{
+  "id": "v16-13-logical-num-attempts-100001",
+  "mode": "evaluator_result",
+  "recipe": "v16-13-logical-num-attempts-100001",
+  "tier": "large",
+  "gate": "B",
+  "namespace_check": "not_applicable",
+  "expected_exit": 4,
+  "coverage_ids": [
+    "V16-13"
+  ],
+  "namespace_check_reason": "logical number sibling"
+}

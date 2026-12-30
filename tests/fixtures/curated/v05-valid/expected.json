@@ -1,0 +1,99 @@
+{
+  "result_version": 1,
+  "dataset_id": "v05-valid-v1",
+  "status": "complete",
+  "certified": true,
+  "snapshot": {
+    "manifest_sha256": "5fd250df97a69209575b12356b7dc7748f325ecd86cdf74eb7659992e640e7ba",
+    "input_sha256": "aec6f3dcb480108adae942ba5d5d7bc0439f731b24385d8f854970390bf81c75"
+  },
+  "run_error_reason": null,
+  "reconciliation": {
+    "input_sha256_matched": true,
+    "attempt_counts": {
+      "total": "3",
+      "valid": "3",
+      "duplicate": "0",
+      "conflict": "0",
+      "invalid": "0"
+    },
+    "attempts": [
+      {
+        "delivery_index": "0",
+        "expected": {
+          "raw_line_sha256": "b04b8aaa21ad9f0d0210030cdbfcd817f5920b0f9562075a4d19f4c82995aa4c",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "370160c7a8f1f27d73e591aea340e786cb786519537bf9a6ce3e28154b0b2fdd"
+        },
+        "actual": {
+          "raw_line_sha256": "b04b8aaa21ad9f0d0210030cdbfcd817f5920b0f9562075a4d19f4c82995aa4c",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "370160c7a8f1f27d73e591aea340e786cb786519537bf9a6ce3e28154b0b2fdd"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "1",
+        "expected": {
+          "raw_line_sha256": "eb2c1629add0956bf2bc67720eace23e6375d16e6997149249f3948ba1daea89",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "b8b5e740b2c58a57ce84bc51a92d996ecd56f54afb86fc033ae6809c56ad9cd9"
+        },
+        "actual": {
+          "raw_line_sha256": "eb2c1629add0956bf2bc67720eace23e6375d16e6997149249f3948ba1daea89",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "b8b5e740b2c58a57ce84bc51a92d996ecd56f54afb86fc033ae6809c56ad9cd9"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "2",
+        "expected": {
+          "raw_line_sha256": "5d62eec17edd9219f830316c5ccbf8fe24e713fd4cd07934b8b890e939c1984c",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "c99b579dd130ea9c07812e3b6844caffc075596a2a9148529119ad4b3eaa8945"
+        },
+        "actual": {
+          "raw_line_sha256": "5d62eec17edd9219f830316c5ccbf8fe24e713fd4cd07934b8b890e939c1984c",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "c99b579dd130ea9c07812e3b6844caffc075596a2a9148529119ad4b3eaa8945"
+        },
+        "matched": true
+      }
+    ],
+    "missing_logical_ids": [],
+    "unexpected_logical_ids": [],
+    "logical_content_mismatches": [],
+    "out_of_range_logical_ids": [],
+    "conflicts": []
+  },
+  "aggregates": [
+    {
+      "window_start": "2028-02-29T12:00:00.000000Z",
+      "window_end": "2028-02-29T12:01:00.000000Z",
+      "coverage": "complete",
+      "observation_count": "3",
+      "bytes_sum": "9232379236109516900",
+      "packets_sent_sum": "9223372036854775827",
+      "packets_lost_sum": "9223372036854775809",
+      "packet_loss": {
+        "numerator": "9223372036854775809",
+        "denominator": "9223372036854775827"
+      },
+      "sample_count": "3",
+      "latency_sum_us": "9232379236109516810",
+      "latency_mean_us": {
+        "numerator": "9232379236109516810",
+        "denominator": "3"
+      },
+      "latency_p95_us": "9223372036854775807",
+      "latency_p99_us": "9223372036854775807"
+    }
+  ]
+}

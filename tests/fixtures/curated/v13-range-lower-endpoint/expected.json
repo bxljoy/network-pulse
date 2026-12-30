@@ -1,0 +1,82 @@
+{
+  "result_version": 1,
+  "dataset_id": "v13-08-v1",
+  "status": "complete",
+  "certified": true,
+  "snapshot": {
+    "manifest_sha256": "bce0c9f1dfc4d0cdb3030c79618352f4423716fbb6ea2a8ee7d23906488d26c6",
+    "input_sha256": "997bb43dc6f866a87cf4bdca1f8e03863670c62603a6973c32faf16f70089469"
+  },
+  "run_error_reason": null,
+  "reconciliation": {
+    "input_sha256_matched": true,
+    "attempt_counts": {
+      "total": "1",
+      "valid": "1",
+      "duplicate": "0",
+      "conflict": "0",
+      "invalid": "0"
+    },
+    "attempts": [
+      {
+        "delivery_index": "0",
+        "expected": {
+          "raw_line_sha256": "5ea24fbfe32e7205c39d0e454ba6f6fadf726dd6737dbd8246dede859ffbb0df",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "83fd4d1acc3123cd788fa70b6ef6426e489910bc2dbd8a37a44a8a03b441db86"
+        },
+        "actual": {
+          "raw_line_sha256": "5ea24fbfe32e7205c39d0e454ba6f6fadf726dd6737dbd8246dede859ffbb0df",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "83fd4d1acc3123cd788fa70b6ef6426e489910bc2dbd8a37a44a8a03b441db86"
+        },
+        "matched": true
+      }
+    ],
+    "missing_logical_ids": [],
+    "unexpected_logical_ids": [],
+    "logical_content_mismatches": [],
+    "out_of_range_logical_ids": [],
+    "conflicts": []
+  },
+  "aggregates": [
+    {
+      "window_start": "1999-12-31T00:00:00.000000Z",
+      "window_end": "2000-01-01T00:00:00.000000Z",
+      "coverage": "complete",
+      "observation_count": "0",
+      "bytes_sum": "0",
+      "packets_sent_sum": "0",
+      "packets_lost_sum": "0",
+      "packet_loss": null,
+      "sample_count": "0",
+      "latency_sum_us": "0",
+      "latency_mean_us": null,
+      "latency_p95_us": null,
+      "latency_p99_us": null
+    },
+    {
+      "window_start": "2000-01-01T00:00:00.000000Z",
+      "window_end": "2000-01-02T00:00:00.000000Z",
+      "coverage": "complete",
+      "observation_count": "1",
+      "bytes_sum": "100",
+      "packets_sent_sum": "10",
+      "packets_lost_sum": "1",
+      "packet_loss": {
+        "numerator": "1",
+        "denominator": "10"
+      },
+      "sample_count": "1",
+      "latency_sum_us": "10",
+      "latency_mean_us": {
+        "numerator": "10",
+        "denominator": "1"
+      },
+      "latency_p95_us": "10",
+      "latency_p99_us": "10"
+    }
+  ]
+}

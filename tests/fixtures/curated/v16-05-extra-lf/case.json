@@ -1,0 +1,13 @@
+{
+  "id": "v16-05-extra-lf",
+  "mode": "evaluator_result",
+  "recipe": "v16-05-extra-lf",
+  "tier": "small",
+  "gate": "B",
+  "namespace_check": "not_applicable",
+  "expected_exit": 4,
+  "coverage_ids": [
+    "V16-05/extra-lf"
+  ],
+  "namespace_check_reason": "extra LF triggers cap"
+}

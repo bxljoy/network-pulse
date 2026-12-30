@@ -1,0 +1,20 @@
+{
+  "id": "e05-03-gen-usage-none",
+  "mode": "cli_non_result",
+  "sub_kind": "usage",
+  "program": "gen",
+  "tier": "small",
+  "gate": "B",
+  "args": [],
+  "forbidden_stderr_markers": [
+    "NP_M_E05_03_NONE"
+  ],
+  "must_not_exist": [
+    "{OUT_INPUT}",
+    "{OUT_MANIFEST}"
+  ],
+  "gate_a_stub": "import sys; sys.stderr.write('usage error\\n'); raise SystemExit(4)",
+  "coverage_ids": [
+    "E05-03/usage-none"
+  ]
+}

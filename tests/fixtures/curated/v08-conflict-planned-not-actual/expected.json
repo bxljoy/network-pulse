@@ -1,0 +1,63 @@
+{
+  "result_version": 1,
+  "dataset_id": "v08-04-v1",
+  "status": "incomplete",
+  "certified": false,
+  "snapshot": {
+    "manifest_sha256": "e60e8364a3aaaefbb23d5c3b5207ed774a0373e3e20d566393d5421141fbdd3e",
+    "input_sha256": "5c6bb8cebe63ea0a13f9632086294feea404c663dcc7a7cd2200f9cc4692810d"
+  },
+  "run_error_reason": null,
+  "reconciliation": {
+    "input_sha256_matched": true,
+    "attempt_counts": {
+      "total": "2",
+      "valid": "1",
+      "duplicate": "1",
+      "conflict": "0",
+      "invalid": "0"
+    },
+    "attempts": [
+      {
+        "delivery_index": "0",
+        "expected": {
+          "raw_line_sha256": "81f3ddd4e17efe14d4c38bdd45a533661f39629eeb4ce4e9cfbffcd903053ac9",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "201445d1ee841d136bb90f74e5527c423cac7ecd7a967cf75f427e400e808ce1"
+        },
+        "actual": {
+          "raw_line_sha256": "81f3ddd4e17efe14d4c38bdd45a533661f39629eeb4ce4e9cfbffcd903053ac9",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "201445d1ee841d136bb90f74e5527c423cac7ecd7a967cf75f427e400e808ce1"
+        },
+        "matched": false
+      },
+      {
+        "delivery_index": "1",
+        "expected": {
+          "raw_line_sha256": "81f3ddd4e17efe14d4c38bdd45a533661f39629eeb4ce4e9cfbffcd903053ac9",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "201445d1ee841d136bb90f74e5527c423cac7ecd7a967cf75f427e400e808ce1"
+        },
+        "actual": {
+          "raw_line_sha256": "81f3ddd4e17efe14d4c38bdd45a533661f39629eeb4ce4e9cfbffcd903053ac9",
+          "disposition": "DUPLICATE",
+          "reason": null,
+          "event_id": "201445d1ee841d136bb90f74e5527c423cac7ecd7a967cf75f427e400e808ce1"
+        },
+        "matched": false
+      }
+    ],
+    "missing_logical_ids": [],
+    "unexpected_logical_ids": [
+      "201445d1ee841d136bb90f74e5527c423cac7ecd7a967cf75f427e400e808ce1"
+    ],
+    "logical_content_mismatches": [],
+    "out_of_range_logical_ids": [],
+    "conflicts": []
+  },
+  "aggregates": null
+}

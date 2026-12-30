@@ -1,0 +1,20 @@
+{
+  "id": "e05-01-usage-missing-flag",
+  "mode": "cli_non_result",
+  "sub_kind": "usage",
+  "program": "eval",
+  "tier": "small",
+  "gate": "B",
+  "args": [
+    "--manifest",
+    "NP_M_E05_01_MF.json"
+  ],
+  "forbidden_stderr_markers": [
+    "NP_M_E05_01_MF.json"
+  ],
+  "must_not_exist": [],
+  "gate_a_stub": "import sys; sys.stderr.write('usage error\\n'); raise SystemExit(4)",
+  "coverage_ids": [
+    "E05-01/usage-missing-flag"
+  ]
+}

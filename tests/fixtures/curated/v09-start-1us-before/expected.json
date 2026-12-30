@@ -1,0 +1,82 @@
+{
+  "result_version": 1,
+  "dataset_id": "v09-b-v1",
+  "status": "complete",
+  "certified": true,
+  "snapshot": {
+    "manifest_sha256": "4ed63e0f3c724df9755fe6eae87f3111c2561f25fbb6690271da0d6691f2a85b",
+    "input_sha256": "10dfe44566a689220c843d93d701928206706a39bd897b6bf79bade4651f02a1"
+  },
+  "run_error_reason": null,
+  "reconciliation": {
+    "input_sha256_matched": true,
+    "attempt_counts": {
+      "total": "1",
+      "valid": "1",
+      "duplicate": "0",
+      "conflict": "0",
+      "invalid": "0"
+    },
+    "attempts": [
+      {
+        "delivery_index": "0",
+        "expected": {
+          "raw_line_sha256": "83e32fbbbd460cb844fc548978d004723bc014c9f49422329f519a3572b05774",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "292249b56eef7f68321cae49f05291d8bef4e725c1f5cc136d31725c8a16afcb"
+        },
+        "actual": {
+          "raw_line_sha256": "83e32fbbbd460cb844fc548978d004723bc014c9f49422329f519a3572b05774",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "292249b56eef7f68321cae49f05291d8bef4e725c1f5cc136d31725c8a16afcb"
+        },
+        "matched": true
+      }
+    ],
+    "missing_logical_ids": [],
+    "unexpected_logical_ids": [],
+    "logical_content_mismatches": [],
+    "out_of_range_logical_ids": [],
+    "conflicts": []
+  },
+  "aggregates": [
+    {
+      "window_start": "2026-01-01T12:00:00.000000Z",
+      "window_end": "2026-01-01T12:01:00.000000Z",
+      "coverage": "complete",
+      "observation_count": "1",
+      "bytes_sum": "100",
+      "packets_sent_sum": "10",
+      "packets_lost_sum": "1",
+      "packet_loss": {
+        "numerator": "1",
+        "denominator": "10"
+      },
+      "sample_count": "1",
+      "latency_sum_us": "10",
+      "latency_mean_us": {
+        "numerator": "10",
+        "denominator": "1"
+      },
+      "latency_p95_us": "10",
+      "latency_p99_us": "10"
+    },
+    {
+      "window_start": "2026-01-01T12:01:00.000000Z",
+      "window_end": "2026-01-01T12:02:00.000000Z",
+      "coverage": "complete",
+      "observation_count": "0",
+      "bytes_sum": "0",
+      "packets_sent_sum": "0",
+      "packets_lost_sum": "0",
+      "packet_loss": null,
+      "sample_count": "0",
+      "latency_sum_us": "0",
+      "latency_mean_us": null,
+      "latency_p95_us": null,
+      "latency_p99_us": null
+    }
+  ]
+}

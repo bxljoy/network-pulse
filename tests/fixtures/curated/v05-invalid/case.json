@@ -1,0 +1,40 @@
+{
+  "id": "v05-invalid",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V05-05/i64-max-plus-1",
+    "V05-05/lost-gt-sent",
+    "V05-05/interval-underflow",
+    "V05-06/bad-leap-day",
+    "V05-06/second-60",
+    "V05-06/offset",
+    "V05-06/before-2000",
+    "V05-06/after-2099",
+    "V05-07/negative",
+    "V05-07/fraction",
+    "V05-07/exponent"
+  ],
+  "namespace_check_reason": "curated profile",
+  "labels": {
+    "i64-max-plus-1": 1,
+    "lost-gt-sent": 2,
+    "interval-underflow": 3,
+    "bad-leap-day": 4,
+    "second-60": 5,
+    "offset": 6,
+    "before-2000": 7,
+    "after-2099": 8,
+    "negative": 9,
+    "fraction": 10,
+    "exponent": 11
+  }
+}

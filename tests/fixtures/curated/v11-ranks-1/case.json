@@ -1,0 +1,17 @@
+{
+  "id": "v11-ranks-1",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V11-02"
+  ],
+  "namespace_check_reason": "curated profile"
+}

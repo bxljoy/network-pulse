@@ -1,0 +1,20 @@
+{
+  "id": "e05-02-usage-unknown",
+  "mode": "cli_non_result",
+  "sub_kind": "usage",
+  "program": "eval",
+  "tier": "small",
+  "gate": "B",
+  "args": [
+    "--bogus",
+    "NP_M_E05_02_UNK"
+  ],
+  "forbidden_stderr_markers": [
+    "NP_M_E05_02_UNK"
+  ],
+  "must_not_exist": [],
+  "gate_a_stub": "import sys; sys.stderr.write('usage error\\n'); raise SystemExit(4)",
+  "coverage_ids": [
+    "E05-02/usage-unknown"
+  ]
+}

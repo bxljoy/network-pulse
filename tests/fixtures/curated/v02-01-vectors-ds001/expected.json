@@ -1,0 +1,83 @@
+{
+  "result_version": 1,
+  "dataset_id": "ds-001",
+  "status": "complete",
+  "certified": true,
+  "snapshot": {
+    "manifest_sha256": "78def4bde5a603a0451878fc1437d307c727139449352ef5a5862017accae83e",
+    "input_sha256": "2cd4ce0ab45c2c15990ba11bc36cda6921ed347f0ec6c0a7382340661c60c210"
+  },
+  "run_error_reason": null,
+  "reconciliation": {
+    "input_sha256_matched": true,
+    "attempt_counts": {
+      "total": "2",
+      "valid": "2",
+      "duplicate": "0",
+      "conflict": "0",
+      "invalid": "0"
+    },
+    "attempts": [
+      {
+        "delivery_index": "0",
+        "expected": {
+          "raw_line_sha256": "c08620ccdeeef5c5d12b4a0371a02169d4c27c4da2ed669fb10d8c8c1cbb748f",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "16c692aeccd0a1d0fe6d4b5c4c7156d2e279b2ec6fa19183d261e6a72661bb87"
+        },
+        "actual": {
+          "raw_line_sha256": "c08620ccdeeef5c5d12b4a0371a02169d4c27c4da2ed669fb10d8c8c1cbb748f",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "16c692aeccd0a1d0fe6d4b5c4c7156d2e279b2ec6fa19183d261e6a72661bb87"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "1",
+        "expected": {
+          "raw_line_sha256": "97b760172779d4f2f9360bf1ac3d7466db720bed3dacf5306987e4f038dd68bd",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "b67bdbfaa7b0d4d0f559fed3b5d8a17e1f8872e0ae460d77d3485b59b69a6500"
+        },
+        "actual": {
+          "raw_line_sha256": "97b760172779d4f2f9360bf1ac3d7466db720bed3dacf5306987e4f038dd68bd",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "b67bdbfaa7b0d4d0f559fed3b5d8a17e1f8872e0ae460d77d3485b59b69a6500"
+        },
+        "matched": true
+      }
+    ],
+    "missing_logical_ids": [],
+    "unexpected_logical_ids": [],
+    "logical_content_mismatches": [],
+    "out_of_range_logical_ids": [],
+    "conflicts": []
+  },
+  "aggregates": [
+    {
+      "window_start": "2026-01-01T12:00:00.000000Z",
+      "window_end": "2026-01-01T12:01:00.000000Z",
+      "coverage": "complete",
+      "observation_count": "2",
+      "bytes_sum": "200",
+      "packets_sent_sum": "20",
+      "packets_lost_sum": "2",
+      "packet_loss": {
+        "numerator": "2",
+        "denominator": "20"
+      },
+      "sample_count": "1",
+      "latency_sum_us": "10",
+      "latency_mean_us": {
+        "numerator": "10",
+        "denominator": "1"
+      },
+      "latency_p95_us": "10",
+      "latency_p99_us": "10"
+    }
+  ]
+}

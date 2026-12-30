@@ -1,0 +1,24 @@
+{
+  "id": "v05-valid",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V05-01/above-2p53",
+    "V05-01/i64-max",
+    "V05-02"
+  ],
+  "namespace_check_reason": "curated profile",
+  "labels": {
+    "above-2p53": 0,
+    "i64-max": 1,
+    "leap-day": 2
+  }
+}

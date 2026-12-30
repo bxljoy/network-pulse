@@ -1,0 +1,26 @@
+{
+  "id": "v03-identity",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V03-39",
+    "V03-40",
+    "V03-41",
+    "V03-42"
+  ],
+  "namespace_check_reason": "curated profile",
+  "labels": {
+    "wrong-id": 1,
+    "short-id": 2,
+    "uppercase-id": 3,
+    "foreign-valid": 4
+  }
+}

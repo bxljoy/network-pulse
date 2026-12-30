@@ -1,0 +1,82 @@
+{
+  "result_version": 1,
+  "dataset_id": "v08-06-v1",
+  "status": "conflicted",
+  "certified": false,
+  "snapshot": {
+    "manifest_sha256": "b683ed8f0d5e8e7a5f46fc6ed48675c47c639d1f6cd6fb3b69796db6c4b8136b",
+    "input_sha256": "a5144c73c9935ac3aaab53971baf7941dedc90682ac15a3bd6279de1b857ed8f"
+  },
+  "run_error_reason": null,
+  "reconciliation": {
+    "input_sha256_matched": true,
+    "attempt_counts": {
+      "total": "2",
+      "valid": "0",
+      "duplicate": "0",
+      "conflict": "2",
+      "invalid": "0"
+    },
+    "attempts": [
+      {
+        "delivery_index": "0",
+        "expected": {
+          "raw_line_sha256": "51cd861ecb0b8214f4f88eebee41ba9ff9a5b49c90e28dd9ab3d5cc8cdc1341d",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "3a0d7469dc0b7174df0f806b7e88c4d9048ea45399aa22ca21b8800cbd19f5a8"
+        },
+        "actual": {
+          "raw_line_sha256": "51cd861ecb0b8214f4f88eebee41ba9ff9a5b49c90e28dd9ab3d5cc8cdc1341d",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "3a0d7469dc0b7174df0f806b7e88c4d9048ea45399aa22ca21b8800cbd19f5a8"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "1",
+        "expected": {
+          "raw_line_sha256": "a546a9416c8fd5f8b6b64e8df52b28710c2b17923f834d4b4c1c4aa426bc396a",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "3a0d7469dc0b7174df0f806b7e88c4d9048ea45399aa22ca21b8800cbd19f5a8"
+        },
+        "actual": {
+          "raw_line_sha256": "a546a9416c8fd5f8b6b64e8df52b28710c2b17923f834d4b4c1c4aa426bc396a",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "3a0d7469dc0b7174df0f806b7e88c4d9048ea45399aa22ca21b8800cbd19f5a8"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "2",
+        "expected": {
+          "raw_line_sha256": "3ca90c6afa9b69afac9ff78c33b7ad3dd90f618e76cf8a15033dbd8527d1799b",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "fb2f284f41519ef5660098b8280ae7d5066ccedb23df1f60ce8389db07b4b1db"
+        },
+        "actual": null,
+        "matched": false
+      }
+    ],
+    "missing_logical_ids": [
+      "fb2f284f41519ef5660098b8280ae7d5066ccedb23df1f60ce8389db07b4b1db"
+    ],
+    "unexpected_logical_ids": [],
+    "logical_content_mismatches": [],
+    "out_of_range_logical_ids": [],
+    "conflicts": [
+      {
+        "event_id": "3a0d7469dc0b7174df0f806b7e88c4d9048ea45399aa22ca21b8800cbd19f5a8",
+        "payload_hashes": [
+          "1f394a40518e63d98a82e98626735f421cd4e10170fb39440275b7ec2410d122",
+          "fc909368e85701b5b8bb841feda1f5a833e66d7b983444d473517255eef6f14a"
+        ]
+      }
+    ]
+  },
+  "aggregates": null
+}

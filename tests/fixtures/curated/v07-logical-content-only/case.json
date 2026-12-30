@@ -1,0 +1,18 @@
+{
+  "id": "v07-logical-content-only",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 3,
+  "coverage_ids": [
+    "V07-02",
+    "V18-15"
+  ],
+  "namespace_check_reason": "curated profile"
+}

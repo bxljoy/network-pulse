@@ -1,0 +1,17 @@
+{
+  "id": "golden-v2",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "required",
+  "binding_key": "golden-gen-v2",
+  "files": {
+    "input": "../../golden/golden-gen-v2.jsonl",
+    "manifest": "../../golden/golden-gen-v2.manifest.json",
+    "expected": "../../golden/golden-gen-v2.expected.json"
+  },
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V01-08/golden-v2"
+  ]
+}

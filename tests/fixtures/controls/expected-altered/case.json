@@ -1,0 +1,22 @@
+{
+  "id": "expected-altered",
+  "mode": "harness_rejection",
+  "tier": "small",
+  "gate": "A",
+  "namespace_check": "required",
+  "binding_key": "golden-gen-v1",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "fingerprint_checks": {
+    "expected": "tests/fixtures/golden/golden-gen-v1.expected.json"
+  },
+  "expected_rejection": "FINGERPRINT",
+  "evaluator_alone": false,
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V01-11"
+  ]
+}

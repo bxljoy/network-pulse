@@ -1,0 +1,17 @@
+{
+  "id": "v18-13-invalid-utf8",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "B",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 4,
+  "coverage_ids": [
+    "V18-13/invalid-utf8"
+  ],
+  "namespace_check_reason": "manifest rejected before input processing"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "approval-altered",
+  "mode": "harness_rejection",
+  "rejection_kind": "approval_root_altered",
+  "tier": "small",
+  "gate": "A",
+  "namespace_check": "required",
+  "binding_key": "golden-gen-v1",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "replace_golden": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "fingerprint_checks": {
+    "input": "tests/fixtures/golden/golden-gen-v1.jsonl",
+    "manifest": "tests/fixtures/golden/golden-gen-v1.manifest.json",
+    "expected": "tests/fixtures/golden/golden-gen-v1.expected.json"
+  },
+  "expected_rejection": "APPROVAL_ROOT",
+  "evaluator_alone": false,
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V01-12"
+  ]
+}

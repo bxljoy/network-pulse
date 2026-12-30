@@ -1,0 +1,371 @@
+{
+  "result_version": 1,
+  "dataset_id": "v11-rep-v1",
+  "status": "complete",
+  "certified": true,
+  "snapshot": {
+    "manifest_sha256": "75be5741227ee91a91b620b8e6e331ce0ec4f45727714162e1807959a6335dc6",
+    "input_sha256": "1b4a1d0084e6745f495a857738a902c368f42b5eac34677b706cbc7e34de9088"
+  },
+  "run_error_reason": null,
+  "reconciliation": {
+    "input_sha256_matched": true,
+    "attempt_counts": {
+      "total": "20",
+      "valid": "20",
+      "duplicate": "0",
+      "conflict": "0",
+      "invalid": "0"
+    },
+    "attempts": [
+      {
+        "delivery_index": "0",
+        "expected": {
+          "raw_line_sha256": "9bf4fef9219a926460f9bd4e2dec47673879497b4878a05097e7c53258867667",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "7f268ac596c1cb51352c2d79c9a876edc8fbd10aad0a4e45a7cce9421077fd63"
+        },
+        "actual": {
+          "raw_line_sha256": "9bf4fef9219a926460f9bd4e2dec47673879497b4878a05097e7c53258867667",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "7f268ac596c1cb51352c2d79c9a876edc8fbd10aad0a4e45a7cce9421077fd63"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "1",
+        "expected": {
+          "raw_line_sha256": "6852319daa8b249a23a7ee070a10c3501fd2908b02fb819d258228b5c8d0a8d0",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "0f2f3d2217ab7bff70ef6d17d68033ab47a8a4a9f2ffa4648821657b0d4b5bf9"
+        },
+        "actual": {
+          "raw_line_sha256": "6852319daa8b249a23a7ee070a10c3501fd2908b02fb819d258228b5c8d0a8d0",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "0f2f3d2217ab7bff70ef6d17d68033ab47a8a4a9f2ffa4648821657b0d4b5bf9"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "2",
+        "expected": {
+          "raw_line_sha256": "9df29983e0e31ab088fad0795f75bf92d3cf6f5fc6a6106a973512db60b1a4e2",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "ecd0397194c9ef7aa660113a537d504bb3b00f40100130a2d198b8517ecf742b"
+        },
+        "actual": {
+          "raw_line_sha256": "9df29983e0e31ab088fad0795f75bf92d3cf6f5fc6a6106a973512db60b1a4e2",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "ecd0397194c9ef7aa660113a537d504bb3b00f40100130a2d198b8517ecf742b"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "3",
+        "expected": {
+          "raw_line_sha256": "287a40392895cf337d701856429826e5a1c1ac5ceeb113ca6257f66990659dd2",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "b3f36c4fbaffb0e1cf4f8eb72ac2eb7f71c7476a96229b6d59a7f10b4b39d109"
+        },
+        "actual": {
+          "raw_line_sha256": "287a40392895cf337d701856429826e5a1c1ac5ceeb113ca6257f66990659dd2",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "b3f36c4fbaffb0e1cf4f8eb72ac2eb7f71c7476a96229b6d59a7f10b4b39d109"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "4",
+        "expected": {
+          "raw_line_sha256": "592f84adab3d7c843696cbc54123b67e0767e8550a1178cd150a24d27bfb9547",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "96ea0d720e6f937ae698df31820984e2391412eeee2a64702a1bb2e58fcca059"
+        },
+        "actual": {
+          "raw_line_sha256": "592f84adab3d7c843696cbc54123b67e0767e8550a1178cd150a24d27bfb9547",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "96ea0d720e6f937ae698df31820984e2391412eeee2a64702a1bb2e58fcca059"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "5",
+        "expected": {
+          "raw_line_sha256": "37d6f3d541b08f47fd61546d2ebe9febfafbabb7ded685ed80fd9fd9c53bf606",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "92a77a58aa9dd4cf029ad82af69ba34fe699949da84191d2adf731f9a84a09bc"
+        },
+        "actual": {
+          "raw_line_sha256": "37d6f3d541b08f47fd61546d2ebe9febfafbabb7ded685ed80fd9fd9c53bf606",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "92a77a58aa9dd4cf029ad82af69ba34fe699949da84191d2adf731f9a84a09bc"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "6",
+        "expected": {
+          "raw_line_sha256": "aeab58145f0a38fde99033699e4ee2eef1e380497034e4ec3a3cb78b1edb2b6e",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "219eda71952bd1229dd5e530fa79aaa2d2347cdd171d05de588d36cb90ea72ab"
+        },
+        "actual": {
+          "raw_line_sha256": "aeab58145f0a38fde99033699e4ee2eef1e380497034e4ec3a3cb78b1edb2b6e",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "219eda71952bd1229dd5e530fa79aaa2d2347cdd171d05de588d36cb90ea72ab"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "7",
+        "expected": {
+          "raw_line_sha256": "2dd317b32e971f8b7245bb97fa61960ce79f53dec2f4fd840f8f97d5442c47fa",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "70ab098aee0074354125f80634270361422ec97e61cf4adc4809341ac72283bd"
+        },
+        "actual": {
+          "raw_line_sha256": "2dd317b32e971f8b7245bb97fa61960ce79f53dec2f4fd840f8f97d5442c47fa",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "70ab098aee0074354125f80634270361422ec97e61cf4adc4809341ac72283bd"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "8",
+        "expected": {
+          "raw_line_sha256": "defcc63650cd3491e02830a94a45c37aa6ebe87f4424759ac85e4a1ada2118cb",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "3a9c852ccf3964233a46a28a951dc0e1b1596e753d73a09c8747204e65e08859"
+        },
+        "actual": {
+          "raw_line_sha256": "defcc63650cd3491e02830a94a45c37aa6ebe87f4424759ac85e4a1ada2118cb",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "3a9c852ccf3964233a46a28a951dc0e1b1596e753d73a09c8747204e65e08859"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "9",
+        "expected": {
+          "raw_line_sha256": "5006558a52ef11b7f3d9bbbe78186a64b2fa35fc15c58c8adde2856a8424f53b",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "1fc03ba46868e5cd4c8f9f0f9c9884defdaffcbb829e4bbe5c4fbaba477adcdd"
+        },
+        "actual": {
+          "raw_line_sha256": "5006558a52ef11b7f3d9bbbe78186a64b2fa35fc15c58c8adde2856a8424f53b",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "1fc03ba46868e5cd4c8f9f0f9c9884defdaffcbb829e4bbe5c4fbaba477adcdd"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "10",
+        "expected": {
+          "raw_line_sha256": "a544b44ac99af59f997414f38304119d3c322fef141bda5726fc9ea4221246f8",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "12640fe8d14c0431426a1b4c65477f4319df94443e0c340a4cea5bf9f00dd6f2"
+        },
+        "actual": {
+          "raw_line_sha256": "a544b44ac99af59f997414f38304119d3c322fef141bda5726fc9ea4221246f8",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "12640fe8d14c0431426a1b4c65477f4319df94443e0c340a4cea5bf9f00dd6f2"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "11",
+        "expected": {
+          "raw_line_sha256": "c45b0771765b041212e322ac4e711fb716046ecc7be30c65757383fcc789d1b1",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "c12ebdd107512a68039c20c62fe57a32d39e221e682be995369e16db9fbf150c"
+        },
+        "actual": {
+          "raw_line_sha256": "c45b0771765b041212e322ac4e711fb716046ecc7be30c65757383fcc789d1b1",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "c12ebdd107512a68039c20c62fe57a32d39e221e682be995369e16db9fbf150c"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "12",
+        "expected": {
+          "raw_line_sha256": "739947e72c84cc2e06291a59bdd037d1a407ad08b1d777f2365c6c67ca16c40c",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "d8e812c602d573810e6d39461e21e0903d51853966c36b6a720ba51ce694096e"
+        },
+        "actual": {
+          "raw_line_sha256": "739947e72c84cc2e06291a59bdd037d1a407ad08b1d777f2365c6c67ca16c40c",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "d8e812c602d573810e6d39461e21e0903d51853966c36b6a720ba51ce694096e"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "13",
+        "expected": {
+          "raw_line_sha256": "4738d1cbe15f30ab3e53aeaeb1bf78c4ebbc8becdf6dc08934b9a2539182883f",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "ddc506684d03400dfb9d8aedd33e7cdcc4d71e52293190d1486332d394abf8ff"
+        },
+        "actual": {
+          "raw_line_sha256": "4738d1cbe15f30ab3e53aeaeb1bf78c4ebbc8becdf6dc08934b9a2539182883f",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "ddc506684d03400dfb9d8aedd33e7cdcc4d71e52293190d1486332d394abf8ff"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "14",
+        "expected": {
+          "raw_line_sha256": "78d31d3e0f04f3f2259218357cc73555b0de481df9f9649c151f570e035db072",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "8d82579b909a6d014a3274d4c8f945dde3691501fa5e61a9526471ab1b815e37"
+        },
+        "actual": {
+          "raw_line_sha256": "78d31d3e0f04f3f2259218357cc73555b0de481df9f9649c151f570e035db072",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "8d82579b909a6d014a3274d4c8f945dde3691501fa5e61a9526471ab1b815e37"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "15",
+        "expected": {
+          "raw_line_sha256": "5369ddd60095d48ddb31c8ea41f1db1c09cc62f8f486532f1f3110d54b484803",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "2ebefe998a8e1b6ad271af51a177d1fab5211f134dd604bc4bce230382c83266"
+        },
+        "actual": {
+          "raw_line_sha256": "5369ddd60095d48ddb31c8ea41f1db1c09cc62f8f486532f1f3110d54b484803",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "2ebefe998a8e1b6ad271af51a177d1fab5211f134dd604bc4bce230382c83266"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "16",
+        "expected": {
+          "raw_line_sha256": "0ad1d2c4d08105ac4843e8de13a1ecf9612c8fcd0dd1ff5cb80e4f4ebea17e0c",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "67ded6276cfd8efcda571802696e47565194bafaebe3e7d67f7c164ba407f07d"
+        },
+        "actual": {
+          "raw_line_sha256": "0ad1d2c4d08105ac4843e8de13a1ecf9612c8fcd0dd1ff5cb80e4f4ebea17e0c",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "67ded6276cfd8efcda571802696e47565194bafaebe3e7d67f7c164ba407f07d"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "17",
+        "expected": {
+          "raw_line_sha256": "43b77ab2aff3ea6b7403542345c032acdf974ac508388b6718ae3dbae8b4b337",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "aa403b78897fe798c28bc4a98dc3bfd7b5ec3d30e76c6b412a58a0de2d58f050"
+        },
+        "actual": {
+          "raw_line_sha256": "43b77ab2aff3ea6b7403542345c032acdf974ac508388b6718ae3dbae8b4b337",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "aa403b78897fe798c28bc4a98dc3bfd7b5ec3d30e76c6b412a58a0de2d58f050"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "18",
+        "expected": {
+          "raw_line_sha256": "dc20e3b9d41240ffe5065286efbf94708be63cc7ad4f31c4512a70f949bfec54",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "47f8e3466d8f14c667cf5d3f24213ec8439d14ef9db36e74e2afa0632277c8fc"
+        },
+        "actual": {
+          "raw_line_sha256": "dc20e3b9d41240ffe5065286efbf94708be63cc7ad4f31c4512a70f949bfec54",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "47f8e3466d8f14c667cf5d3f24213ec8439d14ef9db36e74e2afa0632277c8fc"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "19",
+        "expected": {
+          "raw_line_sha256": "ff03671c6a0da4bbb89826076432276ff1f8c482f03348da61495d35df62d415",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "c15e476f700053cc84608ac72c870f735d14094bcf3d5b7f3bd4c76a277fa812"
+        },
+        "actual": {
+          "raw_line_sha256": "ff03671c6a0da4bbb89826076432276ff1f8c482f03348da61495d35df62d415",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "c15e476f700053cc84608ac72c870f735d14094bcf3d5b7f3bd4c76a277fa812"
+        },
+        "matched": true
+      }
+    ],
+    "missing_logical_ids": [],
+    "unexpected_logical_ids": [],
+    "logical_content_mismatches": [],
+    "out_of_range_logical_ids": [],
+    "conflicts": []
+  },
+  "aggregates": [
+    {
+      "window_start": "2026-01-01T12:00:00.000000Z",
+      "window_end": "2026-01-01T12:01:00.000000Z",
+      "coverage": "complete",
+      "observation_count": "20",
+      "bytes_sum": "2000",
+      "packets_sent_sum": "200",
+      "packets_lost_sum": "20",
+      "packet_loss": {
+        "numerator": "20",
+        "denominator": "200"
+      },
+      "sample_count": "20",
+      "latency_sum_us": "119",
+      "latency_mean_us": {
+        "numerator": "119",
+        "denominator": "20"
+      },
+      "latency_p95_us": "1",
+      "latency_p99_us": "100"
+    }
+  ]
+}

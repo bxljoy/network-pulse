@@ -1,0 +1,69 @@
+{
+  "result_version": 1,
+  "dataset_id": "v08-07-v1",
+  "status": "conflicted",
+  "certified": false,
+  "snapshot": {
+    "manifest_sha256": "67ca4a179dd3f2a058152e42a363b12481e795cc3eedd614abae1638d84f36e4",
+    "input_sha256": "88e8f87b21df4a4bb26de2e5110c302503dbc17bd9f49720ba2123fbc3451919"
+  },
+  "run_error_reason": null,
+  "reconciliation": {
+    "input_sha256_matched": false,
+    "attempt_counts": {
+      "total": "2",
+      "valid": "0",
+      "duplicate": "0",
+      "conflict": "2",
+      "invalid": "0"
+    },
+    "attempts": [
+      {
+        "delivery_index": "0",
+        "expected": {
+          "raw_line_sha256": "4c00167168c1d44f219bf62dc584716c6f22088c0220af08cad38727a8e5d2d5",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "770c13295f39b473770fd7717650ba91a0a9faa1950136d016ea6fde3647c583"
+        },
+        "actual": {
+          "raw_line_sha256": "4c00167168c1d44f219bf62dc584716c6f22088c0220af08cad38727a8e5d2d5",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "770c13295f39b473770fd7717650ba91a0a9faa1950136d016ea6fde3647c583"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "1",
+        "expected": {
+          "raw_line_sha256": "866b2600e814cbebf0b8525e9596292860add08acbd76a4ee47a816542c398d0",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "770c13295f39b473770fd7717650ba91a0a9faa1950136d016ea6fde3647c583"
+        },
+        "actual": {
+          "raw_line_sha256": "866b2600e814cbebf0b8525e9596292860add08acbd76a4ee47a816542c398d0",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "770c13295f39b473770fd7717650ba91a0a9faa1950136d016ea6fde3647c583"
+        },
+        "matched": true
+      }
+    ],
+    "missing_logical_ids": [],
+    "unexpected_logical_ids": [],
+    "logical_content_mismatches": [],
+    "out_of_range_logical_ids": [],
+    "conflicts": [
+      {
+        "event_id": "770c13295f39b473770fd7717650ba91a0a9faa1950136d016ea6fde3647c583",
+        "payload_hashes": [
+          "d66a7fd6c80926bb70af4ea2edcd8a7be8194b05c5b1cec115128c18d7f51db3",
+          "e005f309afebdc3e1e5ed2b5bde033ebcbde3129ecc725e0d5e49f5b624ce26a"
+        ]
+      }
+    ]
+  },
+  "aggregates": null
+}

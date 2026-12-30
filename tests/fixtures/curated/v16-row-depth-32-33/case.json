@@ -1,0 +1,22 @@
+{
+  "id": "v16-row-depth-32-33",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V16-02/depth-32",
+    "V16-02/depth-33"
+  ],
+  "namespace_check_reason": "curated profile",
+  "labels": {
+    "depth-32": 1,
+    "depth-33": 2
+  }
+}

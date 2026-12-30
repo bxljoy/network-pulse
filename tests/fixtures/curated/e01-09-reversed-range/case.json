@@ -1,0 +1,17 @@
+{
+  "id": "e01-09-reversed-range",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "B",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 4,
+  "coverage_ids": [
+    "E01-09"
+  ],
+  "namespace_check_reason": "manifest rejected before input processing"
+}

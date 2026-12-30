@@ -1,0 +1,13 @@
+{
+  "id": "v08-08-cap-after-conflict",
+  "mode": "evaluator_result",
+  "recipe": "v08-08-cap-after-conflict",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "expected_exit": 4,
+  "coverage_ids": [
+    "V08-08"
+  ],
+  "namespace_check_reason": "curated recipe"
+}

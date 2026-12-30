@@ -1,0 +1,1 @@
+{"schema_version":1,"dataset_id":"v10-zero-sent-v1","node_id":"node-A","stream_id":"interval-v1","source_seq":0,"event_id":"e896b31f74fc350f727ba03848d9f4903b7a7c0d87640ae75fc641118173c06c","observed_at":"2026-01-01T12:00:10.000000Z","interval_us":10000000,"region":"region-1","network_domain":"core","bytes_delta":100,"packets_sent":0,"packets_lost":0,"latency_us":10}

@@ -1,0 +1,17 @@
+{
+  "id": "v12-three-max",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V12-02"
+  ],
+  "namespace_check_reason": "curated profile"
+}

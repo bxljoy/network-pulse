@@ -1,0 +1,83 @@
+{
+  "result_version": 1,
+  "dataset_id": "v10-weighted-v1",
+  "status": "complete",
+  "certified": true,
+  "snapshot": {
+    "manifest_sha256": "82a6d5b5c000e0a0ec2ca8fd029fe4b4a7c8260b0e614cb7b929846fb118f628",
+    "input_sha256": "eb5f7410733bf350a9855d9969535ed02b1b1f3cfeec49fb686f6cb9fdb7ce14"
+  },
+  "run_error_reason": null,
+  "reconciliation": {
+    "input_sha256_matched": true,
+    "attempt_counts": {
+      "total": "2",
+      "valid": "2",
+      "duplicate": "0",
+      "conflict": "0",
+      "invalid": "0"
+    },
+    "attempts": [
+      {
+        "delivery_index": "0",
+        "expected": {
+          "raw_line_sha256": "cca4b927e9de0814947e80efddf5233feb15973707dc0a46389fbf61334c2a8f",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "f00cb1bf45ff26c451dc1497bde23b81ec2ca62c5254f4329c7ee10de26bc98c"
+        },
+        "actual": {
+          "raw_line_sha256": "cca4b927e9de0814947e80efddf5233feb15973707dc0a46389fbf61334c2a8f",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "f00cb1bf45ff26c451dc1497bde23b81ec2ca62c5254f4329c7ee10de26bc98c"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "1",
+        "expected": {
+          "raw_line_sha256": "2e9ee7f0c2a54f432b69a2570fc8c5299762d015891b353a421a65b0ef73dc26",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "7b55f3bd6c059b56ea4516ea657395d12dbe2cd8234c727672bdc003b0138859"
+        },
+        "actual": {
+          "raw_line_sha256": "2e9ee7f0c2a54f432b69a2570fc8c5299762d015891b353a421a65b0ef73dc26",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "7b55f3bd6c059b56ea4516ea657395d12dbe2cd8234c727672bdc003b0138859"
+        },
+        "matched": true
+      }
+    ],
+    "missing_logical_ids": [],
+    "unexpected_logical_ids": [],
+    "logical_content_mismatches": [],
+    "out_of_range_logical_ids": [],
+    "conflicts": []
+  },
+  "aggregates": [
+    {
+      "window_start": "2026-01-01T12:00:00.000000Z",
+      "window_end": "2026-01-01T12:01:00.000000Z",
+      "coverage": "complete",
+      "observation_count": "2",
+      "bytes_sum": "200",
+      "packets_sent_sum": "100",
+      "packets_lost_sum": "1",
+      "packet_loss": {
+        "numerator": "1",
+        "denominator": "100"
+      },
+      "sample_count": "2",
+      "latency_sum_us": "20",
+      "latency_mean_us": {
+        "numerator": "20",
+        "denominator": "2"
+      },
+      "latency_p95_us": "10",
+      "latency_p99_us": "10"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "v16-26-stdout-closed-pipe",
+  "mode": "cli_non_result",
+  "sub_kind": "failed_stdout",
+  "program": "eval",
+  "tier": "small",
+  "gate": "C",
+  "with_control": true,
+  "control_exit": 0,
+  "pipe_mode": "closed_pipe",
+  "path_marker": "np_path_marker_4e8b2a1c",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "args": [
+    "--manifest",
+    "{MANIFEST}",
+    "--input",
+    "{INPUT}"
+  ],
+  "forbidden_stderr_markers": [
+    "np_path_marker_4e8b2a1c",
+    "np_payload_marker_7c5d9e2f"
+  ],
+  "gate_a_stub": "import os, sys\ntry:\n    sys.stdout.write('{\"result_version\":1')\n    sys.stdout.flush()\nexcept BrokenPipeError:\n    os._exit(4)\nos._exit(4)\n",
+  "coverage_ids": [
+    "V16-26"
+  ]
+}

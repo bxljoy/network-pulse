@@ -1,0 +1,19 @@
+{
+  "id": "e05-02-usage-positional",
+  "mode": "cli_non_result",
+  "sub_kind": "usage",
+  "program": "eval",
+  "tier": "small",
+  "gate": "B",
+  "args": [
+    "NP_M_E05_02_POS"
+  ],
+  "forbidden_stderr_markers": [
+    "NP_M_E05_02_POS"
+  ],
+  "must_not_exist": [],
+  "gate_a_stub": "import sys; sys.stderr.write('usage error\\n'); raise SystemExit(4)",
+  "coverage_ids": [
+    "E05-02/usage-positional"
+  ]
+}

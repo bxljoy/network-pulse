@@ -1,0 +1,69 @@
+{
+  "result_version": 1,
+  "dataset_id": "v02-timestamp-changed-v1",
+  "status": "conflicted",
+  "certified": false,
+  "snapshot": {
+    "manifest_sha256": "2afc75bbd9a1355a68e48f8d75af7fa5648a74e05ec0fc72b15e2be801f0b244",
+    "input_sha256": "d2b8e46a3d42f05f782b8b1075b9aa8368faab6a2042d6b225b1b7b392e0256f"
+  },
+  "run_error_reason": null,
+  "reconciliation": {
+    "input_sha256_matched": true,
+    "attempt_counts": {
+      "total": "2",
+      "valid": "0",
+      "duplicate": "0",
+      "conflict": "2",
+      "invalid": "0"
+    },
+    "attempts": [
+      {
+        "delivery_index": "0",
+        "expected": {
+          "raw_line_sha256": "4d9abbb81154b57bdaaff546d8dfa1cb833bee1fea3b8827283b748cc0db0eae",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "af8ff11b301d709b31332092e52aa056a9cc1d211218d81d102fb4ec39a2e70e"
+        },
+        "actual": {
+          "raw_line_sha256": "4d9abbb81154b57bdaaff546d8dfa1cb833bee1fea3b8827283b748cc0db0eae",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "af8ff11b301d709b31332092e52aa056a9cc1d211218d81d102fb4ec39a2e70e"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "1",
+        "expected": {
+          "raw_line_sha256": "8eaffa67b2afbb11fc8950a3577aae0b6a3ef34ec3290947db7d2bada1c60b4c",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "af8ff11b301d709b31332092e52aa056a9cc1d211218d81d102fb4ec39a2e70e"
+        },
+        "actual": {
+          "raw_line_sha256": "8eaffa67b2afbb11fc8950a3577aae0b6a3ef34ec3290947db7d2bada1c60b4c",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "af8ff11b301d709b31332092e52aa056a9cc1d211218d81d102fb4ec39a2e70e"
+        },
+        "matched": true
+      }
+    ],
+    "missing_logical_ids": [],
+    "unexpected_logical_ids": [],
+    "logical_content_mismatches": [],
+    "out_of_range_logical_ids": [],
+    "conflicts": [
+      {
+        "event_id": "af8ff11b301d709b31332092e52aa056a9cc1d211218d81d102fb4ec39a2e70e",
+        "payload_hashes": [
+          "2a428f9a9c22cd31d750532a38027a0d87945d48358ea0040d1f24136bea7ecb",
+          "bf58ec42c99e799b89b24f21cbd2992ce057c79ce88aa7296b185308e5694bd1"
+        ]
+      }
+    ]
+  },
+  "aggregates": null
+}

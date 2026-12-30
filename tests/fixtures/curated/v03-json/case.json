@@ -1,0 +1,46 @@
+{
+  "id": "v03-json",
+  "mode": "evaluator_result",
+  "tier": "small",
+  "gate": "C",
+  "namespace_check": "not_applicable",
+  "files": {
+    "input": "input.jsonl",
+    "manifest": "manifest.json",
+    "expected": "expected.json"
+  },
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V03-01",
+    "V03-02",
+    "V03-03",
+    "V03-04",
+    "V03-05",
+    "V03-06",
+    "V03-07",
+    "V03-08",
+    "V03-09",
+    "V03-10",
+    "V03-11",
+    "V03-12",
+    "V03-13",
+    "V03-14"
+  ],
+  "namespace_check_reason": "curated profile",
+  "labels": {
+    "bom": 1,
+    "utf16": 2,
+    "bad-utf8": 3,
+    "bad-escape": 4,
+    "lone-surrogate": 5,
+    "nan": 6,
+    "infinity": 7,
+    "syntax-error": 8,
+    "leading-zero": 9,
+    "root-array": 10,
+    "root-scalar": 11,
+    "blank": 12,
+    "trailing-bytes": 13,
+    "depth-33": 14
+  }
+}

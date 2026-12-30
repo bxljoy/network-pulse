@@ -1,0 +1,13 @@
+{
+  "id": "v16-09-manifest-128mib-plus-1",
+  "mode": "evaluator_result",
+  "recipe": "v16-09-manifest-128mib-plus-1",
+  "tier": "large",
+  "gate": "B",
+  "namespace_check": "not_applicable",
+  "expected_exit": 4,
+  "coverage_ids": [
+    "V16-09"
+  ],
+  "namespace_check_reason": "E01 control d"
+}

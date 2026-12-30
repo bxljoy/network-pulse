@@ -1,0 +1,13 @@
+{
+  "id": "v16-03-100k-valid",
+  "mode": "evaluator_result",
+  "recipe": "v16-03-100k-valid",
+  "tier": "large",
+  "gate": "D",
+  "namespace_check": "required",
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V16-03"
+  ],
+  "binding_key": "v16-03-normal-v1"
+}

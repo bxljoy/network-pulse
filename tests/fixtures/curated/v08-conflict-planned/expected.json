@@ -1,0 +1,69 @@
+{
+  "result_version": 1,
+  "dataset_id": "v08-03-v1",
+  "status": "conflicted",
+  "certified": false,
+  "snapshot": {
+    "manifest_sha256": "4e25385757faffde6971ae35595cff17b4cc9a184ed76232eb8010b1efdbca58",
+    "input_sha256": "ba5db4b463bc7200ae3a6386244a4e37e2277387f346e9f347f783a92b1f386f"
+  },
+  "run_error_reason": null,
+  "reconciliation": {
+    "input_sha256_matched": true,
+    "attempt_counts": {
+      "total": "2",
+      "valid": "0",
+      "duplicate": "0",
+      "conflict": "2",
+      "invalid": "0"
+    },
+    "attempts": [
+      {
+        "delivery_index": "0",
+        "expected": {
+          "raw_line_sha256": "276dbc406e33f2395893516c03023bdad0439482cdcecde883f50c0ac45e9e5a",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "e2ce7a05c8d6550f07e8e40d4d376db549fb1207a10d6e58247171f154073e41"
+        },
+        "actual": {
+          "raw_line_sha256": "276dbc406e33f2395893516c03023bdad0439482cdcecde883f50c0ac45e9e5a",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "e2ce7a05c8d6550f07e8e40d4d376db549fb1207a10d6e58247171f154073e41"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "1",
+        "expected": {
+          "raw_line_sha256": "6351bbe00b4750583d212ce7527e011cf08b5aaa16363485f198cab0f95fe335",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "e2ce7a05c8d6550f07e8e40d4d376db549fb1207a10d6e58247171f154073e41"
+        },
+        "actual": {
+          "raw_line_sha256": "6351bbe00b4750583d212ce7527e011cf08b5aaa16363485f198cab0f95fe335",
+          "disposition": "CONFLICT",
+          "reason": null,
+          "event_id": "e2ce7a05c8d6550f07e8e40d4d376db549fb1207a10d6e58247171f154073e41"
+        },
+        "matched": true
+      }
+    ],
+    "missing_logical_ids": [],
+    "unexpected_logical_ids": [],
+    "logical_content_mismatches": [],
+    "out_of_range_logical_ids": [],
+    "conflicts": [
+      {
+        "event_id": "e2ce7a05c8d6550f07e8e40d4d376db549fb1207a10d6e58247171f154073e41",
+        "payload_hashes": [
+          "6e59a437282712b31e73417a6535b7e9792184e592127b33a87ff2ae3647da6d",
+          "8ca25b83721c547e6e6b9f2041e341117b78a8a96d986c158587e946fc9a0416"
+        ]
+      }
+    ]
+  },
+  "aggregates": null
+}

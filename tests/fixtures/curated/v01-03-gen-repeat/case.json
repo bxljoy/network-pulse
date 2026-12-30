@@ -1,0 +1,41 @@
+{
+  "id": "v01-03-gen-repeat",
+  "mode": "generator_output",
+  "recipe": "v01-03-gen-repeat",
+  "tier": "small",
+  "gate": "B",
+  "namespace_check": "not_applicable",
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V01-03"
+  ],
+  "namespace_check_reason": "recipe case",
+  "args": [
+    "--dataset-id",
+    "golden-gen-v2",
+    "--seed",
+    "42",
+    "--base-time",
+    "2026-01-01T12:00:00.000000Z",
+    "--node-count",
+    "2",
+    "--observations-per-node",
+    "3",
+    "--interval-us",
+    "10000000",
+    "--region",
+    "region-1",
+    "--network-domain",
+    "core",
+    "--window-us",
+    "20000000",
+    "--window-start",
+    "2026-01-01T12:00:00.000000Z",
+    "--window-end",
+    "2026-01-01T12:00:40.000000Z",
+    "--out-input",
+    "{OUT_INPUT}",
+    "--out-manifest",
+    "{OUT_MANIFEST}"
+  ]
+}

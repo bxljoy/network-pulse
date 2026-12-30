@@ -1,0 +1,41 @@
+{
+  "id": "v01-07-gen-node-10000",
+  "mode": "generator_output",
+  "recipe": "v01-07-gen-node-10000",
+  "tier": "small",
+  "gate": "B",
+  "namespace_check": "not_applicable",
+  "expected_exit": 0,
+  "coverage_ids": [
+    "V01-07"
+  ],
+  "namespace_check_reason": "recipe case",
+  "args": [
+    "--dataset-id",
+    "gen-node-10000",
+    "--seed",
+    "42",
+    "--base-time",
+    "2026-01-01T12:00:00.000000Z",
+    "--node-count",
+    "10000",
+    "--observations-per-node",
+    "1",
+    "--interval-us",
+    "10000000",
+    "--region",
+    "region-1",
+    "--network-domain",
+    "core",
+    "--window-us",
+    "60000000",
+    "--window-start",
+    "2026-01-01T12:00:00.000000Z",
+    "--window-end",
+    "2026-01-01T12:01:00.000000Z",
+    "--out-input",
+    "{OUT_INPUT}",
+    "--out-manifest",
+    "{OUT_MANIFEST}"
+  ]
+}
