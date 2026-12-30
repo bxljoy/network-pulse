@@ -2409,16 +2409,163 @@ def _entry_point_targets_tested(repo_root: str) -> set[str]:
     return tested
 
 
+def _extract_recipe_expected_verdicts(repo_root: str) -> dict[str, dict[str, Any]]:
+    """Independently derive expected recipe verdicts from recipes.py + case.json."""
+    rec_py = os.path.join(repo_root, "tests", "harness", "recipes.py")
+    if not os.path.isfile(rec_py):
+        return {}
+    with open(rec_py, "r", encoding="utf-8") as f:
+        rtxt = f.read()
+    verdicts: dict[str, dict[str, Any]] = {}
+    for m in re.finditer(r'if name == "([^"]+)":(.*?)(?=if name == "|raise ValueError)', rtxt, re.S):
+        rname, body = m.group(1), m.group(2)
+        cj = os.path.join(repo_root, "tests", "fixtures", "curated", rname, "case.json")
+        if not os.path.isfile(cj):
+            continue
+        with open(cj, "rb") as f:
+            c = json.loads(f.read().decode("utf-8"))
+        mode = c.get("mode")
+        if mode == "generator_output":
+            verdicts[rname] = {"exit": 0}
+        elif mode == "cli_non_result":
+            verdicts[rname] = {"exit": 4, "pipe_mode": c.get("pipe_mode")}
+        elif mode == "evaluator_result":
+            err_m = re.search(r'_write_run_error\(exp_path,.*?"([A-Z_]+)"\)', body)
+            if err_m:
+                verdicts[rname] = {"exit": 4, "status": "run_error", "run_error_reason": err_m.group(1)}
+            else:
+                verdicts[rname] = {"exit": 0, "status": "complete", "run_error_reason": None}
+    return verdicts
+
+
+def _max_json_brace_depth(raw: bytes) -> int:
+    depth = 0
+    best = 0
+    in_str = False
+    esc = False
+    for b in raw:
+        if in_str:
+            if esc:
+                esc = False
+            elif b == 0x5C:
+                esc = True
+            elif b == 0x22:
+                in_str = False
+            continue
+        if b == 0x22:
+            in_str = True
+        elif b in (0x7B, 0x5B):
+            depth += 1
+            if depth > best:
+                best = depth
+        elif b in (0x7D, 0x5D) and depth > 0:
+            depth -= 1
+    return best
+
+
+def _check_semantic_invariants(
+    eid: str,
+    case_dir: str,
+    case: dict[str, Any],
+    label: str | None,
+    sem_checks: dict[str, Any] | None,
+) -> list[str]:
+    """Verify machine-checkable semantic invariants directly against fixture wire bytes."""
+    if not sem_checks:
+        return []
+    errs: list[str] = []
+    files = case.get("files") or {}
+
+    if any(k.startswith("input_line_") for k in sem_checks):
+        if label is None:
+            return [f"{eid}: semantic check requires #label slot"]
+        labels = case.get("labels") or {}
+        if label not in labels:
+            return [f"{eid}: semantic check missing label {label!r}"]
+        slot_idx = int(labels[label])
+        in_rel = files.get("input")
+        if not in_rel:
+            return [f"{eid}: semantic check missing input file"]
+        with open(os.path.join(case_dir, in_rel), "rb") as f:
+            raw_lines = f.read().split(b"\n")
+        if slot_idx < 0 or slot_idx >= len(raw_lines):
+            return [f"{eid}: semantic check slot {slot_idx} out of range"]
+        line = raw_lines[slot_idx]
+        if line.endswith(b"\r"):
+            line = line[:-1]
+        if "input_line_prefix_hex" in sem_checks:
+            want_hex = sem_checks["input_line_prefix_hex"]
+            if not line.hex().startswith(want_hex):
+                errs.append(f"{eid}: semantic mismatch slot {label!r} prefix {line[:8].hex()!r} != {want_hex!r}")
+        if "input_line_exact_hex" in sem_checks:
+            want_hex = sem_checks["input_line_exact_hex"]
+            if line.hex() != want_hex:
+                errs.append(f"{eid}: semantic mismatch slot {label!r} exact hex {line[:16].hex()!r} != {want_hex!r}")
+        if "input_line_exact_ascii" in sem_checks:
+            want_b = sem_checks["input_line_exact_ascii"].encode("ascii")
+            if line != want_b:
+                errs.append(f"{eid}: semantic mismatch slot {label!r} exact bytes != {want_b!r}")
+        if "input_line_contains_ascii" in sem_checks:
+            want_b = sem_checks["input_line_contains_ascii"].encode("ascii")
+            if want_b not in line:
+                errs.append(f"{eid}: semantic mismatch slot {label!r} missing token {want_b!r}")
+        if "input_line_ends_with_ascii" in sem_checks:
+            want_b = sem_checks["input_line_ends_with_ascii"].encode("ascii")
+            if not line.endswith(want_b):
+                errs.append(f"{eid}: semantic mismatch slot {label!r} does not end with {want_b!r}")
+        if sem_checks.get("input_line_invalid_utf8") is True:
+            try:
+                line.decode("utf-8", "strict")
+                errs.append(f"{eid}: semantic mismatch slot {label!r} expected invalid UTF-8")
+            except UnicodeDecodeError:
+                pass
+        if "input_line_brace_depth_ge" in sem_checks:
+            want_d = int(sem_checks["input_line_brace_depth_ge"])
+            got_d = _max_json_brace_depth(line)
+            if got_d < want_d:
+                errs.append(f"{eid}: semantic mismatch slot {label!r} brace depth {got_d} < {want_d}")
+
+    if any(k.startswith(("manifest_", "attempts_")) for k in sem_checks):
+        mf_rel = files.get("manifest")
+        if not mf_rel:
+            return [*errs, f"{eid}: semantic check missing manifest file"]
+        with open(os.path.join(case_dir, mf_rel), "rb") as f:
+            raw_mf = f.read()
+        mf_body = raw_mf[:-1] if raw_mf.endswith(b"\n") else raw_mf
+        if "manifest_has_whitespace" in sem_checks:
+            has_ws = any(b in mf_body for b in (0x20, 0x09, 0x0A, 0x0D))
+            if has_ws != bool(sem_checks["manifest_has_whitespace"]):
+                errs.append(f"{eid}: semantic mismatch manifest_has_whitespace={has_ws}")
+        mf_obj = json.loads(raw_mf.decode("utf-8"))
+        if "manifest_first_key" in sem_checks:
+            first_k = next(iter(mf_obj.keys()), None)
+            if first_k != sem_checks["manifest_first_key"]:
+                errs.append(f"{eid}: semantic mismatch manifest_first_key {first_k!r} != {sem_checks['manifest_first_key']!r}")
+        if "attempts_in_delivery_order" in sem_checks:
+            atts = [int(a["delivery_index"]) for a in mf_obj.get("expected_attempts", [])]
+            in_order = atts == sorted(atts)
+            if in_order != bool(sem_checks["attempts_in_delivery_order"]):
+                errs.append(f"{eid}: semantic mismatch attempts_in_delivery_order={in_order} (got {atts})")
+        if "manifest_first_attempt_disposition_type" in sem_checks:
+            disp = (mf_obj.get("expected_attempts") or [{}])[0].get("expected_disposition")
+            got_t = type(disp).__name__
+            if got_t != sem_checks["manifest_first_attempt_disposition_type"]:
+                errs.append(f"{eid}: semantic mismatch disposition type {got_t!r} != {sem_checks['manifest_first_attempt_disposition_type']!r}")
+    return errs
+
+
 def _validate_coverage_target(
     repo_root: str,
     entry: dict[str, Any],
     recipe_fps: dict[str, Any],
     recipe_names: set[str],
+    recipe_verdicts: dict[str, dict[str, Any]],
     mutant_map: dict[str, dict[str, Any]],
     mk_targets: set[str],
     tested_entry_targets: set[str],
+    sem_checks: dict[str, Any] | None = None,
 ) -> list[str]:
-    """Validate target existence, label slot integrity, and expected verdict match."""
+    """Validate target existence, label slot integrity, semantic invariants, and expected verdict match."""
     eid = entry["id"]
     kind = entry["kind"]
     target = entry.get("target", "")
@@ -2451,6 +2598,19 @@ def _validate_coverage_target(
                 c = json.loads(f.read().decode("utf-8"))
             if c.get("recipe") != rname:
                 errs.append(f"{eid}: case.json recipe mismatch for {rname!r}")
+            # GA05-R2: validate recipe expected_verdict against case.json + recipes.py + RECIPE_FINGERPRINTS.json.
+            if not isinstance(verdict, dict):
+                errs.append(f"{eid}: recipe target {rname!r} missing expected_verdict")
+            elif rname in recipe_verdicts:
+                want_v = recipe_verdicts[rname]
+                ok_v, msg_v = compare.strict_equal(verdict, want_v)
+                if not ok_v:
+                    errs.append(f"{eid}: recipe {rname!r} expected_verdict {verdict!r} != {want_v!r} ({msg_v})")
+                rfp_ent = recipe_fps.get(rname) or {}
+                if kind == "H" and "expected_canonical" in rfp_ent and verdict.get("status") != "complete":
+                    errs.append(f"{eid}: recipe {rname!r} has expected_canonical so status must be 'complete'")
+                if c.get("mode") in ("evaluator_result", "generator_output") and verdict.get("exit") != int(c["expected_exit"]):
+                    errs.append(f"{eid}: recipe {rname!r} expected_verdict.exit {verdict.get('exit')!r} != case exit {c.get('expected_exit')!r}")
         return errs
 
     if target.startswith("entry:"):
@@ -2540,26 +2700,50 @@ def _validate_coverage_target(
                 errs.append(f"{eid}: expected_verdict.disposition {verdict.get('disposition')!r} != slot {slot_idx} {actual_side.get('disposition')!r}")
             if "reason" not in verdict or verdict.get("reason") != actual_side.get("reason"):
                 errs.append(f"{eid}: expected_verdict.reason {verdict.get('reason')!r} != slot {slot_idx} {actual_side.get('reason')!r}")
+        errs.extend(_check_semantic_invariants(eid, case_dir, c, label, sem_checks))
         return errs
 
     if label is not None:
         if label not in c.get("labels", {}):
             errs.append(f"{eid}: missing label {label!r} in {case_rel!r}")
+    errs.extend(_check_semantic_invariants(eid, case_dir, c, label, sem_checks))
     return errs
 
 
-def check_coverage(repo_root: str, gate: str, coverage_path: str | None = None) -> tuple[bool, list[str], dict[str, int]]:
+def check_coverage(
+    repo_root: str,
+    gate: str,
+    coverage_path: str | None = None,
+    bindings_path: str | None = None,
+) -> tuple[bool, list[str], dict[str, int]]:
     if gate not in GATE_ORDER:
         return False, [f"invalid gate: {gate}"], {}
     cov_file = coverage_path or os.path.join(repo_root, "tests", "approved", "COVERAGE.json")
     if not os.path.isfile(cov_file):
         return False, ["missing tests/approved/COVERAGE.json"], {}
+    bind_file = bindings_path or os.path.join(repo_root, "tests", "approved", "COVERAGE_BINDINGS.json")
+    if not os.path.isfile(bind_file):
+        return False, ["missing tests/approved/COVERAGE_BINDINGS.json"], {}
     with open(cov_file, "rb") as f:
         cov = compare.parse_strict_json(f.read())
+    with open(bind_file, "rb") as f:
+        bind_doc = compare.parse_strict_json(f.read())
     entries = cov.get("entries", [])
+    bindings_list = bind_doc.get("bindings", [])
     by_id: dict[str, dict[str, Any]] = {}
+    bindings_by_id: dict[str, dict[str, Any]] = {}
     errors: list[str] = []
     counts = {"total": 0, "reference": 0, "refgen": 0, "stub": 0, "harness": 0, "record": 0, "deferred": 0}
+
+    for b in bindings_list:
+        bid = b.get("id")
+        if not bid:
+            errors.append("binding missing id")
+            continue
+        if bid in bindings_by_id:
+            errors.append(f"duplicate binding id: {bid}")
+            continue
+        bindings_by_id[bid] = b
 
     rfp_path = os.path.join(repo_root, "tests", "approved", "RECIPE_FINGERPRINTS.json")
     recipe_fps: dict[str, Any] = {}
@@ -2569,6 +2753,7 @@ def check_coverage(repo_root: str, gate: str, coverage_path: str | None = None) 
     import recipes as recipes_mod
 
     recipe_names = set(recipes_mod.ESTIMATED_BYTES.keys())
+    recipe_verdicts = _extract_recipe_expected_verdicts(repo_root)
     mutant_map: dict[str, dict[str, Any]] = {}
     mm_path = os.path.join(repo_root, "tests", "mutants", "harness", "map.json")
     if os.path.isfile(mm_path):
@@ -2591,6 +2776,12 @@ def check_coverage(repo_root: str, gate: str, coverage_path: str | None = None) 
     for req_id in REQUIRED_COVERAGE_IDS:
         if req_id not in by_id:
             errors.append(f"missing required coverage id: {req_id}")
+        if req_id not in bindings_by_id:
+            errors.append(f"missing authoritative binding for required id: {req_id}")
+    for extra_id in sorted(set(by_id) - set(bindings_by_id)):
+        errors.append(f"{extra_id}: coverage entry lacks authoritative binding")
+    for extra_bid in sorted(set(bindings_by_id) - set(REQUIRED_COVERAGE_IDS)):
+        errors.append(f"{extra_bid}: unexpected binding not in REQUIRED_COVERAGE_IDS")
 
     for eid, entry in sorted(by_id.items()):
         counts["total"] += 1
@@ -2611,25 +2802,53 @@ def check_coverage(repo_root: str, gate: str, coverage_path: str | None = None) 
             errors.append(f"{eid}: invalid gate_a_evidence {ev!r}")
             continue
 
+        # GA05-R2: compare coverage entry strictly against authoritative semantic binding.
+        binding = bindings_by_id.get(eid)
+        sem_checks: dict[str, Any] | None = None
+        if binding is not None:
+            sem_checks = binding.get("semantic_checks")
+            if entry.get("kind") != binding.get("kind"):
+                errors.append(f"{eid}: kind {entry.get('kind')!r} != bound {binding.get('kind')!r}")
+            if entry.get("target") != binding.get("target"):
+                errors.append(f"{eid}: target {entry.get('target')!r} != bound {binding.get('target')!r}")
+            if entry.get("production_gate") != binding.get("production_gate"):
+                errors.append(f"{eid}: production_gate {entry.get('production_gate')!r} != bound {binding.get('production_gate')!r}")
+            if entry.get("gate_a_evidence") != binding.get("gate_a_evidence"):
+                errors.append(f"{eid}: gate_a_evidence {entry.get('gate_a_evidence')!r} != bound {binding.get('gate_a_evidence')!r}")
+            if bool(entry.get("definition_only") is True) != bool(binding.get("definition_only") is True):
+                errors.append(f"{eid}: definition_only mismatch against authoritative binding")
+            if (ev == "deferred") != bool(binding.get("deferred") is True):
+                errors.append(f"{eid}: deferred status mismatch against authoritative binding")
+            if entry.get("parent_id") != binding.get("parent_id"):
+                errors.append(f"{eid}: parent_id mismatch against authoritative binding")
+            if entry.get("test_name") != binding.get("test_name"):
+                errors.append(f"{eid}: test_name mismatch against authoritative binding")
+            if binding.get("expected_verdict") is not None:
+                ok_bv, msg_bv = compare.strict_equal(entry.get("expected_verdict"), binding.get("expected_verdict"))
+                if not ok_bv:
+                    errors.append(f"{eid}: expected_verdict mismatch against authoritative binding ({msg_bv})")
+            elif entry.get("expected_verdict") is not None:
+                errors.append(f"{eid}: unexpected expected_verdict where binding specifies null")
+
         if kind == "H":
             if ev != "reference":
                 errors.append(f"{eid}: H row must have gate_a_evidence='reference'")
-            errors.extend(_validate_coverage_target(repo_root, entry, recipe_fps, recipe_names, mutant_map, mk_targets, tested_entry_targets))
+            errors.extend(_validate_coverage_target(repo_root, entry, recipe_fps, recipe_names, recipe_verdicts, mutant_map, mk_targets, tested_entry_targets, sem_checks))
         elif kind == "G":
             if entry.get("definition_only") is True:
                 if ev != "deferred":
                     errors.append(f"{eid}: definition-only G row must be 'deferred'")
             elif ev != "refgen":
                 errors.append(f"{eid}: G row must have gate_a_evidence='refgen'")
-            errors.extend(_validate_coverage_target(repo_root, entry, recipe_fps, recipe_names, mutant_map, mk_targets, tested_entry_targets))
+            errors.extend(_validate_coverage_target(repo_root, entry, recipe_fps, recipe_names, recipe_verdicts, mutant_map, mk_targets, tested_entry_targets, sem_checks))
         elif kind == "N":
             if ev != "stub":
                 errors.append(f"{eid}: N row must have gate_a_evidence='stub'")
-            errors.extend(_validate_coverage_target(repo_root, entry, recipe_fps, recipe_names, mutant_map, mk_targets, tested_entry_targets))
+            errors.extend(_validate_coverage_target(repo_root, entry, recipe_fps, recipe_names, recipe_verdicts, mutant_map, mk_targets, tested_entry_targets, sem_checks))
         elif kind == "X":
             if ev != "harness":
                 errors.append(f"{eid}: X row must have gate_a_evidence='harness'")
-            errors.extend(_validate_coverage_target(repo_root, entry, recipe_fps, recipe_names, mutant_map, mk_targets, tested_entry_targets))
+            errors.extend(_validate_coverage_target(repo_root, entry, recipe_fps, recipe_names, recipe_verdicts, mutant_map, mk_targets, tested_entry_targets, sem_checks))
         elif kind in {"R", "T"}:
             if ev != "deferred":
                 errors.append(f"{eid}: {kind} row must be 'deferred' at Gate A")
@@ -2639,7 +2858,7 @@ def check_coverage(repo_root: str, gate: str, coverage_path: str | None = None) 
             if ev not in {"record", "deferred"}:
                 errors.append(f"{eid}: O row must have gate_a_evidence 'record' or 'deferred'")
             if ev == "record":
-                errors.extend(_validate_coverage_target(repo_root, entry, recipe_fps, recipe_names, mutant_map, mk_targets, tested_entry_targets))
+                errors.extend(_validate_coverage_target(repo_root, entry, recipe_fps, recipe_names, recipe_verdicts, mutant_map, mk_targets, tested_entry_targets, sem_checks))
 
     if not REQUIRED_COVERAGE_IDS:
         errors.append("REQUIRED_COVERAGE_IDS is empty")

@@ -411,6 +411,9 @@
     },
     {
       "assertion": "refgen.py produces exact expected bytes/hashes for v01-03-gen-repeat",
+      "expected_verdict": {
+        "exit": 0
+      },
       "gate_a_evidence": "refgen",
       "id": "V01-03",
       "kind": "G",
@@ -438,6 +441,9 @@
     },
     {
       "assertion": "refgen.py produces exact expected bytes/hashes for v01-06-gen-namespace-only",
+      "expected_verdict": {
+        "exit": 0
+      },
       "gate_a_evidence": "refgen",
       "id": "V01-06",
       "kind": "G",
@@ -447,6 +453,9 @@
     },
     {
       "assertion": "refgen.py produces exact expected bytes/hashes for v01-07-gen-node-10000",
+      "expected_verdict": {
+        "exit": 0
+      },
       "gate_a_evidence": "refgen",
       "id": "V01-07",
       "kind": "G",
@@ -2705,6 +2714,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v08-08-cap-after-conflict",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V08-08",
       "kind": "H",
@@ -3587,6 +3601,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v16-03-100k-valid",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-03",
       "kind": "H",
@@ -3596,6 +3615,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v16-04-100001-records",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-04",
       "kind": "H",
@@ -3605,6 +3629,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v16-05-extra-lf",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-05/extra-lf",
       "kind": "H",
@@ -3623,6 +3652,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v16-05-final-lf-result",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-05/result",
       "kind": "H",
@@ -3632,6 +3666,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v16-06-input-256mib",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-06",
       "kind": "H",
@@ -3643,6 +3682,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v16-07-input-256mib-plus-1",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-07",
       "kind": "H",
@@ -3652,6 +3696,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v16-08-manifest-128mib",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-08",
       "kind": "H",
@@ -3661,6 +3710,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v16-09-manifest-128mib-plus-1",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-09",
       "kind": "H",
@@ -3670,6 +3724,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v16-10-attempts-100001",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-10",
       "kind": "H",
@@ -3679,6 +3738,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v16-11-logical-100001",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-11",
       "kind": "H",
@@ -3688,6 +3752,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v16-12-escaped-attempts-100001",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-12",
       "kind": "H",
@@ -3697,6 +3766,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v16-13-logical-num-attempts-100001",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-13",
       "kind": "H",
@@ -3706,6 +3780,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v16-14-windows-100000",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-14",
       "kind": "H",
@@ -3799,6 +3878,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v16-21-missing-input",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "INPUT_IO",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-21/input-missing",
       "kind": "H",
@@ -3808,6 +3892,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v16-21-missing-manifest",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_IO",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-21/manifest-missing",
       "kind": "H",
@@ -3862,6 +3951,10 @@
     },
     {
       "assertion": "cli_non_result exit 4 sanitized stderr for v16-27-stdout-closes-midway",
+      "expected_verdict": {
+        "exit": 4,
+        "pipe_mode": "midway_pipe"
+      },
       "gate_a_evidence": "stub",
       "id": "V16-27",
       "kind": "N",

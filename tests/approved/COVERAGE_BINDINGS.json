@@ -1,0 +1,5895 @@
+{
+  "bindings": [
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "E01-01",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for e01-01-product-100k-win",
+      "target": "e01-01-product-100k-win"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "E01-01/contrast",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for e01-01-product-few-win",
+      "target": "e01-01-product-few-win"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "E01-02",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for e01-02-lost-gt-sent-100k-win",
+      "target": "e01-02-lost-gt-sent-100k-win"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "E01-02/contrast",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for e01-02-lost-gt-sent-few-win",
+      "target": "e01-02-lost-gt-sent-few-win"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "E01-03",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for e01-03-interval-underflow-100k-win",
+      "target": "e01-03-interval-underflow-100k-win"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "E01-03/contrast",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for e01-03-interval-underflow-few-win",
+      "target": "e01-03-interval-underflow-few-win"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "E01-04",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for e01-04-wrong-payload-hash-100k-win",
+      "target": "e01-04-wrong-payload-hash-100k-win"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "E01-04/contrast",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for e01-04-wrong-payload-hash-few-win",
+      "target": "e01-04-wrong-payload-hash-few-win"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "E01-05",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for e01-05-invalid-with-id-100k-win",
+      "target": "e01-05-invalid-with-id-100k-win"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "E01-05/contrast",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for e01-05-invalid-with-id-few-win",
+      "target": "e01-05-invalid-with-id-few-win"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "E01-06",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for e01-06-hash-63-100k-win",
+      "target": "e01-06-hash-63-100k-win"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "E01-07",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for e01-07-node-count-0-100k-win",
+      "target": "e01-07-node-count-0-100k-win"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "E01-08",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for e01-08-unaligned-over-cap",
+      "target": "e01-08-unaligned-over-cap"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "E01-09",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for e01-09-reversed-range",
+      "target": "e01-09-reversed-range"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "record",
+      "id": "E04-01",
+      "kind": "O",
+      "production_gate": "A",
+      "semantic_assertion": "Hand (OpenSSL+bc) and refgen.py derivations of golden-gen-v2 are byte-equal",
+      "target": "docs/reviews/m1-impl/M1_EVIDENCE.md#e04-01"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "record",
+      "id": "E04-02",
+      "kind": "O",
+      "production_gate": "A",
+      "semantic_assertion": "golden-gen-v2 has null and non-null samples, >=2 populated buckets, sorted event_id order != delivery order",
+      "target": "docs/reviews/m1-impl/M1_EVIDENCE.md#e04-02"
+    },
+    {
+      "deferred": true,
+      "definition_only": true,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "E04-03",
+      "kind": "G",
+      "production_gate": "B",
+      "semantic_assertion": "gen-golden-v2 under Go mutant M06 (skip expected_logical sort) fails manifest byte comparison",
+      "target": "recipe:v01-02-gen-golden-v2"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-01/usage-missing-flag",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-01-usage-missing-flag",
+      "target": "e05-01-usage-missing-flag"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-01/usage-missing-value",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-01-usage-missing-value",
+      "target": "e05-01-usage-missing-value"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-01/usage-none",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-01-usage-none",
+      "target": "e05-01-usage-none"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-02/usage-duplicate",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-02-usage-duplicate",
+      "target": "e05-02-usage-duplicate"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-02/usage-equals-form",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-02-usage-equals-form",
+      "target": "e05-02-usage-equals-form"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-02/usage-positional",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-02-usage-positional",
+      "target": "e05-02-usage-positional"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-02/usage-unknown",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-02-usage-unknown",
+      "target": "e05-02-usage-unknown"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-03/both-base-flags",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-both-base",
+      "target": "e05-03-gen-usage-both-base"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-03/neither-base-flags",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-neither-base",
+      "target": "e05-03-gen-usage-neither-base"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-03/noncanonical-int",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-noncanonical-int",
+      "target": "e05-03-gen-usage-noncanonical-int"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-03/usage-duplicate",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-duplicate",
+      "target": "e05-03-gen-usage-duplicate"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-03/usage-equals-form",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-equals-form",
+      "target": "e05-03-gen-usage-equals-form"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-03/usage-missing-flag",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-missing-flag",
+      "target": "e05-03-gen-usage-missing-flag"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-03/usage-missing-value",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-missing-value",
+      "target": "e05-03-gen-usage-missing-value"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-03/usage-none",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-none",
+      "target": "e05-03-gen-usage-none"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-03/usage-positional",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-positional",
+      "target": "e05-03-gen-usage-positional"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "E05-03/usage-unknown",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-unknown",
+      "target": "e05-03-gen-usage-unknown"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
+      "gate_a_evidence": "reference",
+      "id": "E05-04",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 2) for v06-xxy",
+      "target": "v06-xxy"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "refgen",
+      "id": "V01-01",
+      "kind": "G",
+      "production_gate": "B",
+      "semantic_assertion": "refgen.py produces exact expected bytes/hashes for v01-01-gen-golden-v1",
+      "target": "v01-01-gen-golden-v1"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "refgen",
+      "id": "V01-02",
+      "kind": "G",
+      "production_gate": "B",
+      "semantic_assertion": "refgen.py produces exact expected bytes/hashes for v01-02-gen-golden-v2",
+      "target": "v01-02-gen-golden-v2"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0
+      },
+      "gate_a_evidence": "refgen",
+      "id": "V01-03",
+      "kind": "G",
+      "production_gate": "B",
+      "semantic_assertion": "refgen.py produces exact expected bytes/hashes for v01-03-gen-repeat",
+      "target": "recipe:v01-03-gen-repeat"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V01-04",
+      "kind": "T",
+      "production_gate": "B",
+      "semantic_assertion": "Fixed clock --base-now then --base-time produces identical bytes, mode=fixed",
+      "target": null,
+      "test_name": "TestBaseNowReplay"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V01-05",
+      "kind": "T",
+      "production_gate": "B",
+      "semantic_assertion": "All four generator vectors seeds 0 and 42 match all fields",
+      "target": null,
+      "test_name": "TestGeneratorVectors"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0
+      },
+      "gate_a_evidence": "refgen",
+      "id": "V01-06",
+      "kind": "G",
+      "production_gate": "B",
+      "semantic_assertion": "refgen.py produces exact expected bytes/hashes for v01-06-gen-namespace-only",
+      "target": "recipe:v01-06-gen-namespace-only"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0
+      },
+      "gate_a_evidence": "refgen",
+      "id": "V01-07",
+      "kind": "G",
+      "production_gate": "B",
+      "semantic_assertion": "refgen.py produces exact expected bytes/hashes for v01-07-gen-node-10000",
+      "target": "recipe:v01-07-gen-node-10000"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V01-08/golden-v1",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for golden-v1",
+      "target": "golden-v1"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V01-08/golden-v2",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for golden-v2",
+      "target": "golden-v2"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "rejection": "FINGERPRINT"
+      },
+      "gate_a_evidence": "harness",
+      "id": "V01-09",
+      "kind": "X",
+      "production_gate": "A,C",
+      "semantic_assertion": "harness rejects pair-replaced at FINGERPRINT",
+      "target": "pair-replaced"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "rejection": "NAMESPACE_BINDING"
+      },
+      "gate_a_evidence": "harness",
+      "id": "V01-10",
+      "kind": "X",
+      "production_gate": "A,C",
+      "semantic_assertion": "harness rejects binding-altered at NAMESPACE_BINDING",
+      "target": "binding-altered"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "rejection": "FINGERPRINT"
+      },
+      "gate_a_evidence": "harness",
+      "id": "V01-11",
+      "kind": "X",
+      "production_gate": "A",
+      "semantic_assertion": "harness rejects expected-altered at FINGERPRINT",
+      "target": "expected-altered"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "rejection": "APPROVAL_ROOT"
+      },
+      "gate_a_evidence": "harness",
+      "id": "V01-12",
+      "kind": "X",
+      "production_gate": "A",
+      "semantic_assertion": "harness rejects approval-altered at APPROVAL_ROOT",
+      "target": "approval-altered"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "V01-13/outside-window",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for v01-13-gen-outside-window",
+      "target": "v01-13-gen-outside-window"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "V01-13/product-over",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for v01-13-gen-product-over",
+      "target": "v01-13-gen-product-over"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "V01-13/time-overflow",
+      "kind": "N",
+      "production_gate": "B",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for v01-13-gen-time-overflow",
+      "target": "v01-13-gen-time-overflow"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "rejection": "SETUP"
+      },
+      "gate_a_evidence": "harness",
+      "id": "V01-14/mutants",
+      "kind": "X",
+      "production_gate": "A",
+      "semantic_assertion": "make mutants without APPROVED_ROOT rejects at SETUP",
+      "target": "entry:missing-root:mutants"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "rejection": "SETUP"
+      },
+      "gate_a_evidence": "harness",
+      "id": "V01-14/verify",
+      "kind": "X",
+      "production_gate": "A",
+      "semantic_assertion": "make verify without APPROVED_ROOT rejects at SETUP",
+      "target": "entry:missing-root:verify"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "rejection": "SETUP"
+      },
+      "gate_a_evidence": "harness",
+      "id": "V01-14/verify-approved",
+      "kind": "X",
+      "production_gate": "A",
+      "semantic_assertion": "make verify-approved without APPROVED_ROOT rejects at SETUP",
+      "target": "entry:missing-root:verify-approved"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "rejection": "SETUP"
+      },
+      "gate_a_evidence": "harness",
+      "id": "V01-14/verify-limits",
+      "kind": "X",
+      "production_gate": "A",
+      "semantic_assertion": "make verify-limits without APPROVED_ROOT rejects at SETUP",
+      "target": "entry:missing-root:verify-limits"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "rejection": "FINGERPRINT"
+      },
+      "gate_a_evidence": "harness",
+      "id": "V01-15/mutants",
+      "kind": "X",
+      "production_gate": "A",
+      "semantic_assertion": "make mutants with unlisted fixture rejects at FINGERPRINT",
+      "target": "entry:unlisted-file:mutants"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "rejection": "FINGERPRINT"
+      },
+      "gate_a_evidence": "harness",
+      "id": "V01-15/verify",
+      "kind": "X",
+      "production_gate": "A",
+      "semantic_assertion": "make verify with unlisted fixture rejects at FINGERPRINT",
+      "target": "entry:unlisted-file:verify"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "rejection": "FINGERPRINT"
+      },
+      "gate_a_evidence": "harness",
+      "id": "V01-15/verify-approved",
+      "kind": "X",
+      "production_gate": "A",
+      "semantic_assertion": "make verify-approved with unlisted fixture rejects at FINGERPRINT",
+      "target": "entry:unlisted-file:verify-approved"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "rejection": "FINGERPRINT"
+      },
+      "gate_a_evidence": "harness",
+      "id": "V01-15/verify-limits",
+      "kind": "X",
+      "production_gate": "A",
+      "semantic_assertion": "make verify-limits with unlisted fixture rejects at FINGERPRINT",
+      "target": "entry:unlisted-file:verify-limits"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V02-01",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v02-01-vectors-ds001",
+      "target": "v02-01-vectors-ds001"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V02-01/rust",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Both ds-001 published event_id and payload_hash vectors match",
+      "target": null,
+      "test_name": "vectors_ds001"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V02-02",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v02-02-reordered-json",
+      "target": "v02-02-reordered-json"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V02-03",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v02-03-ingested-at-differs",
+      "target": "v02-03-ingested-at-differs"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V02-04",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 2) for v02-04-payload-changed",
+      "target": "v02-04-payload-changed"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V02-05",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 2) for v02-05-timestamp-changed",
+      "target": "v02-05-timestamp-changed"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V02-06",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v02-06-old-id-new-tuple",
+      "target": "v02-06-old-id-new-tuple"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-01",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "V03-01 (bom): UTF-8 BOM prefix rejected INVALID/INVALID_JSON",
+      "semantic_checks": {
+        "input_line_prefix_hex": "efbbbf"
+      },
+      "target": "v03-json#bom"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-02",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "V03-02 (utf16): UTF-16LE BOM prefix rejected INVALID/INVALID_JSON",
+      "semantic_checks": {
+        "input_line_prefix_hex": "fffe"
+      },
+      "target": "v03-json#utf16"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-03",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "V03-03 (bad-utf8): invalid UTF-8 byte sequence rejected INVALID/INVALID_JSON",
+      "semantic_checks": {
+        "input_line_invalid_utf8": true
+      },
+      "target": "v03-json#bad-utf8"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-04",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "V03-04 (bad-escape): invalid JSON escape rejected INVALID/INVALID_JSON",
+      "semantic_checks": {
+        "input_line_contains_ascii": "\\x1"
+      },
+      "target": "v03-json#bad-escape"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-05",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "V03-05 (lone-surrogate): lone UTF-16 surrogate escape rejected INVALID/INVALID_JSON",
+      "semantic_checks": {
+        "input_line_contains_ascii": "\\uD800"
+      },
+      "target": "v03-json#lone-surrogate"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-06",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "V03-06 (nan): non-standard JSON NaN token rejected INVALID/INVALID_JSON",
+      "semantic_checks": {
+        "input_line_contains_ascii": ":NaN"
+      },
+      "target": "v03-json#nan"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-07",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "V03-07 (infinity): non-standard JSON Infinity token rejected INVALID/INVALID_JSON",
+      "semantic_checks": {
+        "input_line_contains_ascii": ":Infinity"
+      },
+      "target": "v03-json#infinity"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-08",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "V03-08 (syntax-error): truncated JSON syntax error rejected INVALID/INVALID_JSON",
+      "semantic_checks": {
+        "input_line_exact_ascii": "{\"schema_version\":1,"
+      },
+      "target": "v03-json#syntax-error"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-09",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "V03-09 (leading-zero): integer leading zero rejected INVALID/INVALID_JSON",
+      "semantic_checks": {
+        "input_line_contains_ascii": "\"bytes_delta\":01"
+      },
+      "target": "v03-json#leading-zero"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-10",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "V03-10 (root-array): array root value rejected INVALID/INVALID_JSON",
+      "semantic_checks": {
+        "input_line_prefix_hex": "5b"
+      },
+      "target": "v03-json#root-array"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-11",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "V03-11 (root-scalar): scalar root value rejected INVALID/INVALID_JSON",
+      "semantic_checks": {
+        "input_line_exact_ascii": "123"
+      },
+      "target": "v03-json#root-scalar"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-12",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "V03-12 (blank): blank empty line rejected INVALID/INVALID_JSON",
+      "semantic_checks": {
+        "input_line_exact_hex": ""
+      },
+      "target": "v03-json#blank"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-13",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "V03-13 (trailing-bytes): trailing bytes after JSON object rejected INVALID/INVALID_JSON",
+      "semantic_checks": {
+        "input_line_ends_with_ascii": "} x"
+      },
+      "target": "v03-json#trailing-bytes"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-14",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "V03-14 (depth-33): nesting depth 33 rejected INVALID/INVALID_JSON",
+      "semantic_checks": {
+        "input_line_brace_depth_ge": 33
+      },
+      "target": "v03-json#depth-33"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DUPLICATE_KEY",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-15",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-keys",
+      "target": "v03-keys#plain-duplicate"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DUPLICATE_KEY",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-16",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-keys",
+      "target": "v03-keys#escaped-duplicate"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DUPLICATE_KEY",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-17",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-keys",
+      "target": "v03-keys#nested-escaped-duplicate"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-18",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "target": "v03-version#missing"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-19",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "target": "v03-version#null"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-20",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "target": "v03-version#string-1"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-21",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "target": "v03-version#1.0"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-22",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "target": "v03-version#1e0"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-23",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "target": "v03-shape#missing-field"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-24",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "target": "v03-shape#unknown-field"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-25",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "target": "v03-shape#wrong-case"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-26",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "target": "v03-shape#wrong-type"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-27",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "target": "v03-shape#null-ingested-at"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-28",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "target": "v03-shape#null-required"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-29",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "target": "v03-shape#minus-zero"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-30",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "target": "v03-shape#negative"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-31",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "target": "v03-shape#fraction"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-32",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "target": "v03-shape#exponent"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-33",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "target": "v03-shape#depth-32"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-34",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-domain",
+      "target": "v03-domain#digits-400"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-35",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-domain",
+      "target": "v03-domain#digits-5000"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-36",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-domain",
+      "target": "v03-domain#bad-identifier"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-37",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-domain",
+      "target": "v03-domain#bad-stream"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-38",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-domain",
+      "target": "v03-domain#bad-ingested-at"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "IDENTITY_MISMATCH",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-39",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-identity",
+      "target": "v03-identity#wrong-id"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "IDENTITY_MISMATCH",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-40",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-identity",
+      "target": "v03-identity#short-id"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "IDENTITY_MISMATCH",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-41",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-identity",
+      "target": "v03-identity#uppercase-id"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DATASET_MISMATCH",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-42",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-identity",
+      "target": "v03-identity#foreign-valid"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-43",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "target": "v03-version#int-2"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "LINE_TOO_LARGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-50",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "target": "v03-pairs#p50"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-51",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "target": "v03-pairs#p51"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-52",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "target": "v03-pairs#p52"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DUPLICATE_KEY",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-53",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "target": "v03-pairs#p53"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DUPLICATE_KEY",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-54",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "target": "v03-pairs#p54"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-55",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "target": "v03-pairs#p55"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-56",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "target": "v03-pairs#p56"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-57",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "target": "v03-pairs#p57"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-58",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "target": "v03-pairs#p58"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-59",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "target": "v03-pairs#p59"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-60",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "target": "v03-pairs#p60"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-61",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "target": "v03-pairs#p61"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-62",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "target": "v03-pairs#p62"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-63",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "target": "v03-pairs#p63"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "IDENTITY_MISMATCH",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V03-64",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "target": "v03-pairs#p64"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V04-01/crlf",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v04-crlf",
+      "target": "v04-crlf"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V04-01/lf",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v04-lf",
+      "target": "v04-lf"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V04-01/no-final-lf",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v04-no-final-lf",
+      "target": "v04-no-final-lf"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V04-01/rust-crlf",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "CRLF framing strips single CR before LF",
+      "target": null,
+      "test_name": "framing_crlf"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V04-01/rust-lf",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "LF framing matches raw line digests and file hash",
+      "target": null,
+      "test_name": "framing_lf"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V04-01/rust-no-final-lf",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Unterminated final line accepted",
+      "target": null,
+      "test_name": "framing_no_final_lf"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V04-02",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v04-empty-file",
+      "target": "v04-empty-file"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V04-03",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v04-blank-line",
+      "target": "v04-blank-line"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V04-04/65536",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v04-content-65536",
+      "target": "v04-content-65536"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V04-04/65536-crlf",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v04-65536-crlf",
+      "target": "v04-65536-crlf"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V04-04/rust-65536",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "65536-byte content accepted VALID",
+      "target": null,
+      "test_name": "framing_content_65536"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V04-04/rust-65536-crlf",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "65536 bytes + CRLF accepted VALID, CR not hashed",
+      "target": null,
+      "test_name": "framing_65536_crlf"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V04-05",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v04-content-65537",
+      "target": "v04-content-65537"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V04-05/rust",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "65537 bytes LINE_TOO_LARGE, all bytes hashed",
+      "target": null,
+      "test_name": "framing_content_65537"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V04-06",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v04-65536-cr-eof",
+      "target": "v04-65536-cr-eof"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V04-06/rust",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "65536 bytes + trailing CR at EOF LINE_TOO_LARGE",
+      "target": null,
+      "test_name": "framing_65536_cr_eof"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V04-07",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v04-mid-line-cr",
+      "target": "v04-mid-line-cr"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V04-07/rust",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Mid-line CR between JSON tokens VALID and hashed",
+      "target": null,
+      "test_name": "framing_mid_line_cr"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V04-08",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v04-cr-cr-lf",
+      "target": "v04-cr-cr-lf"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V04-08/rust",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "CR-CR-LF hashes first CR only and is VALID",
+      "target": null,
+      "test_name": "framing_cr_cr_lf"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V04-09",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v04-oversize-then-valid",
+      "target": "v04-oversize-then-valid"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V04-10",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 3) for v04-lf-to-crlf-old-manifest",
+      "target": "v04-lf-to-crlf-old-manifest"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V04-11",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "All V04 framing cases identical at read sizes 1, 7, 65536",
+      "target": null,
+      "test_name": "chunk_sizes"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "VALID",
+        "exit": 0,
+        "reason": null,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V05-01/above-2p53",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v05-valid",
+      "target": "v05-valid#above-2p53"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "VALID",
+        "exit": 0,
+        "reason": null,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V05-01/i64-max",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v05-valid",
+      "target": "v05-valid#i64-max"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V05-01/rust-above-2p53",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Value above 2^53 VALID exact",
+      "target": null,
+      "test_name": "num_above_2p53"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V05-01/rust-i64-max",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "i64::MAX VALID exact",
+      "target": null,
+      "test_name": "num_i64_max"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "VALID",
+        "exit": 0,
+        "reason": null,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V05-02",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v05-valid",
+      "target": "v05-valid#leap-day"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V05-02/rust",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "2028-02-29 VALID",
+      "target": null,
+      "test_name": "ts_leap_day"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V05-03",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v05-earliest",
+      "target": "v05-earliest"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V05-03/rust",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "interval_start 2000-01-01T00:00:00.000000Z VALID",
+      "target": null,
+      "test_name": "ts_earliest"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V05-04",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v05-latest",
+      "target": "v05-latest"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V05-04/rust",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "observed_at 2099-12-31T23:59:59.999999Z VALID",
+      "target": null,
+      "test_name": "ts_latest"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V05-05/i64-max-plus-1",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "target": "v05-invalid#i64-max-plus-1"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V05-05/interval-underflow",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "target": "v05-invalid#interval-underflow"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V05-05/lost-gt-sent",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "target": "v05-invalid#lost-gt-sent"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V05-05/rust-i64-max-plus-1",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "i64::MAX + 1 DOMAIN_RANGE",
+      "target": null,
+      "test_name": "num_i64_max_plus_1"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V05-05/rust-interval-underflow",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "interval underflow DOMAIN_RANGE",
+      "target": null,
+      "test_name": "ts_interval_underflow"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V05-05/rust-lost-gt-sent",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "lost > sent DOMAIN_RANGE",
+      "target": null,
+      "test_name": "num_lost_gt_sent"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V05-06/after-2099",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "target": "v05-invalid#after-2099"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V05-06/bad-leap-day",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "target": "v05-invalid#bad-leap-day"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V05-06/before-2000",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "target": "v05-invalid#before-2000"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V05-06/offset",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "target": "v05-invalid#offset"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V05-06/rust-after-2099",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "after 2099 DOMAIN_RANGE",
+      "target": null,
+      "test_name": "ts_after_2099"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V05-06/rust-bad-leap-day",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "2026-02-29 DOMAIN_RANGE",
+      "target": null,
+      "test_name": "ts_bad_leap_day"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V05-06/rust-before-2000",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "before 2000 DOMAIN_RANGE",
+      "target": null,
+      "test_name": "ts_before_2000"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V05-06/rust-offset",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "timezone offset DOMAIN_RANGE",
+      "target": null,
+      "test_name": "ts_offset"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V05-06/rust-second-60",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "second 60 DOMAIN_RANGE",
+      "target": null,
+      "test_name": "ts_second_60"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V05-06/second-60",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "target": "v05-invalid#second-60"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V05-07/exponent",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "target": "v05-invalid#exponent"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V05-07/fraction",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "target": "v05-invalid#fraction"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V05-07/negative",
+      "kind": "H",
+      "production_gate": "B/C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "target": "v05-invalid#negative"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V05-07/rust-exponent",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "exponent number FIELD_SHAPE",
+      "target": null,
+      "test_name": "num_exponent_shape"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V05-07/rust-fraction",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "fraction number FIELD_SHAPE",
+      "target": null,
+      "test_name": "num_fraction_shape"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V05-07/rust-negative",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "negative number FIELD_SHAPE",
+      "target": null,
+      "test_name": "num_negative_shape"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V06-01",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v06-xx-equivalent",
+      "target": "v06-xx-equivalent"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V06-02",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v06-x-plus-malformed",
+      "target": "v06-x-plus-malformed"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V06-03",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 3) for v06-x-plus-malformed-wrong-reason",
+      "target": "v06-x-plus-malformed-wrong-reason"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V06-04",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 2) for v06-xxy",
+      "target": "v06-xxy"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V06-05",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 2) for v06-yxx",
+      "target": "v06-yxx"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V06-06",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 2) for v06-xxy-across-windows",
+      "target": "v06-xxy-across-windows"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V06-07",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 2) for v06-yxx-across-windows",
+      "target": "v06-yxx-across-windows"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V06-08",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "XXY and YXX identical across segment boundaries at every position",
+      "target": null,
+      "test_name": "xxy_yxx_segments"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V06-09",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 2) for v06-two-conflicts",
+      "target": "v06-two-conflicts"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V07-01",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 3) for v07-reject-swapped-for-duplicate",
+      "target": "v07-reject-swapped-for-duplicate"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V07-02",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 3) for v07-logical-content-only",
+      "target": "v07-logical-content-only"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V07-03",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 3) for v07-extra-equivalent",
+      "target": "v07-extra-equivalent"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V07-04",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 3) for v07-missing-equivalent",
+      "target": "v07-missing-equivalent"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V07-05",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 3) for v07-logical-missing",
+      "target": "v07-logical-missing"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V07-06",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 3) for v07-logical-unexpected",
+      "target": "v07-logical-unexpected"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V07-07",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 3) for v07-equal-count-substitution",
+      "target": "v07-equal-count-substitution"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V07-08",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 3) for v07-sorted-diagnostics",
+      "target": "v07-sorted-diagnostics"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V07-09",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 3) for v07-raw-content-altered",
+      "target": "v07-raw-content-altered"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V08-01",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v08-all-invalid-planned",
+      "target": "v08-all-invalid-planned"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V08-02",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 3) for v08-invalid-wrong-reason",
+      "target": "v08-invalid-wrong-reason"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V08-03",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 2) for v08-conflict-planned",
+      "target": "v08-conflict-planned"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V08-04",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 3) for v08-conflict-planned-not-actual",
+      "target": "v08-conflict-planned-not-actual"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V08-05",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 3) for v08-hash-mismatch-only",
+      "target": "v08-hash-mismatch-only"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V08-06",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 2) for v08-conflict-plus-missing",
+      "target": "v08-conflict-plus-missing"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V08-07",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 2) for v08-conflict-plus-hash",
+      "target": "v08-conflict-plus-hash"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V08-08",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v08-08-cap-after-conflict",
+      "target": "recipe:v08-08-cap-after-conflict"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V08-09",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Reader I/O failure after conflict yields RE4(INPUT_IO; full, null)",
+      "target": null,
+      "test_name": "io_after_conflict"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V08-10",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "No status emitted before EOF",
+      "target": null,
+      "test_name": "no_status_before_eof"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V09-01/before",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v09-start-1us-before",
+      "target": "v09-start-1us-before"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V09-01/on-boundary",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v09-start-on-boundary",
+      "target": "v09-start-on-boundary"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V09-02",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v09-worked-boundary",
+      "target": "v09-worked-boundary"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V09-03",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v09-spans-boundary",
+      "target": "v09-spans-boundary"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V10-01",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v10-worked-base",
+      "target": "v10-worked-base"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V10-02",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v10-worked-loss",
+      "target": "v10-worked-loss"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V10-03",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v10-weighted-loss",
+      "target": "v10-weighted-loss"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V10-04",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v10-zero-sent",
+      "target": "v10-zero-sent"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V11-01/all-null",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v11-ranks-0-all-null",
+      "target": "v11-ranks-0-all-null"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V11-01/zero-observations",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v11-ranks-0-empty",
+      "target": "v11-ranks-0-empty"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V11-02",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v11-ranks-1",
+      "target": "v11-ranks-1"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V11-03",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v11-ranks-19",
+      "target": "v11-ranks-19"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V11-04",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v11-ranks-20",
+      "target": "v11-ranks-20"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V11-05",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v11-ranks-21",
+      "target": "v11-ranks-21"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V11-06",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v11-ranks-99",
+      "target": "v11-ranks-99"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V11-07",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v11-ranks-100",
+      "target": "v11-ranks-100"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V11-08",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v11-ranks-101",
+      "target": "v11-ranks-101"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V11-09",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v11-null-vs-zero",
+      "target": "v11-null-vs-zero"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V11-10",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v11-repeated-samples",
+      "target": "v11-repeated-samples"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V12-01",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v12-two-max",
+      "target": "v12-two-max"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V12-02",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v12-three-max",
+      "target": "v12-three-max"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V12-03",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v12-adjacent-2p53",
+      "target": "v12-adjacent-2p53"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V13-01",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v11-ranks-0-empty",
+      "target": "v11-ranks-0-empty"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V13-02",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v08-all-invalid-planned",
+      "target": "v08-all-invalid-planned"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V13-03",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v13-expected-out-of-range",
+      "target": "v13-expected-out-of-range"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V13-04",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 3) for v13-actual-out-of-range",
+      "target": "v13-actual-out-of-range"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V13-05",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 2) for v13-out-of-range-conflict",
+      "target": "v13-out-of-range-conflict"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V13-06",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v13-end-2099",
+      "target": "v13-end-2099"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V13-07",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v13-start-2000",
+      "target": "v13-start-2000"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V13-08",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v13-range-lower-endpoint",
+      "target": "v13-range-lower-endpoint"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V13-09",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v13-range-upper-endpoint",
+      "target": "v13-range-upper-endpoint"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V14-01",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v14-permuted",
+      "target": "v14-permuted"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V14-02",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Same result across read and segment sizes",
+      "target": null,
+      "test_name": "segments"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V14-03/coarse",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v14-nested-coarse",
+      "target": "v14-nested-coarse"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V14-03/fine",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v14-nested-fine",
+      "target": "v14-nested-fine"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V14-04",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v14-nested-repeated",
+      "target": "v14-nested-repeated"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V14-05",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Property tests pass with recorded seeds",
+      "target": null,
+      "test_name": "prop_invariants"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "correct": "rejected:FINGERPRINT",
+        "mutated": "accepted"
+      },
+      "gate_a_evidence": "harness",
+      "id": "V15/M01",
+      "kind": "X",
+      "production_gate": "A",
+      "semantic_assertion": "Harness mutant M01 caught with exact predicted outcome change",
+      "target": "mutant:M01"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "correct": "rejected:NAMESPACE_BINDING",
+        "mutated": "accepted"
+      },
+      "gate_a_evidence": "harness",
+      "id": "V15/M02",
+      "kind": "X",
+      "production_gate": "A",
+      "semantic_assertion": "Harness mutant M02 caught with exact predicted outcome change",
+      "target": "mutant:M02"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "correct": "rejected:APPROVAL_ROOT",
+        "mutated": "accepted"
+      },
+      "gate_a_evidence": "harness",
+      "id": "V15/M03",
+      "kind": "X",
+      "production_gate": "A",
+      "semantic_assertion": "Harness mutant M03 caught with exact predicted outcome change",
+      "target": "mutant:M03"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "correct": "rejected:RESULT_MISMATCH",
+        "mutated": "accepted"
+      },
+      "gate_a_evidence": "harness",
+      "id": "V15/M04",
+      "kind": "X",
+      "production_gate": "A",
+      "semantic_assertion": "Harness mutant M04 caught with exact predicted outcome change",
+      "target": "mutant:M04"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M05",
+      "kind": "T",
+      "production_gate": "B",
+      "semantic_assertion": "Go mutant M05 caught by exact field/byte assertion",
+      "target": null,
+      "test_name": "mutant_M05"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M06",
+      "kind": "T",
+      "production_gate": "B",
+      "semantic_assertion": "Go mutant M06 caught by exact field/byte assertion",
+      "target": null,
+      "test_name": "mutant_M06"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M07",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Rust mutant M07 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M07"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M08",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Rust mutant M08 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M08"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M09",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Rust mutant M09 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M09"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M10",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Rust mutant M10 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M10"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M11",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Rust mutant M11 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M11"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M12",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Rust mutant M12 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M12"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M13",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Rust mutant M13 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M13"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M14",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Rust mutant M14 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M14"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M15",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Rust mutant M15 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M15"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M16",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Rust mutant M16 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M16"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M17",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Rust mutant M17 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M17"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M18",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Rust mutant M18 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M18"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M19",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Rust mutant M19 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M19"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M20",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Rust mutant M20 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M20"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M21",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Rust mutant M21 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M21"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M22",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Rust mutant M22 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M22"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M23",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Rust mutant M23 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M23"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M24",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Rust mutant M24 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M24"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M25",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Rust mutant M25 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M25"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M26",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Rust mutant M26 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M26"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M27",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Rust mutant M27 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M27"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M28",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Rust mutant M28 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M28"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M29",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Rust mutant M29 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M29"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M30",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Rust mutant M30 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M30"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V15/M31",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Rust mutant M31 caught by exact field assertion",
+      "target": null,
+      "test_name": "mutant_M31"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-01",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v04-content-65537",
+      "target": "v04-content-65537"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-02/depth-32",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v16-row-depth-32-33",
+      "target": "v16-row-depth-32-33#depth-32"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-02/depth-33",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v16-row-depth-32-33",
+      "target": "v16-row-depth-32-33#depth-33"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-03",
+      "kind": "H",
+      "production_gate": "D",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v16-03-100k-valid",
+      "target": "recipe:v16-03-100k-valid"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-04",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v16-04-100001-records",
+      "target": "recipe:v16-04-100001-records"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-05/extra-lf",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v16-05-extra-lf",
+      "target": "recipe:v16-05-extra-lf"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V16-05/framing",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "100000 records with single final LF: normal EOF, full hash, no cap error",
+      "target": null,
+      "test_name": "final_lf_is_not_a_record"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-05/result",
+      "kind": "H",
+      "production_gate": "D",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v16-05-final-lf-result",
+      "target": "recipe:v16-05-final-lf-result"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-06",
+      "kind": "H",
+      "production_gate": "D",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v16-06-input-256mib",
+      "target": "recipe:v16-06-input-256mib"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-07",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v16-07-input-256mib-plus-1",
+      "target": "recipe:v16-07-input-256mib-plus-1"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-08",
+      "kind": "H",
+      "production_gate": "D",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v16-08-manifest-128mib",
+      "target": "recipe:v16-08-manifest-128mib"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-09",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v16-09-manifest-128mib-plus-1",
+      "target": "recipe:v16-09-manifest-128mib-plus-1"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-10",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v16-10-attempts-100001",
+      "target": "recipe:v16-10-attempts-100001"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-11",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v16-11-logical-100001",
+      "target": "recipe:v16-11-logical-100001"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-12",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v16-12-escaped-attempts-100001",
+      "target": "recipe:v16-12-escaped-attempts-100001"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-13",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v16-13-logical-num-attempts-100001",
+      "target": "recipe:v16-13-logical-num-attempts-100001"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-14",
+      "kind": "H",
+      "production_gate": "D",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v16-14-windows-100000",
+      "target": "recipe:v16-14-windows-100000"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-15",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v16-windows-100001",
+      "target": "v16-windows-100001"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-16",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v16-manifest-depth33-then-syntax",
+      "target": "v16-manifest-depth33-then-syntax"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-17",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v16-manifest-syntax-then-depth33",
+      "target": "v16-manifest-syntax-then-depth33"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-18",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v16-manifest-surrogate-then-depth33",
+      "target": "v16-manifest-surrogate-then-depth33"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-19",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v16-manifest-depth32-unknown",
+      "target": "v16-manifest-depth32-unknown"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-20",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v16-manifest-malformed-in-cap",
+      "target": "v16-manifest-malformed-in-cap"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "INPUT_IO",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-21/input-missing",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v16-21-missing-input",
+      "target": "recipe:v16-21-missing-input"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_IO",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V16-21/manifest-missing",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v16-21-missing-manifest",
+      "target": "recipe:v16-21-missing-manifest"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V16-22",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Partway manifest read error yields RE4(MANIFEST_IO; null, null)",
+      "target": null,
+      "test_name": "manifest_read_fails_partway"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V16-23",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Partway input read error yields RE4(INPUT_IO; full, null)",
+      "target": null,
+      "test_name": "input_read_fails_partway"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V16-24",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Zero read calls after cap-proving byte at read sizes 1 and 65536",
+      "target": null,
+      "test_name": "no_read_after_cap"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V16-25",
+      "kind": "R",
+      "production_gate": "C",
+      "semantic_assertion": "Checked i128 overflow yields typed ARITHMETIC_ERROR, exit 4, both hashes kept",
+      "target": null,
+      "test_name": "accumulator_overflow"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "stub",
+      "id": "V16-26",
+      "kind": "N",
+      "production_gate": "C",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for v16-26-stdout-closed-pipe",
+      "target": "v16-26-stdout-closed-pipe"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "pipe_mode": "midway_pipe"
+      },
+      "gate_a_evidence": "stub",
+      "id": "V16-27",
+      "kind": "N",
+      "production_gate": "D",
+      "semantic_assertion": "cli_non_result exit 4 sanitized stderr for v16-27-stdout-closes-midway",
+      "target": "recipe:v16-27-stdout-closes-midway"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V17-01",
+      "kind": "O",
+      "production_gate": "B,C,D",
+      "semantic_assertion": "make versions, lint, test, build exit 0 and match pinned versions",
+      "target": null
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V17-02",
+      "kind": "O",
+      "production_gate": "B,D",
+      "semantic_assertion": "Clean offline checkout builds, tests, and lints with no network",
+      "target": null
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V17-03",
+      "kind": "O",
+      "production_gate": "D",
+      "semantic_assertion": "Learning notes cover all required M1 topics",
+      "target": null
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V17-04",
+      "kind": "O",
+      "production_gate": "D",
+      "semantic_assertion": "Owner defect exercise completed (failing case, explanation, fix, new test)",
+      "target": null
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-01/duplicate",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-01-duplicate",
+      "target": "v18-01-duplicate"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-01/escaped-duplicate",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-01-escaped-duplicate",
+      "target": "v18-01-escaped-duplicate"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-01/missing",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-01-missing",
+      "target": "v18-01-missing"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-01/unknown",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-01-unknown",
+      "target": "v18-01-unknown"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-02/attempt-missing",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-02-att-missing",
+      "target": "v18-02-att-missing"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-02/attempt-unknown",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-02-att-unknown",
+      "target": "v18-02-att-unknown"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-02/business_content-ingested_at",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-02-bc-ingested-at",
+      "target": "v18-02-bc-ingested-at"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-02/business_content-missing",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-02-bc-missing",
+      "target": "v18-02-bc-missing"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-02/business_content-unknown",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-02-bc-unknown",
+      "target": "v18-02-bc-unknown"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-02/generator_config-missing",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-02-gc-missing",
+      "target": "v18-02-gc-missing"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-02/generator_config-unknown",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-02-gc-unknown",
+      "target": "v18-02-gc-unknown"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-02/logical-missing",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-02-log-missing",
+      "target": "v18-02-log-missing"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-02/logical-unknown",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-02-log-unknown",
+      "target": "v18-02-log-unknown"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-03/unknown-profile",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-03-unknown-profile",
+      "target": "v18-03-unknown-profile"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-03/version-1.0",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-03-version-1-0",
+      "target": "v18-03-version-1-0"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-03/version-2",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-03-version-2",
+      "target": "v18-03-version-2"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-03/version-string-1",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-03-version-string-1",
+      "target": "v18-03-version-string-1"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-04/curated-nonnull-base_time",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-04-curated-nonnull-base_time",
+      "target": "v18-04-curated-nonnull-base_time"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-04/curated-nonnull-generator_config",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-04-curated-nonnull-generator_config",
+      "target": "v18-04-curated-nonnull-generator_config"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-04/curated-nonnull-generator_version",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-04-curated-nonnull-generator_version",
+      "target": "v18-04-curated-nonnull-generator_version"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-04/curated-nonnull-seed",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-04-curated-nonnull-seed",
+      "target": "v18-04-curated-nonnull-seed"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-04/normal-null-base_time",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-04-normal-null-base_time",
+      "target": "v18-04-normal-null-base_time"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-04/normal-null-generator_config",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-04-normal-null-generator_config",
+      "target": "v18-04-normal-null-generator_config"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-04/normal-null-generator_version",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-04-normal-null-generator_version",
+      "target": "v18-04-normal-null-generator_version"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-04/normal-null-seed",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-04-normal-null-seed",
+      "target": "v18-04-normal-null-seed"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-04/null-elsewhere",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-04-null-elsewhere",
+      "target": "v18-04-null-elsewhere"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-05/empty",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-05-empty",
+      "target": "v18-05-empty"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-05/leading-zero",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-05-leading-zero",
+      "target": "v18-05-leading-zero"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-05/negative",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-05-negative",
+      "target": "v18-05-negative"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-05/number",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-05-number",
+      "target": "v18-05-number"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-05/over-bound",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-05-over-bound",
+      "target": "v18-05-over-bound"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-05/plus",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-05-plus",
+      "target": "v18-05-plus"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-06/bad-identifier",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-06-bad-identifier",
+      "target": "v18-06-bad-identifier"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-06/bad-timestamp",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-06-bad-timestamp",
+      "target": "v18-06-bad-timestamp"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-06/hash-63",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-06-hash-63",
+      "target": "v18-06-hash-63"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-06/uppercase-hash",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-06-uppercase-hash",
+      "target": "v18-06-uppercase-hash"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-06/wrong-mode",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-06-wrong-mode",
+      "target": "v18-06-wrong-mode"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-07/end-unaligned",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-07-end-unaligned",
+      "target": "v18-07-end-unaligned"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-07/outside-range",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-07-outside-range",
+      "target": "v18-07-outside-range"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-07/reversed",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-07-reversed",
+      "target": "v18-07-reversed"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-07/start-eq-end",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-07-start-eq-end",
+      "target": "v18-07-start-eq-end"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-07/start-unaligned",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-07-start-unaligned",
+      "target": "v18-07-start-unaligned"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-08/item-id-mismatch",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-08-item-id-mismatch",
+      "target": "v18-08-item-id-mismatch"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-08/other-dataset",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-08-other-dataset",
+      "target": "v18-08-other-dataset"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-08/wrong-event-id",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-08-wrong-event-id",
+      "target": "v18-08-wrong-event-id"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-08/wrong-payload-hash",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-08-wrong-payload-hash",
+      "target": "v18-08-wrong-payload-hash"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-09/duplicate-id",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-09-duplicate-id",
+      "target": "v18-09-duplicate-id"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-09/lost-gt-sent",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-09-lost-gt-sent",
+      "target": "v18-09-lost-gt-sent"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-09/start-at-end",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-09-start-at-end",
+      "target": "v18-09-start-at-end"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-09/start-before-range",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-09-start-before-range",
+      "target": "v18-09-start-before-range"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-10/duplicate",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-10-duplicate",
+      "target": "v18-10-duplicate"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-10/gap",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-10-gap",
+      "target": "v18-10-gap"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-10/not-starting-at-0",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-10-not-starting-at-0",
+      "target": "v18-10-not-starting-at-0"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-11/conflict-with-logical",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-11-conflict-with-logical",
+      "target": "v18-11-conflict-with-logical"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-11/conflict-with-valid",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-11-conflict-with-valid",
+      "target": "v18-11-conflict-with-valid"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-11/duplicate-before-valid",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-11-duplicate-before-valid",
+      "target": "v18-11-duplicate-before-valid"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-11/invalid-with-id",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-11-invalid-with-id",
+      "target": "v18-11-invalid-with-id"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-11/invalid-without-reason",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-11-invalid-without-reason",
+      "target": "v18-11-invalid-without-reason"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-11/logical-without-valid",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-11-logical-without-valid",
+      "target": "v18-11-logical-without-valid"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-11/lone-conflict",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-11-lone-conflict",
+      "target": "v18-11-lone-conflict"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-11/two-valid",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-11-two-valid",
+      "target": "v18-11-two-valid"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-11/valid-with-reason",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-11-valid-with-reason",
+      "target": "v18-11-valid-with-reason"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-11/valid-without-logical",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-11-valid-without-logical",
+      "target": "v18-11-valid-without-logical"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-12/planned-duplicate",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-12-planned-duplicate",
+      "target": "v18-12-planned-duplicate"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-12/product-over-100000",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-12-product-over-100000",
+      "target": "v18-12-product-over-100000"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-12/wrong-counts",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-counts",
+      "target": "v18-12-wrong-counts"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-12/wrong-domain",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-domain",
+      "target": "v18-12-wrong-domain"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-12/wrong-interval",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-interval",
+      "target": "v18-12-wrong-interval"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-12/wrong-node-id",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-node-id",
+      "target": "v18-12-wrong-node-id"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-12/wrong-region",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-region",
+      "target": "v18-12-wrong-region"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-12/wrong-sequence",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-sequence",
+      "target": "v18-12-wrong-sequence"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-12/wrong-time",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-time",
+      "target": "v18-12-wrong-time"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-13/array-root",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-13-array-root",
+      "target": "v18-13-array-root"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-13/bom",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-13-bom",
+      "target": "v18-13-bom"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-13/invalid-utf8",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-13-invalid-utf8",
+      "target": "v18-13-invalid-utf8"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-13/lone-surrogate",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-13-lone-surrogate",
+      "target": "v18-13-lone-surrogate"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-13/nan",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-13-nan",
+      "target": "v18-13-nan"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-13/trailing-bytes",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-13-trailing-bytes",
+      "target": "v18-13-trailing-bytes"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-14",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 0) for v18-14-accepted-reordered-curated",
+      "semantic_checks": {
+        "attempts_in_delivery_order": false,
+        "manifest_has_whitespace": true
+      },
+      "target": "v18-14-accepted-reordered-curated"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-14/attempts-out-of-order",
+      "kind": "H",
+      "parent_id": "V18-14",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py accepts compact canonical-order curated manifest with expected_attempts out of order [1, 0]",
+      "semantic_checks": {
+        "attempts_in_delivery_order": false,
+        "manifest_first_key": "manifest_version",
+        "manifest_has_whitespace": false
+      },
+      "target": "v18-14-attempts-out-of-order"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-14/property-order-whitespace",
+      "kind": "H",
+      "parent_id": "V18-14",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py accepts curated manifest with reversed property order and pretty whitespace (attempts in order)",
+      "semantic_checks": {
+        "attempts_in_delivery_order": true,
+        "manifest_first_key": "expected_attempts",
+        "manifest_has_whitespace": true
+      },
+      "target": "v18-14-manifest-property-order"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-15",
+      "kind": "H",
+      "production_gate": "C",
+      "semantic_assertion": "oracle.py matches expected result (exit 3) for v07-logical-content-only",
+      "target": "v07-logical-content-only"
+    },
+    {
+      "deferred": true,
+      "definition_only": false,
+      "expected_verdict": null,
+      "gate_a_evidence": "deferred",
+      "id": "V18-16",
+      "kind": "R",
+      "production_gate": "B",
+      "semantic_assertion": "Zero input opens across every rejected manifest in frozen set",
+      "target": null,
+      "test_name": "manifest_rejection_never_opens_input"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-17/null",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-17-logical-null",
+      "target": "v18-17-logical-null"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-17/number",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-17-logical-number",
+      "target": "v18-17-logical-number"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-17/object",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-17-logical-object",
+      "target": "v18-17-logical-object"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-18/null",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-18-attempts-null",
+      "target": "v18-18-attempts-null"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-18/number",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-18-attempts-number",
+      "target": "v18-18-attempts-number"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-18/object",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-18-attempts-object",
+      "target": "v18-18-attempts-object"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-19",
+      "kind": "H",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py matches expected result (exit 4) for v18-19-orphan-duplicate",
+      "target": "v18-19-orphan-duplicate"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-GA02/array",
+      "kind": "H",
+      "parent_id": "V18-06",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py returns normative RE4(MANIFEST_INVALID; full, null) with no traceback for array-valued expected_disposition",
+      "semantic_checks": {
+        "manifest_first_attempt_disposition_type": "list"
+      },
+      "target": "v18-ga02-disposition-array"
+    },
+    {
+      "deferred": false,
+      "definition_only": false,
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-GA02/object",
+      "kind": "H",
+      "parent_id": "V18-06",
+      "production_gate": "B",
+      "semantic_assertion": "oracle.py returns normative RE4(MANIFEST_INVALID; full, null) with no traceback for object-valued expected_disposition",
+      "semantic_checks": {
+        "manifest_first_attempt_disposition_type": "dict"
+      },
+      "target": "v18-ga02-disposition-object"
+    }
+  ],
+  "description": "Authoritative requirement-to-assertion semantic bindings (GA05-R2). Independently reviewed and pinned in FINGERPRINTS.sha256.",
+  "schema_version": 1,
+  "total": 402
+}
