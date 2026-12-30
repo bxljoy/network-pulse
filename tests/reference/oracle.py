@@ -672,7 +672,7 @@ def _validate_manifest(raw: bytes) -> dict[str, Any]:
     if not _is_ident(dataset_id):
         raise _ManifestError("MANIFEST_INVALID")
     profile = root["profile"]
-    if profile not in ("normal", "curated"):
+    if not isinstance(profile, str) or profile not in ("normal", "curated"):
         raise _ManifestError("MANIFEST_INVALID")
 
     gen_ver = root["generator_version"]
@@ -756,7 +756,7 @@ def _validate_manifest(raw: bytes) -> dict[str, Any]:
         if not _is_hex64(rsha):
             raise _ManifestError("MANIFEST_INVALID")
         disp = item["expected_disposition"]
-        if disp not in DISPOSITIONS:
+        if not isinstance(disp, str) or disp not in DISPOSITIONS:
             raise _ManifestError("MANIFEST_INVALID")
         reason = item["expected_reason"]
         if reason is not None and (not isinstance(reason, str) or reason not in ROW_REASONS):

@@ -172,6 +172,57 @@ class TestOracle(unittest.TestCase):
             self.assertEqual(attempts3[0]["disposition"], "INVALID")
             self.assertEqual(attempts3[0]["reason"], "LINE_TOO_LARGE")
 
+    def test_ga02_unhashable_enum_fields_manifest_invalid(self) -> None:
+        empty_sha = hashlib.sha256(b"").hexdigest()
+        # Both committed curated GA02 cases
+        for slug in ("array", "object"):
+            cdir = os.path.join(REPO_ROOT, "tests", "fixtures", "curated", f"v18-ga02-disposition-{slug}")
+            mf = os.path.join(cdir, "manifest.json")
+            inp = os.path.join(cdir, "input.jsonl")
+            exp = os.path.join(cdir, "expected.json")
+            proc = _run_oracle(["--manifest", mf, "--input", inp])
+            self.assertEqual(proc.returncode, 4, proc.stderr)
+            self.assertEqual(proc.stderr, b"")
+            with open(exp, "rb") as f:
+                verdict, detail = compare.compare_result_bytes(proc.stdout, f.read())
+            self.assertEqual(verdict, "accepted", detail)
+        # Additional unhashable enum variants (profile, expected_reason) and precedence (100001 attempts beats bad enum)
+        base_mf = {
+            "manifest_version": 1, "dataset_id": "ga02-extra", "generator_version": None,
+            "seed": None, "base_time": None, "generator_config": None, "profile": "curated",
+            "input_sha256": empty_sha, "window_us": "60000000",
+            "window_start": "2026-01-01T12:00:00.000000Z", "window_end": "2026-01-01T12:01:00.000000Z",
+            "expected_logical": [],
+            "expected_attempts": [{
+                "delivery_index": "0", "raw_line_sha256": empty_sha,
+                "expected_disposition": "INVALID", "expected_reason": "INVALID_JSON", "event_id": None,
+            }],
+        }
+        mutations = [
+            ("profile_array", lambda m: m.__setitem__("profile", [])),
+            ("profile_object", lambda m: m.__setitem__("profile", {})),
+            ("reason_array", lambda m: m["expected_attempts"][0].__setitem__("expected_reason", [])),
+            ("reason_object", lambda m: m["expected_attempts"][0].__setitem__("expected_reason", {})),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            for label, fn in mutations:
+                m = json.loads(json.dumps(base_mf))
+                fn(m)
+                raw = (json.dumps(m, separators=(",", ":")) + "\n").encode("ascii")
+                mp = os.path.join(tmp, f"{label}.json")
+                with open(mp, "wb") as f:
+                    f.write(raw)
+                proc = _run_oracle(["--manifest", mp, "--input", os.path.join(tmp, "absent.jsonl")])
+                self.assertEqual(proc.returncode, 4, label)
+                self.assertEqual(proc.stderr, b"", label)
+                got = compare.parse_strict_json(proc.stdout)
+                self.assertEqual(got["run_error_reason"], "MANIFEST_INVALID", label)
+                self.assertEqual(got["dataset_id"], None, label)
+                self.assertEqual(got["snapshot"]["manifest_sha256"], hashlib.sha256(raw).hexdigest(), label)
+                self.assertEqual(got["snapshot"]["input_sha256"], None, label)
+                self.assertIsNone(got["reconciliation"], label)
+                self.assertIsNone(got["aggregates"], label)
+
 
 if __name__ == "__main__":
     unittest.main()
