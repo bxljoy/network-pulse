@@ -3,10 +3,10 @@
 **Status:** **PROVISIONAL (NOT APPROVED).** Gate A requires independent Codex closure audit and explicit owner approval.
 **Milestone / Stage:** M1-A only (no `simulator/`, `engine/`, `.gitignore`, Go, or Rust code exists; M1-B has not started).
 **New Provisional Approval Root (`SHA-256` of `tests/approved/FINGERPRINTS.sha256`):**
-`797d8356373448f9ad1c5e09ce5edb4cd117c24544ab04da4e6c168e64bb8f36` (884 pinned entries; not stored as a trust source — repeated here for convenience only).
-**Superseded Historical Candidate / Root (preserved intact in Git history):**
-- Commit `04b77c7d7cc7f3cea9cf6a68b9decd207902854f`
-- Provisional root `6d996ed2dba8ea4c4ffe84d154135cc701594077f8351e93cd57e69b1907e127` (868 pinned entries)
+`cc3fa8385f2acc53c6cec18a1242434369ba0671d18ab4c16ee13f75d3b05867` (885 pinned entries; not stored as a trust source — repeated here for convenience only).
+**Superseded Historical Candidates / Roots (preserved intact in Git history):**
+- Initial candidate `04b77c7d7cc7f3cea9cf6a68b9decd207902854f` — root `6d996ed2dba8ea4c4ffe84d154135cc701594077f8351e93cd57e69b1907e127` (868 pinned entries)
+- Remediation R1 candidate `ba35459ffd498a619292073a20aee43c527564e7` — root `797d8356373448f9ad1c5e09ce5edb4cd117c24544ab04da4e6c168e64bb8f36` (884 pinned entries)
 
 ---
 
@@ -32,10 +32,11 @@ Clean-room brief verified: `M1_A_CLEAN_ROOM_BRIEF.md` = `2b56a9eba95d1a24d38ba55
 | `tests/fixtures/golden/golden-gen-v2.jsonl` | `e12be06446000746d5371677240abf3aa01611a7001e292551bd4a70b9f443e8` | 2,278 |
 | `tests/fixtures/golden/golden-gen-v2.manifest.json` | `d5ea43d8b77d3b4939bd33d89d174f1cd9e92f1ed9e58434d6629cadef59f8bc` | 5,347 |
 | `tests/fixtures/golden/golden-gen-v2.expected.json` | `cbc4eab65f846643722986743705a0aa18a4327ef265e0009df27fc34065674a` | — |
-| `tests/approved/FINGERPRINTS.sha256` | `797d8356373448f9ad1c5e09ce5edb4cd117c24544ab04da4e6c168e64bb8f36` | — |
+| `tests/approved/FINGERPRINTS.sha256` | `cc3fa8385f2acc53c6cec18a1242434369ba0671d18ab4c16ee13f75d3b05867` | — |
 | `tests/approved/RECIPE_FINGERPRINTS.json` | `aed4c861782cb53c8eedceae5a6437b1c62471e9680fdb9345abfc961954f43f` | — |
 | `tests/approved/namespace_bindings.json` | `db1425d79347358b50e126a4ec8ac9f5b71dac4f912a93c1c7062a45c079afb7` | — |
-| `tests/approved/COVERAGE.json` | `0124f4b076befe727ff62177b66101e2b467acc1c4c536132102c3b164af3f65` | — |
+| `tests/approved/COVERAGE.json` | `edcd28fb21d6950c42c67f5bad677ab20afd0be05e42db87aca5593ade67edfe` | — |
+| `tests/approved/COVERAGE_BINDINGS.json` | `2395d9a2caa6a36e3326e4ee1777e1e485d1ddbb45e793e15fc38cea9e0ff269` | — |
 
 ## 3. Tool versions, host, and deferred build metadata
 
@@ -72,7 +73,13 @@ Clean-room brief verified: `M1_A_CLEAN_ROOM_BRIEF.md` = `2b56a9eba95d1a24d38ba55
 | GA04 (2) | `64f4bf0` | Supervise `generator_output`, `cli_non_result`, and `V01-12` `setup_copy` with full `scratch_dirs` |
 | GA08 | `890b4a9` | Document `refgen.py` fresh-output-path assumption and updated `INTERFACE.md` |
 | Pin | `a99aab4` | Regenerate `tests/approved/FINGERPRINTS.sha256` (884 files, root `797d8356...8f36`) |
-| Docs | *HEAD commit* | Updated `INDEPENDENCE.md`, `M1_EVIDENCE.md`, `GATE_A.md`, `m1a-notes.md`, and new `M1_GATE_A_REMEDIATION_RESOLUTION.md` |
+| Docs (R1, historical) | `ba35459` | R1 candidate (`797d8356...8f36`, preserved untouched) |
+| R2 tests (RED) | `8def59b` | Add failing regression tests for GA04-R2, GA05-R2, GA06-R2 before fixes (14 fail, 0 err, 3 controls pass) |
+| GA04-R2 | `9fe30e6` | Live RSS/scratch budget enforcement in fingerprint, preflight, and `Makefile` `shasum` diagnostics |
+| GA05-R2 | `3862242` | Authoritative `COVERAGE_BINDINGS.json`, raw-byte semantic checks, and recipe verdict validation |
+| GA06-R2 | `878c7d3` | Paired open/closed pinned-stub execution & nonce-correlated EPIPE evidence on `v16-26` |
+| R2 pin | `ba3a0c3` | Update `INTERFACE.md` and regenerate `FINGERPRINTS.sha256` (885 files, root `cc3fa838...5867`) |
+| R2 docs | *HEAD commit* | Updated `INDEPENDENCE.md`, `M1_EVIDENCE.md`, `GATE_A.md`, and new `M1_GATE_A_REMEDIATION_R2_RESOLUTION.md` |
 
 Production commits: **none** (M1-B not started).
 
@@ -84,19 +91,29 @@ See `docs/reviews/m1-impl/INDEPENDENCE.md` (including the §5.3 honest limit: sa
 - <a id="e04-02"></a>**E04-02 (`record`):** `golden-gen-v2` contains both null (`idx 0, 1`) and non-null (`idx 2, 3, 4, 5`) latency samples; two populated buckets (`[12:00:00, 12:00:20)` with 4 obs, `[12:00:20, 12:00:40)` with 2 obs); and sorted `event_id` order (`5, 1, 4, 3, 0, 2` by original delivery index) differs from delivery order (`0, 1, 2, 3, 4, 5`).
 - **A6b disagreement resolved (§5.5):** Initial `oracle.py` run against 200 committed cases passed 194 and failed 6 (`golden-gen-v1`, `golden-gen-v2`, wrappers `golden-v1`/`golden-v2`, `pair-replaced`, `binding-altered`). Cause: `oracle.py`'s normal-profile grid validator applied no-leading-zero `UINT_STR_RE` to the zero-padded `node-0001` suffix. Spec §1 mandates minimum width 4 zero-padding (`node-0001`, `node-10000`). Fixed `oracle.py` to accept ASCII digits with `len <= 6` and exact `f"node-{idx:04d}"` match. Rerun: **200/200 passed**.
 
-## 6. Gate A command results (new provisional root `797d8356...8f36`)
+## 6. Gate A command results (R2 provisional root `cc3fa838...5867`; R1 history preserved in `M1_GATE_A_REMEDIATION_RESOLUTION.md`)
 
-All 7 exact approved Gate A commands exited `0` (see `docs/reviews/m1-impl/M1_GATE_A_REMEDIATION_RESOLUTION.md` for full remediation details and earlier transient host-memory preflight rejections before the owner freed memory).
+All 7 exact approved Gate A commands exited `0` sequentially with `0` B stderr on `verify-approved`, `verify`, `verify-limits`, and `mutants`. See `docs/reviews/m1-impl/M1_GATE_A_REMEDIATION_R2_RESOLUTION.md` for full R2 RED/GREEN regression evidence and `docs/reviews/m1-impl/M1_GATE_A_REMEDIATION_RESOLUTION.md` for preserved R1 history (including initial transient 8 GiB host-memory preflight rejections).
 
 | Command | Exit | Result | Output SHA-256 | Elapsed | Notes |
 |---|---:|---|---|---:|---|
 | `make versions` | 0 | PASS | — | <1 s | `Python 3.14.11`, `go version go1.27.5 darwin/arm64` |
-| `make test-oracle` | 0 | PASS | — | 11.4 s | `tests/reference`: **15/15** (2.898 s); `tests/harness`: **22/22** (8.543 s); Make survived cleanly |
-| `make verify-approved` | 0 | PASS | — | <1 s | `shasum -c` OK + `preflight:ok files=884` |
-| `make coverage-check GATE=A` | 0 | PASS | — | <1 s | 402 IDs (`reference=285`, `refgen=5`, `stub=22`, `harness=16`, `record=2`, `deferred=72`) |
-| `make verify GATE=A` | 0 | PASS | `ce203bdd0c99182a670ede2cd8c5e65c8a814d97f860cf0d8b2d22df8d40d628` | 36 s | **235/235** passed (205 `evaluator_result`, 5 `generator_output`, 21 `cli_non_result`, 4 `harness_rejection`); stderr 0 B |
-| `make verify-limits GATE=A` | 0 | PASS | `18630af8d3ced7b0cd21d2166e15a08c386dd13c616a3ec848f2c6c006584986` | 52 s | **12/12** passed sequentially (`avail_mem=9,073,868,800` B >= 8 GiB); stderr 0 B |
-| `make mutants GATE=A` | 0 | PASS | `a1af1d3cce9fe28d35e163a1c236da7cc4b1b0d4506f521f1ad1c62a660be679` | 97 s | **4/4** caught + clean rerun (`verify` **235/235**, `verify-limits` **12/12**); stderr 0 B |
+| `make test-oracle` | 0 | PASS | — | 16 s | `tests/reference`: **15/15** (3.035 s); `tests/harness`: **39/39** (13.389 s, incl. 17 R2 tests); Make survived |
+| `make verify-approved` | 0 | PASS | — | 1 s | `shasum` via `run.py guard --` + supervised `run.py preflight` → `preflight:ok files=885`; stderr 0 B |
+| `make coverage-check GATE=A` | 0 | PASS | — | <1 s | 402 IDs verified against `COVERAGE_BINDINGS.json`, raw wire bytes, and recipe verdicts (`deferred=72`) |
+| `make verify GATE=A` | 0 | PASS | `2cca86f272268b652d8758466151713288299751a63b8127b166ca54bf23e818` | 33 s | **235/235** passed (205 `evaluator_result`, 5 `generator_output`, 21 `cli_non_result`, 4 `harness_rejection`); stderr 0 B |
+| `make verify-limits GATE=A` | 0 | PASS | `a1e40b4a7bd4b4065087d43286d60f23a54552823ff39c1d2aa38a83d985a921` | 52 s | **12/12** passed sequentially; stderr 0 B |
+| `make mutants GATE=A` | 0 | PASS | `5a6dfc5dda3e67c78b5ae0b9b4c5425131a7f6a0b8b7b7a0b43b4edb11c6b25e` | 94 s | **4/4** caught + clean rerun (`verify` **235/235**, `verify-limits` **12/12**); stderr 0 B |
+
+R2 highlights (all previous R1 results remain archived in `M1_GATE_A_REMEDIATION_RESOLUTION.md`):
+- `v16-26-stdout-closed-pipe`: `accepted` (`open_stub_control_passed=true`, `epipe_evidence_verified=true`, `partial_stdout_accepted=false`, `control=accepted`).
+- `v16-27-stdout-closes-midway`: `accepted` (`midway_bytes_read=1024`, `midway_prefix_rejected_syntax=true`, `partial_stdout_accepted=false`, `control=accepted`).
+- `harness_rejection` `phase_stats.fingerprint` now populated on all 4 controls (`pair-replaced`: `41,418,752` B; `binding-altered`: `41,385,984` B; `expected-altered`: `41,418,752` B; `approval-altered`: `41,353,216` B; all `breach_stage=None`).
+- R2 run aggregates: `verify` (`peak_time_rss=55,033,856` B, `peak_tree_rss=96,567,296` B, `peak_scratch=11,964,731` B, `total_elapsed_s=19.57`); `verify-limits` (`peak_time_rss=923,877,376` B, `peak_tree_rss=1,052,819,456` B, `peak_scratch=269,398,055` B, `total_elapsed_s=46.26`); `mutants` (`peak_time_rss=923,648,000` B, `peak_tree_rss=1,091,977,216` B, `peak_scratch=269,503,896` B, `total_elapsed_s=89.67`); `clean_rerun.verify` 235/235 (`33.51 s`, `stderr=""`), `clean_rerun.verify-limits` 12/12 (`50.46 s`, `stderr=""`). `build/harness-scratch/` empty.
+
+### 6.0 Historical R1 Gate A command results (superseded root `797d8356...8f36`)
+
+*(Subsections 6.1–6.4 below preserve the exact historical R1 evidence verbatim; R2 results and failure-path evidence appear in §6 above and in `docs/reviews/m1-impl/M1_GATE_A_REMEDIATION_R2_RESOLUTION.md`.)*
 
 ### 6.1 Negative harness controls and rejection stages (`verify GATE=A`)
 
