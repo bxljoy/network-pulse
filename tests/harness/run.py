@@ -1,0 +1,1669 @@
+#!/usr/bin/env python3
+"""Independent verification harness for NetworkPulse M1.
+
+Implements approval-root preflight (§4.2), case modes (§6.4–§6.5),
+libproc + /usr/bin/time -l resource monitoring (§10.2), coverage checking (§9.1),
+and guarded command execution for Make targets.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ctypes
+import hashlib
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from typing import Any
+
+# Python -I does not add the script directory to sys.path (Brief §6.8).
+HARNESS_DIR = os.path.dirname(os.path.abspath(__file__))
+if HARNESS_DIR not in sys.path:
+    sys.path.insert(0, HARNESS_DIR)
+
+import compare  # noqa: E402
+
+PYTHON_BIN = "/opt/homebrew/bin/python3.14"
+MEMORY_LIMIT_BYTES = 4 * 1024 * 1024 * 1024       # 4 GiB
+SCRATCH_LIMIT_BYTES = 2 * 1024 * 1024 * 1024      # 2 GiB
+STDOUT_CAP_BYTES = 256 * 1024 * 1024              # 256 MiB
+STDERR_CAP_BYTES = 64 * 1024                      # 64 KiB
+PREFLIGHT_MIN_AVAIL_MEM = 8 * 1024 * 1024 * 1024  # 8 GiB
+PREFLIGHT_MIN_FREE_DISK = 5 * 1024 * 1024 * 1024  # 5 GiB
+
+VALID_MODES = frozenset({"evaluator_result", "generator_output", "cli_non_result", "harness_rejection"})
+VALID_GATES = ("A", "B", "C", "D")
+GATE_ORDER = {"A": 0, "B": 1, "C": 2, "D": 3}
+
+REJECTION_STAGES = (
+    "APPROVAL_ROOT",
+    "FINGERPRINT",
+    "NAMESPACE_BINDING",
+    "SETUP",
+    "RESOURCE_BUDGET",
+    "PROCESS",
+    "RESULT_SYNTAX",
+    "RESULT_MISMATCH",
+)
+
+HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+TIME_MAX_RSS_RE = re.compile(r"^\s*(\d+)\s+maximum resident set size\b", re.MULTILINE)
+TIME_REAL_RE = re.compile(r"^\s*([0-9.]+)\s+real\b", re.MULTILINE)
+
+
+class HarnessRejection(Exception):
+    """Raised when preflight or a case check rejects at a named stage."""
+
+    def __init__(self, stage: str, detail: str) -> None:
+        super().__init__(f"{stage}: {detail}")
+        self.stage = stage
+        self.detail = detail
+
+
+# --- macOS libproc RSS monitor (works inside sandbox where `ps` is blocked) ---
+
+_PROC_PIDTASKINFO = 4
+_PROC_PGRP_ONLY = 2
+
+
+class _ProcTaskInfo(ctypes.Structure):
+    _fields_ = [
+        ("pti_virtual_size", ctypes.c_uint64),
+        ("pti_resident_size", ctypes.c_uint64),
+        ("pti_total_user", ctypes.c_uint64),
+        ("pti_total_system", ctypes.c_uint64),
+        ("pti_threads_user", ctypes.c_uint64),
+        ("pti_threads_system", ctypes.c_uint64),
+        ("pti_policy", ctypes.c_int32),
+        ("pti_faults", ctypes.c_int32),
+        ("pti_pageins", ctypes.c_int32),
+        ("pti_cow_faults", ctypes.c_int32),
+        ("pti_messages_sent", ctypes.c_int32),
+        ("pti_messages_received", ctypes.c_int32),
+        ("pti_syscalls_mach", ctypes.c_int32),
+        ("pti_syscalls_unix", ctypes.c_int32),
+        ("pti_csw", ctypes.c_int32),
+        ("pti_threadnum", ctypes.c_int32),
+        ("pti_numrunning", ctypes.c_int32),
+        ("pti_priority", ctypes.c_int32),
+    ]
+
+
+_LIBPROC: Any = None
+try:
+    _lp = ctypes.CDLL("/usr/lib/libproc.dylib")
+    _lp.proc_pidinfo.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_uint64, ctypes.c_void_p, ctypes.c_int]
+    _lp.proc_pidinfo.restype = ctypes.c_int
+    _lp.proc_listchildpids.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_int]
+    _lp.proc_listchildpids.restype = ctypes.c_int
+    _lp.proc_listpids.argtypes = [ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_int]
+    _lp.proc_listpids.restype = ctypes.c_int
+    _LIBPROC = _lp
+except OSError:
+    _LIBPROC = None
+
+
+def pid_rss_bytes(pid: int) -> int:
+    if _LIBPROC is None or pid <= 0:
+        return 0
+    info = _ProcTaskInfo()
+    sz = ctypes.sizeof(info)
+    ret = _LIBPROC.proc_pidinfo(pid, _PROC_PIDTASKINFO, 0, ctypes.byref(info), sz)
+    if ret != sz:
+        return 0
+    return int(info.pti_resident_size)
+
+
+def collect_descendant_pids(root_pid: int, pgid: int | None = None) -> set[int]:
+    """Collect root_pid, all recursive children, and any process in pgid."""
+    if _LIBPROC is None:
+        return set()
+    seen: set[int] = set()
+    stack = [root_pid]
+    buf = (ctypes.c_int * 4096)()
+    while stack:
+        cur = stack.pop()
+        if cur <= 0 or cur in seen:
+            continue
+        seen.add(cur)
+        # proc_listchildpids returns PID count (not byte count).
+        count = _LIBPROC.proc_listchildpids(cur, buf, ctypes.sizeof(buf))
+        for i in range(max(count, 0)):
+            cp = int(buf[i])
+            if cp > 0 and cp not in seen:
+                stack.append(cp)
+    if pgid is not None and pgid > 0:
+        # proc_listpids returns byte count.
+        nbytes = _LIBPROC.proc_listpids(_PROC_PGRP_ONLY, pgid, buf, ctypes.sizeof(buf))
+        for i in range(max(nbytes // ctypes.sizeof(ctypes.c_int), 0)):
+            cp = int(buf[i])
+            if cp > 0:
+                seen.add(cp)
+    return seen
+
+
+def tree_rss_bytes(root_pids: list[int], pgids: list[int] | None = None) -> tuple[int, set[int]]:
+    """Return (sum_rss_bytes, discovered_pids) across harness and all live descendants."""
+    if _LIBPROC is None:
+        return 0, set()
+    all_pids: set[int] = set()
+    pg_list = pgids or []
+    for idx, rp in enumerate(root_pids):
+        pg = pg_list[idx] if idx < len(pg_list) else None
+        all_pids.update(collect_descendant_pids(rp, pg))
+    total = sum(pid_rss_bytes(p) for p in all_pids)
+    return total, all_pids
+
+
+def dir_logical_bytes(paths: list[str]) -> int:
+    """Sum logical file sizes (st_size, including sparse files) without following symlinks."""
+    total = 0
+    visited_files: set[tuple[int, int]] = set()
+    for p in paths:
+        if not os.path.exists(p) and not os.path.islink(p):
+            continue
+        if os.path.islink(p):
+            continue
+        if os.path.isfile(p):
+            try:
+                st = os.lstat(p)
+                key = (st.st_dev, st.st_ino)
+                if key not in visited_files:
+                    visited_files.add(key)
+                    total += st.st_size
+            except OSError:
+                pass
+            continue
+        for dirpath, _dirnames, filenames in os.walk(p, followlinks=False):
+            for name in filenames:
+                fp = os.path.join(dirpath, name)
+                try:
+                    st = os.lstat(fp)
+                    if not os.path.islink(fp):
+                        key = (st.st_dev, st.st_ino)
+                        if key not in visited_files:
+                            visited_files.add(key)
+                            total += st.st_size
+                except OSError:
+                    pass
+    return total
+
+
+def available_memory_bytes() -> int | None:
+    """Read approximate reclaimable/free memory on macOS via vm_stat."""
+    try:
+        out = subprocess.check_output(["vm_stat"], text=True, stderr=subprocess.DEVNULL)
+        m_ps = re.search(r"page size of (\d+) bytes", out)
+        if not m_ps:
+            return None
+        ps = int(m_ps.group(1))
+        vals: dict[str, int] = {}
+        for line in out.splitlines():
+            m = re.match(r"(.+?):\s+(\d+)\.", line)
+            if m:
+                vals[m.group(1).strip()] = int(m.group(2))
+        pages = vals.get("Pages free", 0) + vals.get("Pages inactive", 0) + vals.get("Pages speculative", 0)
+        return pages * ps
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+
+
+def free_disk_bytes(path: str) -> int:
+    st = os.statvfs(path)
+    return st.f_bavail * st.f_frsize
+
+
+def _kill_group_and_pids(pgid: int | None, pids: set[int]) -> None:
+    if pgid is not None and pgid > 0:
+        try:
+            os.killpg(pgid, signal.SIGTERM)
+        except OSError:
+            pass
+    me = os.getpid()
+    for p in pids:
+        if p > 0 and p != me:
+            try:
+                os.kill(p, signal.SIGTERM)
+            except OSError:
+                pass
+    time.sleep(0.15)
+    if pgid is not None and pgid > 0:
+        try:
+            os.killpg(pgid, signal.SIGKILL)
+        except OSError:
+            pass
+    for p in pids:
+        if p > 0 and p != me:
+            try:
+                os.kill(p, signal.SIGKILL)
+            except OSError:
+                pass
+
+
+def _parse_time_file(path: str) -> tuple[int | None, float | None]:
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            txt = f.read()
+    except OSError:
+        return None, None
+    m_rss = TIME_MAX_RSS_RE.search(txt)
+    m_real = TIME_REAL_RE.search(txt)
+    rss = int(m_rss.group(1)) if m_rss else None
+    real = float(m_real.group(1)) if m_real else None
+    return rss, real
+
+
+def _remove_scratch_paths(paths: list[str]) -> None:
+    for p in paths:
+        try:
+            if os.path.isdir(p) and not os.path.islink(p):
+                shutil.rmtree(p, ignore_errors=True)
+            elif os.path.exists(p) or os.path.islink(p):
+                os.unlink(p)
+        except OSError:
+            pass
+
+
+def run_monitored_command(
+    cmd: list[str],
+    stdout_path: str | None,
+    stderr_path: str,
+    scratch_dirs: list[str],
+    cleanup_on_breach: list[str] | None = None,
+    cwd: str | None = None,
+    env: dict[str, str] | None = None,
+    memory_limit: int = MEMORY_LIMIT_BYTES,
+    scratch_limit: int = SCRATCH_LIMIT_BYTES,
+    stdout_cap: int = STDOUT_CAP_BYTES,
+    stderr_cap: int = STDERR_CAP_BYTES,
+    timeout_s: float = 300.0,
+    poll_interval_s: float = 0.02,
+    pipe_mode: str | None = None,
+    midway_read_bytes: int = 1024,
+    include_self_rss: bool = True,
+) -> dict[str, Any]:
+    """Run cmd wrapped in /usr/bin/time -l while monitoring tree RSS, scratch, and caps.
+
+    pipe_mode:
+      None          - capture stdout to stdout_path (capped at stdout_cap)
+      "closed_pipe" - pass write end of a pipe whose read end is closed before exec
+      "midway_pipe" - read midway_read_bytes then close read end while child writes
+    """
+    os.makedirs(os.path.dirname(os.path.abspath(stderr_path)), exist_ok=True)
+    time_fd, time_path = tempfile.mkstemp(prefix=".np-time-", dir=os.path.dirname(os.path.abspath(stderr_path)))
+    os.close(time_fd)
+
+    # Check executable exists before invoking /usr/bin/time + sh.
+    if not cmd:
+        os.unlink(time_path)
+        raise HarnessRejection("SETUP", "empty command")
+
+    wrapped = [
+        "/usr/bin/time",
+        "-l",
+        "sh",
+        "-c",
+        'err="$1"; shift; exec "$@" 2>"$err"',
+        "_",
+        stderr_path,
+        *cmd,
+    ]
+
+    r_fd: int | None = None
+    w_fd: int | None = None
+    stdout_file_obj = None
+    reader_thread: threading.Thread | None = None
+    midway_bytes_read = [0]
+
+    if pipe_mode is None:
+        if stdout_path is None:
+            os.unlink(time_path)
+            raise HarnessRejection("SETUP", "stdout_path required when pipe_mode is None")
+        os.makedirs(os.path.dirname(os.path.abspath(stdout_path)), exist_ok=True)
+        stdout_file_obj = open(stdout_path, "wb")
+        stdout_arg: Any = stdout_file_obj
+    elif pipe_mode == "closed_pipe":
+        r_fd, w_fd = os.pipe()
+        os.close(r_fd)
+        r_fd = None
+        stdout_arg = w_fd
+    elif pipe_mode == "midway_pipe":
+        r_fd, w_fd = os.pipe()
+        stdout_arg = w_fd
+    else:
+        os.unlink(time_path)
+        raise HarnessRejection("SETUP", f"unknown pipe_mode: {pipe_mode}")
+
+    time_file_obj = open(time_path, "wb")
+    t0 = time.monotonic()
+    peak_rss = 0
+    peak_scratch = dir_logical_bytes(scratch_dirs)
+    breach_stage: str | None = None
+    breach_detail = ""
+    discovered_pids: set[int] = set()
+    proc: subprocess.Popen[bytes] | None = None
+
+    try:
+        proc = subprocess.Popen(
+            wrapped,
+            stdin=subprocess.DEVNULL,
+            stdout=stdout_arg,
+            stderr=time_file_obj,
+            cwd=cwd,
+            env=env,
+            start_new_session=True,
+        )
+        if w_fd is not None:
+            os.close(w_fd)
+            w_fd = None
+        if pipe_mode == "midway_pipe" and r_fd is not None:
+            local_r = r_fd
+            r_fd = None
+
+            def _midway_reader() -> None:
+                try:
+                    got = 0
+                    while got < midway_read_bytes:
+                        chunk = os.read(local_r, min(4096, midway_read_bytes - got))
+                        if not chunk:
+                            break
+                        got += len(chunk)
+                    midway_bytes_read[0] = got
+                finally:
+                    try:
+                        os.close(local_r)
+                    except OSError:
+                        pass
+
+            reader_thread = threading.Thread(target=_midway_reader, daemon=True)
+            reader_thread.start()
+
+        pgid = proc.pid
+        while True:
+            roots = [os.getpid(), proc.pid] if include_self_rss else [proc.pid]
+            pgs = [os.getpgrp(), pgid] if include_self_rss else [pgid]
+            cur_rss, pids = tree_rss_bytes(roots, pgs)
+            discovered_pids.update(pids)
+            if cur_rss > peak_rss:
+                peak_rss = cur_rss
+
+            cur_scratch = dir_logical_bytes(scratch_dirs)
+            if cur_scratch > peak_scratch:
+                peak_scratch = cur_scratch
+
+            if cur_rss > memory_limit:
+                breach_stage = "RESOURCE_BUDGET"
+                breach_detail = f"memory {cur_rss} > limit {memory_limit}"
+                _kill_group_and_pids(pgid, discovered_pids)
+                break
+            if cur_scratch > scratch_limit:
+                breach_stage = "RESOURCE_BUDGET"
+                breach_detail = f"scratch {cur_scratch} > limit {scratch_limit}"
+                _kill_group_and_pids(pgid, discovered_pids)
+                break
+
+            if stdout_path is not None and pipe_mode is None:
+                try:
+                    if os.lstat(stdout_path).st_size > stdout_cap:
+                        breach_stage = "PROCESS"
+                        breach_detail = f"stdout exceeded cap {stdout_cap}"
+                        _kill_group_and_pids(pgid, discovered_pids)
+                        break
+                except OSError:
+                    pass
+
+            try:
+                if os.lstat(stderr_path).st_size > stderr_cap:
+                    breach_stage = "PROCESS"
+                    breach_detail = f"stderr exceeded cap {stderr_cap}"
+                    _kill_group_and_pids(pgid, discovered_pids)
+                    break
+            except OSError:
+                pass
+
+            if (time.monotonic() - t0) > timeout_s:
+                breach_stage = "PROCESS"
+                breach_detail = f"timeout after {timeout_s}s"
+                _kill_group_and_pids(pgid, discovered_pids)
+                break
+
+            if proc.poll() is not None:
+                break
+            time.sleep(poll_interval_s)
+
+        rc = proc.wait(timeout=5.0)
+    finally:
+        if r_fd is not None:
+            try:
+                os.close(r_fd)
+            except OSError:
+                pass
+        if w_fd is not None:
+            try:
+                os.close(w_fd)
+            except OSError:
+                pass
+        if stdout_file_obj is not None:
+            stdout_file_obj.close()
+        time_file_obj.close()
+        if reader_thread is not None:
+            reader_thread.join(timeout=2.0)
+
+    elapsed_wall = time.monotonic() - t0
+    time_max_rss, time_real = _parse_time_file(time_path)
+    try:
+        os.unlink(time_path)
+    except OSError:
+        pass
+
+    final_scratch = dir_logical_bytes(scratch_dirs)
+    if final_scratch > peak_scratch:
+        peak_scratch = final_scratch
+
+    # Final cap checks after process exit (catches fast bursts between polls).
+    if breach_stage is None:
+        if final_scratch > scratch_limit:
+            breach_stage = "RESOURCE_BUDGET"
+            breach_detail = f"scratch {final_scratch} > limit {scratch_limit}"
+        elif stdout_path is not None and pipe_mode is None:
+            try:
+                if os.lstat(stdout_path).st_size > stdout_cap:
+                    breach_stage = "PROCESS"
+                    breach_detail = f"stdout exceeded cap {stdout_cap}"
+            except OSError:
+                pass
+        if breach_stage is None:
+            try:
+                if os.lstat(stderr_path).st_size > stderr_cap:
+                    breach_stage = "PROCESS"
+                    breach_detail = f"stderr exceeded cap {stderr_cap}"
+            except OSError:
+                pass
+
+    if breach_stage == "RESOURCE_BUDGET" and cleanup_on_breach:
+        _remove_scratch_paths(cleanup_on_breach)
+
+    # /usr/bin/time -l reports 128+sig when a child is terminated by a signal.
+    terminated_by_signal = rc < 0 or rc >= 128
+    return {
+        "exit_code": rc,
+        "terminated_by_signal": terminated_by_signal,
+        "breach_stage": breach_stage,
+        "breach_detail": breach_detail,
+        "peak_tree_rss_bytes": peak_rss if _LIBPROC is not None else None,
+        "time_max_rss_bytes": time_max_rss,
+        "peak_scratch_bytes": peak_scratch,
+        "elapsed_s": time_real if time_real is not None else round(elapsed_wall, 4),
+        "midway_bytes_read": midway_bytes_read[0] if pipe_mode == "midway_pipe" else None,
+    }
+
+
+# --- Hashing & Preflight (§4.2) ---
+
+def sha256_file(path: str) -> tuple[str, int]:
+    h = hashlib.sha256()
+    size = 0
+    with open(path, "rb") as f:
+        while True:
+            chunk = f.read(1024 * 1024)
+            if not chunk:
+                break
+            h.update(chunk)
+            size += len(chunk)
+    return h.hexdigest(), size
+
+
+def parse_fingerprints_table(table_path: str) -> dict[str, str]:
+    entries: dict[str, str] = {}
+    with open(table_path, "rb") as f:
+        raw_lines = f.read().splitlines()
+    for raw in raw_lines:
+        if not raw:
+            continue
+        try:
+            line = raw.decode("utf-8", "strict")
+        except UnicodeDecodeError as exc:
+            raise HarnessRejection("FINGERPRINT", "non-UTF-8 fingerprint line") from exc
+        if "  " not in line:
+            raise HarnessRejection("FINGERPRINT", "malformed fingerprint line")
+        digest, relpath = line.split("  ", 1)
+        if not HEX64_RE.fullmatch(digest):
+            raise HarnessRejection("FINGERPRINT", f"invalid digest for {relpath}")
+        if os.path.isabs(relpath) or ".." in relpath.split("/") or relpath.startswith("./"):
+            raise HarnessRejection("FINGERPRINT", f"unsafe path in fingerprint table: {relpath}")
+        if relpath == "tests/approved/FINGERPRINTS.sha256":
+            raise HarnessRejection("FINGERPRINT", "fingerprint table must not list itself")
+        if relpath in entries:
+            raise HarnessRejection("FINGERPRINT", f"duplicate fingerprint entry: {relpath}")
+        entries[relpath] = digest
+    return entries
+
+
+def run_preflight(repo_root: str, approved_root: str | None) -> tuple[dict[str, str], dict[str, Any], dict[str, Any]]:
+    """Full 4-step preflight per Brief §4.2."""
+    # Step 1: require APPROVED_ROOT
+    if not approved_root:
+        raise HarnessRejection("SETUP", "APPROVED_ROOT is missing or empty")
+
+    fp_path = os.path.join(repo_root, "tests", "approved", "FINGERPRINTS.sha256")
+    if not os.path.isfile(fp_path):
+        raise HarnessRejection("SETUP", "missing tests/approved/FINGERPRINTS.sha256")
+
+    # Step 2: hash FINGERPRINTS.sha256 and compare with APPROVED_ROOT
+    # Mutant M03 anchor: approval root check
+    actual_root, _ = sha256_file(fp_path)
+    if actual_root != approved_root:
+        raise HarnessRejection(
+            "APPROVAL_ROOT",
+            f"root digest mismatch: got {actual_root}, expected {approved_root}",
+        )
+
+    # Step 3: verify every listed file AND reject unlisted files in tests/fixtures/ or tests/approved/
+    fp_table = parse_fingerprints_table(fp_path)
+    for relpath, expected_sha in fp_table.items():
+        full = os.path.join(repo_root, relpath)
+        if os.path.islink(full) or not os.path.isfile(full):
+            raise HarnessRejection("FINGERPRINT", f"missing listed file: {relpath}")
+        got_sha, _ = sha256_file(full)
+        if got_sha != expected_sha:
+            raise HarnessRejection("FINGERPRINT", f"hash mismatch: {relpath}")
+
+    for sub in ("tests/fixtures", "tests/approved"):
+        base = os.path.join(repo_root, sub)
+        if not os.path.isdir(base):
+            continue
+        for dirpath, _dirnames, filenames in os.walk(base):
+            for fname in filenames:
+                full = os.path.join(dirpath, fname)
+                rel = os.path.relpath(full, repo_root).replace(os.sep, "/")
+                if rel == "tests/approved/FINGERPRINTS.sha256":
+                    continue
+                if rel not in fp_table:
+                    raise HarnessRejection("FINGERPRINT", f"unlisted file: {rel}")
+
+    # Step 4: only now read approved metadata JSON files
+    recipe_fp_path = os.path.join(repo_root, "tests", "approved", "RECIPE_FINGERPRINTS.json")
+    ns_path = os.path.join(repo_root, "tests", "approved", "namespace_bindings.json")
+    recipe_fps: dict[str, Any] = {}
+    bindings: dict[str, Any] = {}
+    if os.path.isfile(recipe_fp_path):
+        with open(recipe_fp_path, "rb") as f:
+            recipe_fps = compare.parse_strict_json(f.read())
+    if os.path.isfile(ns_path):
+        with open(ns_path, "rb") as f:
+            bindings = compare.parse_strict_json(f.read())
+    return fp_table, recipe_fps, bindings
+
+
+def check_case_fingerprints(
+    repo_root: str,
+    case_dir: str,
+    case: dict[str, Any],
+    fp_table: dict[str, str],
+) -> None:
+    """Compare the case's committed files against their target fingerprint entry (§4.2, §6.5 step 2)."""
+    # Mutant M01 anchor: case fingerprint comparison
+    checks = case.get("fingerprint_checks")
+    if checks is None:
+        files = case.get("files", {})
+        checks = {name: os.path.relpath(os.path.join(case_dir, rel), repo_root).replace(os.sep, "/") for name, rel in files.items()}
+    for name, ref_relpath in checks.items():
+        if ref_relpath not in fp_table:
+            raise HarnessRejection("FINGERPRINT", f"reference path not pinned: {ref_relpath}")
+        if name not in case.get("files", {}):
+            raise HarnessRejection("SETUP", f"case missing file mapping for {name}")
+        full = os.path.join(case_dir, case["files"][name])
+        if not os.path.isfile(full):
+            raise HarnessRejection("FINGERPRINT", f"missing case file: {name}")
+        got_sha, _ = sha256_file(full)
+        if got_sha != fp_table[ref_relpath]:
+            raise HarnessRejection("FINGERPRINT", f"case file {name} does not match pinned {ref_relpath}")
+
+
+def check_namespace_binding(
+    manifest_path: str,
+    case: dict[str, Any],
+    bindings: dict[str, Any],
+) -> None:
+    """Compare normal-profile typed namespace tuple against namespace_bindings.json (§6.5 step 3)."""
+    # Mutant M02 anchor: namespace binding check
+    ns_check = case.get("namespace_check")
+    if ns_check == "not_applicable":
+        if not case.get("namespace_check_reason"):
+            raise HarnessRejection("SETUP", "not_applicable namespace_check requires reason")
+        return
+    if ns_check != "required":
+        raise HarnessRejection("SETUP", f"invalid namespace_check value: {ns_check!r}")
+    if not os.path.isfile(manifest_path):
+        raise HarnessRejection("SETUP", "manifest missing for namespace check")
+    with open(manifest_path, "rb") as f:
+        try:
+            mf = compare.parse_strict_json(f.read(), max_depth=32)
+        except compare.ResultSyntaxError as exc:
+            raise HarnessRejection("NAMESPACE_BINDING", f"invalid manifest JSON: {exc}") from exc
+    if not isinstance(mf, dict) or mf.get("profile") != "normal":
+        raise HarnessRejection("NAMESPACE_BINDING", "expected normal profile manifest")
+    gc = mf.get("generator_config")
+    if not isinstance(gc, dict) or gc.get("mode") != "fixed":
+        raise HarnessRejection("NAMESPACE_BINDING", "invalid generator_config or mode")
+    tuple_obj = {
+        "dataset_id": mf.get("dataset_id"),
+        "generator_version": mf.get("generator_version"),
+        "seed": mf.get("seed"),
+        "base_time": mf.get("base_time"),
+        "node_count": gc.get("node_count"),
+        "observations_per_node": gc.get("observations_per_node"),
+        "interval_us": gc.get("interval_us"),
+        "region": gc.get("region"),
+        "network_domain": gc.get("network_domain"),
+    }
+    binding_key = case.get("binding_key") or mf.get("dataset_id")
+    catalog = bindings.get("bindings", bindings)
+    if not isinstance(catalog, dict) or binding_key not in catalog:
+        raise HarnessRejection("NAMESPACE_BINDING", f"unknown namespace binding: {binding_key!r}")
+    expected_tuple = catalog[binding_key]
+    ok, msg = compare.strict_equal(tuple_obj, expected_tuple)
+    if not ok:
+        raise HarnessRejection("NAMESPACE_BINDING", f"tuple mismatch for {binding_key}: {msg}")
+
+
+def _verify_recipe_files(
+    recipe_key: str,
+    paths: dict[str, str],
+    recipe_fps: dict[str, Any],
+) -> dict[str, Any]:
+    recipes_map = recipe_fps.get("recipes", recipe_fps)
+    if recipe_key not in recipes_map:
+        raise HarnessRejection("FINGERPRINT", f"missing recipe fingerprint entry: {recipe_key}")
+    entry = recipes_map[recipe_key]
+    for logical_name, fp_info in entry.items():
+        if logical_name == "expected_canonical":
+            continue
+        if logical_name not in paths:
+            raise HarnessRejection("SETUP", f"recipe did not declare path for {logical_name}")
+        p = paths[logical_name]
+        if fp_info.get("absent") is True:
+            if os.path.exists(p):
+                raise HarnessRejection("FINGERPRINT", f"expected absent file exists: {recipe_key}.{logical_name}")
+            continue
+        if not os.path.isfile(p):
+            raise HarnessRejection("FINGERPRINT", f"missing built recipe file: {recipe_key}.{logical_name}")
+        got_sha, got_size = sha256_file(p)
+        if got_sha != fp_info.get("sha256") or got_size != fp_info.get("size"):
+            raise HarnessRejection(
+                "FINGERPRINT",
+                f"recipe mismatch for {recipe_key}.{logical_name}: got ({got_sha}, {got_size})",
+            )
+    return entry
+
+
+def _run_evaluator_check(
+    eval_cmd: list[str],
+    manifest_path: str,
+    input_path: str,
+    expected_exit: int,
+    expected_path: str | None,
+    expected_canonical: dict[str, Any] | None,
+    scratch_root: str,
+    scratch_dirs: list[str],
+    memory_limit: int,
+    scratch_limit: int,
+    timeout_s: float = 300.0,
+) -> tuple[str, str, dict[str, Any]]:
+    run_dir = tempfile.mkdtemp(prefix="eval-", dir=scratch_root)
+    stdout_path = os.path.join(run_dir, "stdout.json")
+    stderr_path = os.path.join(run_dir, "stderr.txt")
+    try:
+        cmd = [*eval_cmd, "--manifest", manifest_path, "--input", input_path]
+        stats = run_monitored_command(
+            cmd,
+            stdout_path=stdout_path,
+            stderr_path=stderr_path,
+            scratch_dirs=scratch_dirs,
+            cleanup_on_breach=[run_dir],
+            memory_limit=memory_limit,
+            scratch_limit=scratch_limit,
+            timeout_s=timeout_s,
+        )
+        if stats["breach_stage"] is not None:
+            return f"rejected:{stats['breach_stage']}", stats["breach_detail"], stats
+        if stats["terminated_by_signal"] or stats["exit_code"] == 101:
+            return "rejected:PROCESS", f"abnormal termination rc={stats['exit_code']}", stats
+        if stats["exit_code"] != expected_exit:
+            return "rejected:PROCESS", f"exit {stats['exit_code']} != expected {expected_exit}", stats
+
+        if expected_canonical is not None:
+            verdict, detail = compare.compare_result_canonical_file(
+                stdout_path,
+                expected_canonical["sha256"],
+                expected_canonical["size"],
+            )
+        elif expected_path is not None:
+            with open(stdout_path, "rb") as f:
+                actual_raw = f.read()
+            with open(expected_path, "rb") as f:
+                expected_raw = f.read()
+            verdict, detail = compare.compare_result_bytes(actual_raw, expected_raw)
+        else:
+            return "rejected:SETUP", "no expected result supplied", stats
+
+        if verdict == "accepted":
+            return "accepted", "", stats
+        return f"rejected:{verdict}", detail, stats
+    finally:
+        shutil.rmtree(run_dir, ignore_errors=True)
+
+
+def _run_generator_check(
+    gen_cmd: list[str],
+    gen_args: list[str],
+    expected_files: dict[str, str] | None,
+    recipe_fp_entry: dict[str, Any] | None,
+    scratch_root: str,
+    scratch_dirs: list[str],
+    memory_limit: int,
+    scratch_limit: int,
+    timeout_s: float = 300.0,
+) -> tuple[str, str, dict[str, Any]]:
+    run_dir = tempfile.mkdtemp(prefix="gen-", dir=scratch_root)
+    out_input = os.path.join(run_dir, "input.jsonl")
+    out_manifest = os.path.join(run_dir, "manifest.json")
+    stdout_path = os.path.join(run_dir, "stdout.txt")
+    stderr_path = os.path.join(run_dir, "stderr.txt")
+    try:
+        resolved_args = [
+            a.replace("{OUT_INPUT}", out_input).replace("{OUT_MANIFEST}", out_manifest)
+            for a in gen_args
+        ]
+        cmd = [*gen_cmd, *resolved_args]
+        stats = run_monitored_command(
+            cmd,
+            stdout_path=stdout_path,
+            stderr_path=stderr_path,
+            scratch_dirs=scratch_dirs,
+            cleanup_on_breach=[run_dir],
+            memory_limit=memory_limit,
+            scratch_limit=scratch_limit,
+            timeout_s=timeout_s,
+        )
+        if stats["breach_stage"] is not None:
+            return f"rejected:{stats['breach_stage']}", stats["breach_detail"], stats
+        if stats["terminated_by_signal"] or stats["exit_code"] == 101:
+            return "rejected:PROCESS", f"abnormal termination rc={stats['exit_code']}", stats
+        if stats["exit_code"] != 0:
+            return "rejected:PROCESS", f"generator exit {stats['exit_code']} != 0", stats
+
+        if not os.path.isfile(out_input) or not os.path.isfile(out_manifest):
+            return "rejected:RESULT_MISMATCH", "generator did not write both output files", stats
+
+        if expected_files is not None:
+            with open(out_input, "rb") as f1, open(expected_files["input"], "rb") as f2:
+                if f1.read() != f2.read():
+                    return "rejected:RESULT_MISMATCH", "input bytes differ", stats
+            with open(out_manifest, "rb") as f1, open(expected_files["manifest"], "rb") as f2:
+                if f1.read() != f2.read():
+                    return "rejected:RESULT_MISMATCH", "manifest bytes differ", stats
+        elif recipe_fp_entry is not None:
+            for logical, path in (("input", out_input), ("manifest", out_manifest)):
+                fp = recipe_fp_entry[logical]
+                got_sha, got_size = sha256_file(path)
+                if got_sha != fp["sha256"] or got_size != fp["size"]:
+                    return (
+                        "rejected:RESULT_MISMATCH",
+                        f"{logical} hash/size mismatch: got ({got_sha}, {got_size})",
+                        stats,
+                    )
+        else:
+            return "rejected:SETUP", "no expected generator outputs supplied", stats
+
+        return "accepted", "", stats
+    finally:
+        shutil.rmtree(run_dir, ignore_errors=True)
+
+
+def _run_cli_non_result_check(
+    cmd: list[str],
+    sub_kind: str,
+    forbidden_markers: list[str],
+    must_not_exist: list[str],
+    scratch_root: str,
+    scratch_dirs: list[str],
+    memory_limit: int,
+    scratch_limit: int,
+    pipe_mode: str | None = None,
+    midway_read_bytes: int = 1024,
+    timeout_s: float = 60.0,
+) -> tuple[str, str, dict[str, Any]]:
+    run_dir = tempfile.mkdtemp(prefix="nonres-", dir=scratch_root)
+    stdout_path = os.path.join(run_dir, "stdout.bin") if pipe_mode is None else None
+    stderr_path = os.path.join(run_dir, "stderr.bin")
+    try:
+        stats = run_monitored_command(
+            cmd,
+            stdout_path=stdout_path,
+            stderr_path=stderr_path,
+            scratch_dirs=scratch_dirs,
+            cleanup_on_breach=[run_dir],
+            memory_limit=memory_limit,
+            scratch_limit=scratch_limit,
+            pipe_mode=pipe_mode,
+            midway_read_bytes=midway_read_bytes,
+            timeout_s=timeout_s,
+        )
+        if stats["breach_stage"] is not None:
+            return f"rejected:{stats['breach_stage']}", stats["breach_detail"], stats
+        if stats["terminated_by_signal"] or stats["exit_code"] == 101:
+            return "rejected:PROCESS", f"abnormal termination rc={stats['exit_code']}", stats
+        if stats["exit_code"] != 4:
+            return "rejected:PROCESS", f"expected exit 4, got {stats['exit_code']}", stats
+
+        with open(stderr_path, "rb") as f:
+            stderr_bytes = f.read()
+        for marker in forbidden_markers:
+            if marker.encode("utf-8") in stderr_bytes:
+                return "rejected:PROCESS", "stderr leaked forbidden marker", stats
+
+        if sub_kind == "usage":
+            if stdout_path is not None:
+                with open(stdout_path, "rb") as f:
+                    if f.read() != b"":
+                        return "rejected:PROCESS", "usage error emitted stdout", stats
+            if stderr_bytes == b"":
+                return "rejected:PROCESS", "usage error emitted empty stderr", stats
+            for p in must_not_exist:
+                if os.path.exists(p):
+                    return "rejected:PROCESS", "usage error published an output file", stats
+        elif sub_kind == "failed_stdout":
+            # Partial stdout allowed, never accepted; stderr may be empty.
+            pass
+        else:
+            return "rejected:SETUP", f"unknown cli_non_result sub_kind: {sub_kind}", stats
+
+        return "accepted", "", stats
+    finally:
+        shutil.rmtree(run_dir, ignore_errors=True)
+
+
+def run_case(
+    repo_root: str,
+    case_path: str,
+    approved_root: str | None,
+    fp_table: dict[str, str],
+    recipe_fps: dict[str, Any],
+    bindings: dict[str, Any],
+    eval_cmd: list[str],
+    gen_cmd: list[str],
+    scratch_root: str,
+    memory_limit: int = MEMORY_LIMIT_BYTES,
+    scratch_limit: int = SCRATCH_LIMIT_BYTES,
+    raw_outcome_mode: bool = False,
+) -> dict[str, Any]:
+    """Run one case directory through steps 1–5 (§6.5).
+
+    Returns dict with separate `outcome` ('accepted' or 'rejected:<STAGE>')
+    and `test_passed` (bool).
+    """
+    case_dir = os.path.dirname(os.path.abspath(case_path))
+    with open(case_path, "rb") as f:
+        case = compare.parse_strict_json(f.read())
+    case_id = case.get("id", os.path.basename(case_dir))
+    mode = case.get("mode")
+    if mode not in VALID_MODES:
+        return {
+            "id": case_id,
+            "mode": mode,
+            "outcome": "rejected:SETUP",
+            "test_passed": False,
+            "detail": f"missing or unknown mode: {mode!r}",
+            "stats": None,
+        }
+
+    if mode == "evaluator_result":
+        recipe_name = case.get("recipe")
+        if recipe_name:
+            import recipes as recipes_mod  # lazy import (A7b)
+
+            rec_dir = tempfile.mkdtemp(prefix=f"rec-{case_id}-", dir=scratch_root)
+            try:
+                est_bytes = recipes_mod.estimated_bytes(recipe_name)
+                if dir_logical_bytes([scratch_root]) + est_bytes > scratch_limit:
+                    return {
+                        "id": case_id,
+                        "mode": mode,
+                        "outcome": "rejected:RESOURCE_BUDGET",
+                        "test_passed": False,
+                        "detail": f"estimated recipe size exceeds scratch budget ({est_bytes})",
+                        "stats": None,
+                    }
+                built = recipes_mod.build_recipe(recipe_name, rec_dir)
+                fp_entry = _verify_recipe_files(recipe_name, built, recipe_fps)
+                manifest_path = built["manifest"]
+                input_path = built["input"]
+                if case.get("namespace_check") == "required":
+                    check_namespace_binding(manifest_path, case, bindings)
+                exp_canon = fp_entry.get("expected_canonical")
+                exp_path = built.get("expected") if exp_canon is None else None
+                outcome, detail, stats = _run_evaluator_check(
+                    eval_cmd,
+                    manifest_path,
+                    input_path,
+                    int(case["expected_exit"]),
+                    exp_path,
+                    exp_canon,
+                    scratch_root,
+                    [scratch_root],
+                    memory_limit,
+                    scratch_limit,
+                )
+            except HarnessRejection as rej:
+                return {
+                    "id": case_id,
+                    "mode": mode,
+                    "outcome": f"rejected:{rej.stage}",
+                    "test_passed": False,
+                    "detail": rej.detail,
+                    "stats": None,
+                }
+            finally:
+                shutil.rmtree(rec_dir, ignore_errors=True)
+            return {
+                "id": case_id,
+                "mode": mode,
+                "outcome": outcome,
+                "test_passed": outcome == "accepted",
+                "detail": detail,
+                "stats": stats,
+            }
+
+        # Committed fixture case
+        try:
+            check_case_fingerprints(repo_root, case_dir, case, fp_table)
+            manifest_path = os.path.join(case_dir, case["files"]["manifest"])
+            input_path = os.path.join(case_dir, case["files"]["input"])
+            expected_path = os.path.join(case_dir, case["files"]["expected"])
+            check_namespace_binding(manifest_path, case, bindings)
+        except HarnessRejection as rej:
+            return {
+                "id": case_id,
+                "mode": mode,
+                "outcome": f"rejected:{rej.stage}",
+                "test_passed": False,
+                "detail": rej.detail,
+                "stats": None,
+            }
+        outcome, detail, stats = _run_evaluator_check(
+            eval_cmd,
+            manifest_path,
+            input_path,
+            int(case["expected_exit"]),
+            expected_path,
+            None,
+            scratch_root,
+            [scratch_root],
+            memory_limit,
+            scratch_limit,
+        )
+        return {
+            "id": case_id,
+            "mode": mode,
+            "outcome": outcome,
+            "test_passed": outcome == "accepted",
+            "detail": detail,
+            "stats": stats,
+        }
+
+    if mode == "generator_output":
+        recipe_name = case.get("recipe")
+        expected_files: dict[str, str] | None = None
+        recipe_fp_entry: dict[str, Any] | None = None
+        if recipe_name:
+            recipes_map = recipe_fps.get("recipes", recipe_fps)
+            if recipe_name not in recipes_map:
+                return {
+                    "id": case_id,
+                    "mode": mode,
+                    "outcome": "rejected:FINGERPRINT",
+                    "test_passed": False,
+                    "detail": f"missing recipe fingerprint entry: {recipe_name}",
+                    "stats": None,
+                }
+            recipe_fp_entry = recipes_map[recipe_name]
+        else:
+            try:
+                check_case_fingerprints(repo_root, case_dir, case, fp_table)
+            except HarnessRejection as rej:
+                return {
+                    "id": case_id,
+                    "mode": mode,
+                    "outcome": f"rejected:{rej.stage}",
+                    "test_passed": False,
+                    "detail": rej.detail,
+                    "stats": None,
+                }
+            expected_files = {
+                "input": os.path.join(repo_root, case["expected_paths"]["input"]),
+                "manifest": os.path.join(repo_root, case["expected_paths"]["manifest"]),
+            }
+        outcome, detail, stats = _run_generator_check(
+            gen_cmd,
+            case["args"],
+            expected_files,
+            recipe_fp_entry,
+            scratch_root,
+            [scratch_root],
+            memory_limit,
+            scratch_limit,
+        )
+        return {
+            "id": case_id,
+            "mode": mode,
+            "outcome": outcome,
+            "test_passed": outcome == "accepted",
+            "detail": detail,
+            "stats": stats,
+        }
+
+    if mode == "cli_non_result":
+        sub_kind = case["sub_kind"]
+        program = eval_cmd if case["program"] == "eval" else gen_cmd
+        stub_code = case.get("gate_a_stub")
+        is_gate_a = len(program) >= 4 and program[-1].endswith(("oracle.py", "refgen.py"))
+        rec_name = case.get("recipe")
+        rec_dir: str | None = None
+        control_result: dict[str, Any] | None = None
+        try:
+            replacements: dict[str, str] = {}
+            run_dir_ctx = tempfile.mkdtemp(prefix="nonres-ctx-", dir=scratch_root)
+            if rec_name:
+                import recipes as recipes_mod
+
+                marker_dir = os.path.join(run_dir_ctx, case.get("path_marker", "np_path_marker"))
+                os.makedirs(marker_dir, exist_ok=True)
+                rec_dir = marker_dir
+                est = recipes_mod.estimated_bytes(rec_name)
+                if dir_logical_bytes([scratch_root]) + est > scratch_limit:
+                    return {
+                        "id": case_id,
+                        "mode": mode,
+                        "outcome": "rejected:RESOURCE_BUDGET",
+                        "test_passed": False,
+                        "detail": f"estimated recipe size exceeds scratch budget ({est})",
+                        "stats": None,
+                    }
+                built = recipes_mod.build_recipe(rec_name, rec_dir)
+                fp_entry = _verify_recipe_files(rec_name, built, recipe_fps)
+                replacements["{MANIFEST}"] = built["manifest"]
+                replacements["{INPUT}"] = built["input"]
+                if case.get("with_control"):
+                    c_out, c_det, c_stats = _run_evaluator_check(
+                        eval_cmd,
+                        built["manifest"],
+                        built["input"],
+                        int(case.get("control_exit", 0)),
+                        built.get("expected") if fp_entry.get("expected_canonical") is None else None,
+                        fp_entry.get("expected_canonical"),
+                        scratch_root,
+                        [scratch_root],
+                        memory_limit,
+                        scratch_limit,
+                    )
+                    control_result = {"outcome": c_out, "detail": c_det, "stats": c_stats}
+            elif "files" in case:
+                check_case_fingerprints(repo_root, case_dir, case, fp_table)
+                marker_sub = os.path.join(run_dir_ctx, case.get("path_marker", "np_path_marker"))
+                os.makedirs(marker_sub, exist_ok=True)
+                if "manifest" in case["files"]:
+                    dst_mf = os.path.join(marker_sub, "manifest.json")
+                    shutil.copy2(os.path.join(case_dir, case["files"]["manifest"]), dst_mf)
+                    replacements["{MANIFEST}"] = dst_mf
+                if "input" in case["files"]:
+                    dst_in = os.path.join(marker_sub, "input.jsonl")
+                    shutil.copy2(os.path.join(case_dir, case["files"]["input"]), dst_in)
+                    replacements["{INPUT}"] = dst_in
+                if case.get("with_control") and "expected" in case["files"]:
+                    c_out, c_det, c_stats = _run_evaluator_check(
+                        eval_cmd,
+                        replacements["{MANIFEST}"],
+                        replacements["{INPUT}"],
+                        int(case.get("control_exit", 0)),
+                        os.path.join(case_dir, case["files"]["expected"]),
+                        None,
+                        scratch_root,
+                        [scratch_root],
+                        memory_limit,
+                        scratch_limit,
+                    )
+                    control_result = {"outcome": c_out, "detail": c_det, "stats": c_stats}
+
+            replacements["{OUT_INPUT}"] = os.path.join(run_dir_ctx, "out-input.jsonl")
+            replacements["{OUT_MANIFEST}"] = os.path.join(run_dir_ctx, "out-manifest.json")
+
+            def _subst(items: list[str]) -> list[str]:
+                out_list: list[str] = []
+                for it in items:
+                    val = it
+                    for k, v in replacements.items():
+                        val = val.replace(k, v)
+                    out_list.append(val)
+                return out_list
+
+            must_not = _subst(case.get("must_not_exist", []))
+            cmd_args = _subst(case.get("args", []))
+            if is_gate_a and stub_code is not None:
+                # Gate A exercises cli_non_result with a deterministic stub (Brief §6.7, §9.1).
+                cmd = [PYTHON_BIN, "-I", "-B", "-c", stub_code, *cmd_args]
+            else:
+                cmd = [*program, *cmd_args]
+            outcome, detail, stats = _run_cli_non_result_check(
+                cmd,
+                sub_kind,
+                case.get("forbidden_stderr_markers", []),
+                must_not,
+                scratch_root,
+                [scratch_root],
+                memory_limit,
+                scratch_limit,
+                pipe_mode=case.get("pipe_mode"),
+                midway_read_bytes=int(case.get("midway_read_bytes", 1024)),
+            )
+            passed = outcome == "accepted"
+            if control_result is not None and control_result["outcome"] != "accepted":
+                passed = False
+            return {
+                "id": case_id,
+                "mode": mode,
+                "outcome": outcome,
+                "test_passed": passed,
+                "detail": detail,
+                "stats": stats,
+                "control": control_result,
+            }
+        except HarnessRejection as rej:
+            return {
+                "id": case_id,
+                "mode": mode,
+                "outcome": f"rejected:{rej.stage}",
+                "test_passed": False,
+                "detail": rej.detail,
+                "stats": None,
+                "control": control_result,
+            }
+        finally:
+            if "run_dir_ctx" in locals():
+                shutil.rmtree(run_dir_ctx, ignore_errors=True)
+
+    # mode == "harness_rejection"
+    expected_stage = case["expected_rejection"]
+    eval_alone_result: dict[str, Any] | None = None
+    rejection_kind = case.get("rejection_kind", "standard")
+
+    # Build a scratch edited copy when running V01-12 inside normal verify (not raw_outcome_mode).
+    temp_repo: str | None = None
+    try:
+        active_repo = repo_root
+        active_fp = fp_table
+        active_bindings = bindings
+        active_case_dir = case_dir
+        if rejection_kind == "approval_root_altered" and not raw_outcome_mode:
+            temp_repo = tempfile.mkdtemp(prefix="v01-12-", dir=scratch_root)
+            active_repo = _build_altered_approval_repo(repo_root, case_dir, case, temp_repo)
+            active_fp, _rf, active_bindings = run_preflight(active_repo, approved_root)
+            active_case_dir = os.path.join(active_repo, "tests", "fixtures", "golden")
+        else:
+            # In raw_outcome_mode (e.g. mutant M03), re-run preflight against active_repo.
+            if raw_outcome_mode and rejection_kind == "approval_root_altered":
+                active_fp, _rf, active_bindings = run_preflight(active_repo, approved_root)
+            check_case_fingerprints(active_repo, active_case_dir, case, active_fp)
+            if "manifest" in case.get("files", {}):
+                manifest_path = os.path.join(active_case_dir, case["files"]["manifest"])
+                check_namespace_binding(manifest_path, case, active_bindings)
+        # If steps 1–3 passed (e.g. under a mutant skipping a check), run evaluator!
+        manifest_path = os.path.join(active_case_dir, case["files"]["manifest"])
+        input_path = os.path.join(active_case_dir, case["files"]["input"])
+        expected_path = os.path.join(active_case_dir, case["files"]["expected"])
+        outcome, detail, stats = _run_evaluator_check(
+            eval_cmd,
+            manifest_path,
+            input_path,
+            int(case.get("expected_exit", 0)),
+            expected_path,
+            None,
+            scratch_root,
+            [scratch_root],
+            memory_limit,
+            scratch_limit,
+        )
+    except HarnessRejection as rej:
+        outcome = f"rejected:{rej.stage}"
+        detail = rej.detail
+        stats = None
+    finally:
+        if temp_repo is not None:
+            shutil.rmtree(temp_repo, ignore_errors=True)
+
+    if case.get("evaluator_alone") and not raw_outcome_mode:
+        mf_path = os.path.join(case_dir, case["files"]["manifest"])
+        in_path = os.path.join(case_dir, case["files"]["input"])
+        ex_path = os.path.join(case_dir, case["files"]["expected"])
+        ev_out, ev_det, ev_stats = _run_evaluator_check(
+            eval_cmd,
+            mf_path,
+            in_path,
+            int(case.get("expected_exit", 0)),
+            ex_path,
+            None,
+            scratch_root,
+            [scratch_root],
+            memory_limit,
+            scratch_limit,
+        )
+        eval_alone_result = {"outcome": ev_out, "detail": ev_det, "stats": ev_stats}
+
+    if raw_outcome_mode:
+        test_passed = outcome == "accepted"
+    else:
+        test_passed = outcome == f"rejected:{expected_stage}"
+        if eval_alone_result is not None and eval_alone_result["outcome"] != "accepted":
+            test_passed = False
+
+    return {
+        "id": case_id,
+        "mode": mode,
+        "outcome": outcome,
+        "expected_rejection": expected_stage,
+        "test_passed": test_passed,
+        "detail": detail,
+        "stats": stats,
+        "evaluator_alone": eval_alone_result,
+    }
+
+
+def _build_altered_approval_repo(repo_root: str, case_dir: str, case: dict[str, Any], dest: str) -> str:
+    """Create a scratch repo copy where golden-gen-v1 is replaced by the control pair
+    and FINGERPRINTS.sha256 is rewritten to match everything internally (V01-12).
+    """
+    for sub in ("docs/specs", "tests/approved", "tests/fixtures", "tests/reference", "tests/harness", "tests/mutants/harness"):
+        src = os.path.join(repo_root, sub)
+        dst = os.path.join(dest, sub)
+        if os.path.isdir(src):
+            shutil.copytree(src, dst)
+    repl = case["replace_golden"]
+    golden_dir = os.path.join(dest, "tests", "fixtures", "golden")
+    shutil.copy2(os.path.join(case_dir, repl["input"]), os.path.join(golden_dir, "golden-gen-v1.jsonl"))
+    shutil.copy2(os.path.join(case_dir, repl["manifest"]), os.path.join(golden_dir, "golden-gen-v1.manifest.json"))
+    shutil.copy2(os.path.join(case_dir, repl["expected"]), os.path.join(golden_dir, "golden-gen-v1.expected.json"))
+    fp_path = os.path.join(dest, "tests", "approved", "FINGERPRINTS.sha256")
+    old_table = parse_fingerprints_table(fp_path)
+    lines: list[str] = []
+    for relpath in sorted(old_table.keys()):
+        digest, _ = sha256_file(os.path.join(dest, relpath))
+        lines.append(f"{digest}  {relpath}\n")
+    with open(fp_path, "wb") as f:
+        f.write("".join(lines).encode("utf-8"))
+    return dest
+
+
+# --- Coverage checking (§9.1) ---
+
+# Populated in A8a from the complete Section 9 verification matrix.
+REQUIRED_COVERAGE_IDS: tuple[str, ...] = ()
+
+
+def check_coverage(repo_root: str, gate: str, coverage_path: str | None = None) -> tuple[bool, list[str], dict[str, int]]:
+    if gate not in GATE_ORDER:
+        return False, [f"invalid gate: {gate}"], {}
+    cov_file = coverage_path or os.path.join(repo_root, "tests", "approved", "COVERAGE.json")
+    if not os.path.isfile(cov_file):
+        return False, ["missing tests/approved/COVERAGE.json"], {}
+    with open(cov_file, "rb") as f:
+        cov = compare.parse_strict_json(f.read())
+    entries = cov.get("entries", [])
+    by_id: dict[str, dict[str, Any]] = {}
+    errors: list[str] = []
+    counts = {"total": 0, "reference": 0, "refgen": 0, "stub": 0, "harness": 0, "record": 0, "deferred": 0}
+
+    for entry in entries:
+        eid = entry.get("id")
+        if not eid:
+            errors.append("entry missing id")
+            continue
+        if eid in by_id:
+            errors.append(f"duplicate coverage id: {eid}")
+            continue
+        by_id[eid] = entry
+
+    for req_id in REQUIRED_COVERAGE_IDS:
+        if req_id not in by_id:
+            errors.append(f"missing required coverage id: {req_id}")
+
+    for eid, entry in sorted(by_id.items()):
+        counts["total"] += 1
+        kind = entry.get("kind")
+        ev = entry.get("gate_a_evidence")
+        if kind not in {"H", "G", "N", "X", "R", "T", "O"}:
+            errors.append(f"{eid}: invalid kind {kind!r}")
+            continue
+        if not entry.get("assertion"):
+            errors.append(f"{eid}: missing assertion")
+        if not entry.get("production_gate"):
+            errors.append(f"{eid}: missing production_gate")
+        if ev in counts:
+            counts[ev] += 1
+        else:
+            errors.append(f"{eid}: invalid gate_a_evidence {ev!r}")
+            continue
+
+        if kind == "H":
+            if ev != "reference":
+                errors.append(f"{eid}: H row must have gate_a_evidence='reference'")
+            target = entry.get("target", "")
+            if not _resolve_case_or_label(repo_root, target):
+                errors.append(f"{eid}: unresolved H target {target!r}")
+        elif kind == "G":
+            if entry.get("definition_only") is True:
+                if ev != "deferred":
+                    errors.append(f"{eid}: definition-only G row must be 'deferred'")
+            else:
+                if ev != "refgen":
+                    errors.append(f"{eid}: G row must have gate_a_evidence='refgen'")
+                target = entry.get("target", "")
+                if not _resolve_case_or_label(repo_root, target):
+                    errors.append(f"{eid}: unresolved G target {target!r}")
+        elif kind == "N":
+            if ev != "stub":
+                errors.append(f"{eid}: N row must have gate_a_evidence='stub'")
+            if not entry.get("target"):
+                errors.append(f"{eid}: N row missing target")
+        elif kind == "X":
+            if ev != "harness":
+                errors.append(f"{eid}: X row must have gate_a_evidence='harness'")
+            if not entry.get("target"):
+                errors.append(f"{eid}: X row missing target")
+        elif kind in {"R", "T"}:
+            if ev != "deferred":
+                errors.append(f"{eid}: {kind} row must be 'deferred' at Gate A")
+            if not entry.get("test_name"):
+                errors.append(f"{eid}: {kind} row missing exact test_name")
+        elif kind == "O":
+            if ev not in {"record", "deferred"}:
+                errors.append(f"{eid}: O row must have gate_a_evidence 'record' or 'deferred'")
+            if ev == "record" and not entry.get("target"):
+                errors.append(f"{eid}: recorded O row missing target")
+
+    if not REQUIRED_COVERAGE_IDS:
+        errors.append("REQUIRED_COVERAGE_IDS is empty")
+    return len(errors) == 0, errors, counts
+
+
+def _resolve_case_or_label(repo_root: str, target: str) -> bool:
+    if not target:
+        return False
+    if target.startswith("recipe:"):
+        return True
+    if target.startswith("entry:"):
+        return True
+    if "#" in target:
+        case_rel, label = target.split("#", 1)
+    else:
+        case_rel, label = target, None
+    for base in ("tests/fixtures/curated", "tests/fixtures/controls", "tests/fixtures/golden"):
+        case_json = os.path.join(repo_root, base, case_rel, "case.json")
+        if os.path.isfile(case_json):
+            if label is None:
+                return True
+            with open(case_json, "rb") as f:
+                c = json.loads(f.read().decode("utf-8"))
+            return label in c.get("labels", {})
+        if base == "tests/fixtures/golden" and os.path.isfile(os.path.join(repo_root, base, f"{case_rel}.manifest.json")):
+            return label is None
+    if os.path.isfile(os.path.join(repo_root, target)):
+        return label is None
+    return False
+
+
+# --- Case discovery & CLI ---
+
+def discover_cases(repo_root: str, tier: str) -> list[str]:
+    """Return sorted case.json paths for tier in ('small', 'large')."""
+    found: list[str] = []
+    for base in ("tests/fixtures/curated", "tests/fixtures/controls"):
+        root = os.path.join(repo_root, base)
+        if not os.path.isdir(root):
+            continue
+        for name in sorted(os.listdir(root)):
+            cj = os.path.join(root, name, "case.json")
+            if not os.path.isfile(cj):
+                continue
+            with open(cj, "rb") as f:
+                c = json.loads(f.read().decode("utf-8"))
+            c_tier = c.get("tier", "small")
+            if c_tier == tier:
+                found.append(cj)
+    return found
+
+
+def default_eval_cmd(repo_root: str, gate: str) -> list[str]:
+    if gate == "A":
+        return [PYTHON_BIN, "-I", "-B", os.path.join(repo_root, "tests", "reference", "oracle.py")]
+    return [os.path.join(repo_root, "build", "np-eval")]
+
+
+def default_gen_cmd(repo_root: str, gate: str) -> list[str]:
+    if gate == "A":
+        return [PYTHON_BIN, "-I", "-B", os.path.join(repo_root, "tests", "reference", "refgen.py")]
+    return [os.path.join(repo_root, "build", "np-gen")]
+
+
+def _default_scratch_root(repo_root: str) -> str:
+    p = os.path.join(repo_root, "build", "harness-scratch")
+    os.makedirs(p, exist_ok=True)
+    return p
+
+
+def _print_result(obj: dict[str, Any]) -> None:
+    sys.stdout.write(json.dumps(obj, sort_keys=True) + "\n")
+
+
+def cmd_preflight(args: argparse.Namespace) -> int:
+    repo_root = os.path.abspath(args.repo_root)
+    approved_root = os.environ.get("APPROVED_ROOT")
+    try:
+        fp_table, _rf, _b = run_preflight(repo_root, approved_root)
+    except HarnessRejection as rej:
+        sys.stderr.write(f"rejected:{rej.stage} {rej.detail}\n")
+        return 4 if rej.stage == "SETUP" else 1
+    sys.stdout.write(f"preflight:ok files={len(fp_table)}\n")
+    return 0
+
+
+def cmd_coverage(args: argparse.Namespace) -> int:
+    repo_root = os.path.abspath(args.repo_root)
+    ok, errors, counts = check_coverage(repo_root, args.gate, args.coverage_file)
+    if not ok:
+        for err in errors:
+            sys.stderr.write(f"coverage:error {err}\n")
+        return 1
+    _print_result({"coverage": "ok", "gate": args.gate, "counts": counts})
+    return 0
+
+
+def cmd_verify(args: argparse.Namespace, tier: str) -> int:
+    repo_root = os.path.abspath(args.repo_root)
+    if args.gate not in GATE_ORDER:
+        sys.stderr.write("rejected:SETUP invalid GATE\n")
+        return 4
+    approved_root = os.environ.get("APPROVED_ROOT")
+    try:
+        fp_table, recipe_fps, bindings = run_preflight(repo_root, approved_root)
+    except HarnessRejection as rej:
+        sys.stderr.write(f"rejected:{rej.stage} {rej.detail}\n")
+        return 4 if rej.stage == "SETUP" else 1
+
+    if tier == "large":
+        avail = available_memory_bytes()
+        free_disk = free_disk_bytes(repo_root)
+        if avail is not None and avail < PREFLIGHT_MIN_AVAIL_MEM:
+            sys.stderr.write(f"rejected:RESOURCE_BUDGET available memory {avail} < {PREFLIGHT_MIN_AVAIL_MEM}\n")
+            return 1
+        if free_disk < PREFLIGHT_MIN_FREE_DISK:
+            sys.stderr.write(f"rejected:RESOURCE_BUDGET free disk {free_disk} < {PREFLIGHT_MIN_FREE_DISK}\n")
+            return 1
+
+    scratch_root = _default_scratch_root(repo_root)
+    eval_cmd = default_eval_cmd(repo_root, args.gate)
+    gen_cmd = default_gen_cmd(repo_root, args.gate)
+    case_paths = discover_cases(repo_root, tier)
+    results: list[dict[str, Any]] = []
+    all_ok = True
+    for cp in case_paths:
+        res = run_case(
+            repo_root,
+            cp,
+            approved_root,
+            fp_table,
+            recipe_fps,
+            bindings,
+            eval_cmd,
+            gen_cmd,
+            scratch_root,
+        )
+        results.append(res)
+        if not res["test_passed"]:
+            all_ok = False
+    summary = {
+        "gate": args.gate,
+        "tier": tier,
+        "total": len(results),
+        "passed": sum(1 for r in results if r["test_passed"]),
+        "failed": sum(1 for r in results if not r["test_passed"]),
+        "results": results,
+    }
+    _print_result(summary)
+    return 0 if all_ok else 1
+
+
+def cmd_run_case(args: argparse.Namespace) -> int:
+    repo_root = os.path.abspath(args.repo_root)
+    approved_root = os.environ.get("APPROVED_ROOT")
+    try:
+        fp_table, recipe_fps, bindings = run_preflight(repo_root, approved_root)
+    except HarnessRejection as rej:
+        _print_result(
+            {
+                "id": os.path.basename(os.path.dirname(os.path.abspath(args.case))),
+                "outcome": f"rejected:{rej.stage}",
+                "test_passed": False,
+                "detail": rej.detail,
+            }
+        )
+        return 4 if rej.stage == "SETUP" else 1
+    scratch_root = args.scratch_root or _default_scratch_root(repo_root)
+    os.makedirs(scratch_root, exist_ok=True)
+    eval_cmd = default_eval_cmd(repo_root, args.gate)
+    gen_cmd = default_gen_cmd(repo_root, args.gate)
+    res = run_case(
+        repo_root,
+        os.path.abspath(args.case),
+        approved_root,
+        fp_table,
+        recipe_fps,
+        bindings,
+        eval_cmd,
+        gen_cmd,
+        scratch_root,
+        raw_outcome_mode=args.raw_outcome,
+    )
+    _print_result(res)
+    return 0 if res["test_passed"] else 1
+
+
+def cmd_guard(args: argparse.Namespace) -> int:
+    cmd = list(args.cmd)
+    if cmd and cmd[0] == "--":
+        cmd = cmd[1:]
+    if not cmd:
+        sys.stderr.write("rejected:SETUP missing command after guard --\n")
+        return 4
+    repo_root = os.path.abspath(args.repo_root)
+    scratch_root = _default_scratch_root(repo_root)
+    run_dir = tempfile.mkdtemp(prefix="guard-", dir=scratch_root)
+    stdout_path = os.path.join(run_dir, "stdout.bin")
+    stderr_path = os.path.join(run_dir, "stderr.bin")
+    try:
+        stats = run_monitored_command(
+            cmd,
+            stdout_path=stdout_path,
+            stderr_path=stderr_path,
+            scratch_dirs=[os.path.join(repo_root, "build")],
+            cleanup_on_breach=[run_dir],
+        )
+        if os.path.isfile(stdout_path):
+            with open(stdout_path, "rb") as f:
+                sys.stdout.buffer.write(f.read())
+        if os.path.isfile(stderr_path):
+            with open(stderr_path, "rb") as f:
+                sys.stderr.buffer.write(f.read())
+        if stats["breach_stage"] is not None:
+            sys.stderr.write(f"rejected:{stats['breach_stage']} {stats['breach_detail']}\n")
+            return 4
+        return int(stats["exit_code"])
+    finally:
+        shutil.rmtree(run_dir, ignore_errors=True)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="run.py", description="NetworkPulse M1 harness")
+    sub = parser.add_subparsers(dest="subcmd", required=True)
+
+    p_pre = sub.add_parser("preflight")
+    p_pre.add_argument("--repo-root", default=".")
+
+    p_cov = sub.add_parser("coverage")
+    p_cov.add_argument("--repo-root", default=".")
+    p_cov.add_argument("--gate", required=True)
+    p_cov.add_argument("--coverage-file", default=None)
+
+    p_ver = sub.add_parser("verify")
+    p_ver.add_argument("--repo-root", default=".")
+    p_ver.add_argument("--gate", required=True)
+
+    p_lim = sub.add_parser("verify-limits")
+    p_lim.add_argument("--repo-root", default=".")
+    p_lim.add_argument("--gate", required=True)
+
+    p_rc = sub.add_parser("run-case")
+    p_rc.add_argument("--repo-root", default=".")
+    p_rc.add_argument("--case", required=True)
+    p_rc.add_argument("--gate", default="A")
+    p_rc.add_argument("--scratch-root", default=None)
+    p_rc.add_argument("--raw-outcome", action="store_true")
+
+    p_g = sub.add_parser("guard")
+    p_g.add_argument("--repo-root", default=".")
+    p_g.add_argument("cmd", nargs=argparse.REMAINDER)
+
+    args = parser.parse_args(argv)
+    if args.subcmd == "preflight":
+        return cmd_preflight(args)
+    if args.subcmd == "coverage":
+        return cmd_coverage(args)
+    if args.subcmd == "verify":
+        return cmd_verify(args, "small")
+    if args.subcmd == "verify-limits":
+        return cmd_verify(args, "large")
+    if args.subcmd == "run-case":
+        return cmd_run_case(args)
+    if args.subcmd == "guard":
+        return cmd_guard(args)
+    return 4
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

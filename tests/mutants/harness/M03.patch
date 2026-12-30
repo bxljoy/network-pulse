@@ -1,0 +1,18 @@
+--- a/tests/harness/run.py
++++ b/tests/harness/run.py
+@@ -557,13 +557,8 @@
+         raise HarnessRejection("SETUP", "missing tests/approved/FINGERPRINTS.sha256")
+ 
+     # Step 2: hash FINGERPRINTS.sha256 and compare with APPROVED_ROOT
+-    # Mutant M03 anchor: approval root check
+-    actual_root, _ = sha256_file(fp_path)
+-    if actual_root != approved_root:
+-        raise HarnessRejection(
+-            "APPROVAL_ROOT",
+-            f"root digest mismatch: got {actual_root}, expected {approved_root}",
+-        )
++    # Mutant M03: skip approval root check
++    _ = approved_root
+ 
+     # Step 3: verify every listed file AND reject unlisted files in tests/fixtures/ or tests/approved/
+     fp_table = parse_fingerprints_table(fp_path)

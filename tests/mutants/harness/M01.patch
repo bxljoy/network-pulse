@@ -1,0 +1,12 @@
+--- a/tests/harness/run.py
++++ b/tests/harness/run.py
+@@ -609,7 +609,8 @@
+     fp_table: dict[str, str],
+ ) -> None:
+     """Compare the case's committed files against their target fingerprint entry (§4.2, §6.5 step 2)."""
+-    # Mutant M01 anchor: case fingerprint comparison
++    # Mutant M01: skip case fingerprint comparison
++    return
+     checks = case.get("fingerprint_checks")
+     if checks is None:
+         files = case.get("files", {})

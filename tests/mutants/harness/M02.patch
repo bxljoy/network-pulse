@@ -1,0 +1,12 @@
+--- a/tests/harness/run.py
++++ b/tests/harness/run.py
+@@ -633,7 +633,8 @@
+     bindings: dict[str, Any],
+ ) -> None:
+     """Compare normal-profile typed namespace tuple against namespace_bindings.json (§6.5 step 3)."""
+-    # Mutant M02 anchor: namespace binding check
++    # Mutant M02: skip namespace binding check
++    return
+     ns_check = case.get("namespace_check")
+     if ns_check == "not_applicable":
+         if not case.get("namespace_check_reason"):

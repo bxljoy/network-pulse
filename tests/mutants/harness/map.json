@@ -1,0 +1,61 @@
+{
+  "target": "harness",
+  "mutants": [
+    {
+      "id": "M01",
+      "patch": "tests/mutants/harness/M01.patch",
+      "file": "tests/harness/run.py",
+      "description": "Skip case fingerprint comparison (6.5 step 2)",
+      "detector_kind": "case",
+      "detector": "tests/fixtures/controls/pair-replaced/case.json",
+      "coverage_id": "V01-09",
+      "field": "outcome",
+      "correct_value": "rejected:FINGERPRINT",
+      "mutated_value": "accepted",
+      "gate": "A",
+      "edited_repo_control": false
+    },
+    {
+      "id": "M02",
+      "patch": "tests/mutants/harness/M02.patch",
+      "file": "tests/harness/run.py",
+      "description": "Skip namespace binding check (6.5 step 3)",
+      "detector_kind": "case",
+      "detector": "tests/fixtures/controls/binding-altered/case.json",
+      "coverage_id": "V01-10",
+      "field": "outcome",
+      "correct_value": "rejected:NAMESPACE_BINDING",
+      "mutated_value": "accepted",
+      "gate": "A",
+      "edited_repo_control": false
+    },
+    {
+      "id": "M03",
+      "patch": "tests/mutants/harness/M03.patch",
+      "file": "tests/harness/run.py",
+      "description": "Skip approval root check (preflight step 2)",
+      "detector_kind": "case",
+      "detector": "tests/fixtures/controls/approval-altered/case.json",
+      "coverage_id": "V01-12",
+      "field": "outcome",
+      "correct_value": "rejected:APPROVAL_ROOT",
+      "mutated_value": "accepted",
+      "gate": "A",
+      "edited_repo_control": true
+    },
+    {
+      "id": "M04",
+      "patch": "tests/mutants/harness/M04.patch",
+      "file": "tests/harness/compare.py",
+      "description": "Compare parsed results with plain == instead of strict type check",
+      "detector_kind": "selftest",
+      "detector": "true_for_1",
+      "coverage_id": "M04",
+      "field": "outcome",
+      "correct_value": "rejected:RESULT_MISMATCH",
+      "mutated_value": "accepted",
+      "gate": "A",
+      "edited_repo_control": false
+    }
+  ]
+}

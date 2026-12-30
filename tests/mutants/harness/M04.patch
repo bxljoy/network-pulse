@@ -1,0 +1,15 @@
+--- a/tests/harness/compare.py
++++ b/tests/harness/compare.py
+@@ -525,9 +525,9 @@
+ 
+ def strict_equal(actual: Any, expected: Any, path: str = "$") -> tuple[bool, str]:
+     """Compare two parsed JSON values with exact type equality at every level."""
+-    # Mutant M04 anchor: strict type equality check
+-    if type(actual) is not type(expected):
+-        return False, f"type mismatch at {path}: got {type(actual).__name__}, expected {type(expected).__name__}"
++    # Mutant M04: compare with plain ==
++    if actual == expected:
++        return True, ""
+     if isinstance(actual, dict):
+         actual_keys = set(actual.keys())
+         expected_keys = set(expected.keys())

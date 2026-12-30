@@ -1,0 +1,486 @@
+"""Self-tests for the M1 verification harness (Brief §6.6, §10.2).
+
+Every self-test group includes an unmodified passing control.
+Approval self-tests run strictly on scratch copies with a test root, never on
+the real repository files.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+HARNESS_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.abspath(os.path.join(HARNESS_DIR, "..", ".."))
+if HARNESS_DIR not in sys.path:
+    sys.path.insert(0, HARNESS_DIR)
+
+import compare  # noqa: E402
+import run as harness_run  # noqa: E402
+
+PY = harness_run.PYTHON_BIN
+
+
+def _base_result_obj() -> dict:
+    return {
+        "result_version": 1,
+        "dataset_id": "selftest-ds",
+        "status": "complete",
+        "certified": True,
+        "snapshot": {"manifest_sha256": "a" * 64, "input_sha256": "b" * 64},
+        "run_error_reason": None,
+        "reconciliation": {
+            "input_sha256_matched": True,
+            "attempt_counts": {"total": "1", "valid": "1", "duplicate": "0", "conflict": "0", "invalid": "0"},
+            "attempts": [{"delivery_index": "0", "expected": None, "actual": None, "matched": False}],
+            "missing_logical_ids": ["a", "b"],
+            "unexpected_logical_ids": [],
+            "logical_content_mismatches": [],
+            "out_of_range_logical_ids": [],
+            "conflicts": [],
+        },
+        "aggregates": [],
+    }
+
+
+def _make_stub_py(code: str) -> list[str]:
+    return [PY, "-I", "-B", "-c", code]
+
+
+def _make_scratch_approval_repo(root_dir: str) -> str:
+    """Create a minimal scratch repo with FINGERPRINTS.sha256 and return its test root digest."""
+    for sub in ("tests/approved", "tests/fixtures/curated/c1"):
+        os.makedirs(os.path.join(root_dir, sub), exist_ok=True)
+    with open(os.path.join(root_dir, "tests/fixtures/curated/c1/expected.json"), "wb") as f:
+        f.write(b'{"result_version":1}\n')
+    with open(os.path.join(root_dir, "tests/approved/namespace_bindings.json"), "wb") as f:
+        f.write(b'{"bindings":{}}\n')
+    with open(os.path.join(root_dir, "tests/approved/RECIPE_FINGERPRINTS.json"), "wb") as f:
+        f.write(b'{"recipes":{}}\n')
+    rel_files = [
+        "tests/approved/RECIPE_FINGERPRINTS.json",
+        "tests/approved/namespace_bindings.json",
+        "tests/fixtures/curated/c1/expected.json",
+    ]
+    lines = []
+    for rel in sorted(rel_files):
+        digest, _ = harness_run.sha256_file(os.path.join(root_dir, rel))
+        lines.append(f"{digest}  {rel}\n")
+    fp_path = os.path.join(root_dir, "tests/approved/FINGERPRINTS.sha256")
+    with open(fp_path, "wb") as f:
+        f.write("".join(lines).encode("utf-8"))
+    root_digest, _ = harness_run.sha256_file(fp_path)
+    return root_digest
+
+
+class TestTypesShapeSyntaxAndCanonical(unittest.TestCase):
+    def setUp(self) -> None:
+        self.expected_obj = _base_result_obj()
+        self.expected_raw = json.dumps(self.expected_obj, indent=2).encode("utf-8") + b"\n"
+        self.exp_canon = compare.canonical_bytes(self.expected_obj)
+        self.exp_canon_sha = hashlib.sha256(self.exp_canon).hexdigest()
+        self.exp_canon_size = len(self.exp_canon)
+
+    def _assert_same_verdict(self, actual_raw: bytes, expected_verdict: str) -> None:
+        v_norm, _ = compare.compare_result_bytes(actual_raw, self.expected_raw)
+        v_canon, _ = compare.compare_result_canonical(actual_raw, self.exp_canon_sha, self.exp_canon_size)
+        self.assertEqual(v_norm, expected_verdict)
+        self.assertEqual(v_canon, expected_verdict)
+        with tempfile.TemporaryDirectory() as tmp:
+            p = os.path.join(tmp, "out.json")
+            with open(p, "wb") as f:
+                f.write(actual_raw)
+            v_file, _ = compare.compare_result_canonical_file(p, self.exp_canon_sha, self.exp_canon_size)
+            self.assertEqual(v_file, expected_verdict)
+
+    def test_control_accepts_reordered_keys_and_whitespace(self) -> None:
+        reordered = dict(reversed(list(self.expected_obj.items())))
+        raw = json.dumps(reordered, separators=(" , "[0:2], " : ")).encode("utf-8") + b"  \r\n"
+        self._assert_same_verdict(raw, "accepted")
+
+    def test_types_and_shape(self) -> None:
+        # true for 1
+        d = _base_result_obj()
+        d["result_version"] = True
+        self._assert_same_verdict(json.dumps(d).encode("utf-8"), "RESULT_MISMATCH")
+        # number for string
+        d = _base_result_obj()
+        d["dataset_id"] = 123
+        self._assert_same_verdict(json.dumps(d).encode("utf-8"), "RESULT_MISMATCH")
+        # float
+        raw_float = self.expected_raw.replace(b'"result_version": 1', b'"result_version": 1.0')
+        self._assert_same_verdict(raw_float, "RESULT_SYNTAX")
+        # exponent
+        raw_exp = self.expected_raw.replace(b'"result_version": 1', b'"result_version": 1e0')
+        self._assert_same_verdict(raw_exp, "RESULT_SYNTAX")
+        # extra key
+        d = _base_result_obj()
+        d["extra"] = 1
+        self._assert_same_verdict(json.dumps(d).encode("utf-8"), "RESULT_MISMATCH")
+        # missing key
+        d = _base_result_obj()
+        del d["status"]
+        self._assert_same_verdict(json.dumps(d).encode("utf-8"), "RESULT_MISMATCH")
+        # unsorted array
+        d = _base_result_obj()
+        d["reconciliation"]["missing_logical_ids"] = ["b", "a"]
+        self._assert_same_verdict(json.dumps(d).encode("utf-8"), "RESULT_MISMATCH")
+
+    def test_syntax_rejections(self) -> None:
+        cases = [
+            b"\xef\xbb\xbf" + self.expected_raw,  # BOM
+            self.expected_raw.replace(b'"result_version": 1', b'"result_version": NaN'),
+            self.expected_raw.replace(b'"result_version": 1', b'"result_version": Infinity'),
+            b'{"result_version":1,"result\\u005fversion":1}',
+            b'{"dataset_id":"\\uD800"}',
+            b'{"dataset_id":"\\uDC00"}',
+            b'{"result_version":1} trailing',
+            b'{"result_version":1}{"x":2}',
+            b'{"result_version":',
+            b'{"result_version":01}',
+            b'{"result_version":-0}',
+            b'{"dataset_id":"\xff"}',
+            b"",
+        ]
+        for raw in cases:
+            self._assert_same_verdict(raw, "RESULT_SYNTAX")
+
+
+class TestProcessNonResultAndModeBranch(unittest.TestCase):
+    def test_process_group(self) -> None:
+        expected_obj = _base_result_obj()
+        with tempfile.TemporaryDirectory() as tmp:
+            exp_path = os.path.join(tmp, "expected.json")
+            with open(exp_path, "wb") as f:
+                f.write(json.dumps(expected_obj).encode("utf-8"))
+            good_json = json.dumps(expected_obj)
+            # Control
+            out, det, _ = harness_run._run_evaluator_check(
+                _make_stub_py(f"import sys; sys.stdout.write({good_json!r})"),
+                "/dev/null", "/dev/null", 0, exp_path, None, tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+            )
+            self.assertEqual(out, "accepted", det)
+            # Wrong exit code with valid JSON
+            out, _, _ = harness_run._run_evaluator_check(
+                _make_stub_py(f"import sys; sys.stdout.write({good_json!r}); raise SystemExit(3)"),
+                "/dev/null", "/dev/null", 0, exp_path, None, tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+            )
+            self.assertEqual(out, "rejected:PROCESS")
+            # Crash (exit 101)
+            out, _, _ = harness_run._run_evaluator_check(
+                _make_stub_py("raise SystemExit(101)"),
+                "/dev/null", "/dev/null", 0, exp_path, None, tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+            )
+            self.assertEqual(out, "rejected:PROCESS")
+            # Signal (SIGTERM)
+            out, _, _ = harness_run._run_evaluator_check(
+                _make_stub_py("import os, signal; os.kill(os.getpid(), signal.SIGTERM)"),
+                "/dev/null", "/dev/null", 0, exp_path, None, tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+            )
+            self.assertEqual(out, "rejected:PROCESS")
+            # Timeout
+            out, _, _ = harness_run._run_evaluator_check(
+                _make_stub_py("import time; time.sleep(5)"),
+                "/dev/null", "/dev/null", 0, exp_path, None, tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+                timeout_s=0.3,
+            )
+            self.assertEqual(out, "rejected:PROCESS")
+
+    def test_non_result_usage_group(self) -> None:
+        marker = "NP_SELFTEST_USAGE_MARKER_11AA22BB"
+        with tempfile.TemporaryDirectory() as tmp:
+            # Control
+            out, det, _ = harness_run._run_cli_non_result_check(
+                _make_stub_py("import sys; sys.stderr.write('usage error\\n'); raise SystemExit(4)"),
+                "usage", [marker], [os.path.join(tmp, "nope")], tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+            )
+            self.assertEqual(out, "accepted", det)
+            # Prints JSON on stdout
+            out, _, _ = harness_run._run_cli_non_result_check(
+                _make_stub_py("import sys; sys.stdout.write('{}'); sys.stderr.write('err\\n'); raise SystemExit(4)"),
+                "usage", [marker], [], tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+            )
+            self.assertEqual(out, "rejected:PROCESS")
+            # Exits 2
+            out, _, _ = harness_run._run_cli_non_result_check(
+                _make_stub_py("import sys; sys.stderr.write('err\\n'); raise SystemExit(2)"),
+                "usage", [marker], [], tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+            )
+            self.assertEqual(out, "rejected:PROCESS")
+            # Echoes marker
+            out, _, _ = harness_run._run_cli_non_result_check(
+                _make_stub_py(f"import sys; sys.stderr.write('{marker}\\n'); raise SystemExit(4)"),
+                "usage", [marker], [], tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+            )
+            self.assertEqual(out, "rejected:PROCESS")
+
+    def test_failed_stdout_group(self) -> None:
+        path_marker = "np_selftest_path_33cc44dd"
+        payload_marker = "np_selftest_payload_55ee66ff"
+        with tempfile.TemporaryDirectory() as tmp:
+            # Control with real closed pipe, partial stdout, empty stderr, exit 4
+            out, det, _ = harness_run._run_cli_non_result_check(
+                _make_stub_py(
+                    "import os, sys\n"
+                    "try:\n"
+                    "    sys.stdout.write('{\"result_version\":1')\n"
+                    "    sys.stdout.flush()\n"
+                    "except BrokenPipeError:\n"
+                    "    os._exit(4)\n"
+                    "os._exit(4)\n"
+                ),
+                "failed_stdout", [path_marker, payload_marker], [], tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+                pipe_mode="closed_pipe",
+            )
+            self.assertEqual(out, "accepted", det)
+            # Echoes path marker
+            out, _, _ = harness_run._run_cli_non_result_check(
+                _make_stub_py(f"import sys; sys.stderr.write('{path_marker}'); raise SystemExit(4)"),
+                "failed_stdout", [path_marker, payload_marker], [], tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+                pipe_mode="closed_pipe",
+            )
+            self.assertEqual(out, "rejected:PROCESS")
+            # Echoes payload marker
+            out, _, _ = harness_run._run_cli_non_result_check(
+                _make_stub_py(f"import sys; sys.stderr.write('{payload_marker}'); raise SystemExit(4)"),
+                "failed_stdout", [path_marker, payload_marker], [], tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+                pipe_mode="closed_pipe",
+            )
+            self.assertEqual(out, "rejected:PROCESS")
+            # Exits 0
+            out, _, _ = harness_run._run_cli_non_result_check(
+                _make_stub_py("raise SystemExit(0)"),
+                "failed_stdout", [path_marker, payload_marker], [], tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+                pipe_mode="closed_pipe",
+            )
+            self.assertEqual(out, "rejected:PROCESS")
+            # Ends by signal
+            out, _, _ = harness_run._run_cli_non_result_check(
+                _make_stub_py("import os, signal; os.kill(os.getpid(), signal.SIGKILL)"),
+                "failed_stdout", [path_marker, payload_marker], [], tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+                pipe_mode="closed_pipe",
+            )
+            self.assertEqual(out, "rejected:PROCESS")
+
+    def test_mode_branch_group(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            exp_in = os.path.join(tmp, "exp.in")
+            exp_mf = os.path.join(tmp, "exp.mf")
+            with open(exp_in, "wb") as f:
+                f.write(b"abc\n")
+            with open(exp_mf, "wb") as f:
+                f.write(b"def\n")
+            # Control generator stub
+            out, det, _ = harness_run._run_generator_check(
+                _make_stub_py(
+                    "import sys\n"
+                    "open(sys.argv[1],'wb').write(b'abc\\n')\n"
+                    "open(sys.argv[2],'wb').write(b'def\\n')\n"
+                ),
+                ["{OUT_INPUT}", "{OUT_MANIFEST}"],
+                {"input": exp_in, "manifest": exp_mf}, None, tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+            )
+            self.assertEqual(out, "accepted", det)
+            # One changed byte in one file
+            out, _, _ = harness_run._run_generator_check(
+                _make_stub_py(
+                    "import sys\n"
+                    "open(sys.argv[1],'wb').write(b'abd\\n')\n"
+                    "open(sys.argv[2],'wb').write(b'def\\n')\n"
+                ),
+                ["{OUT_INPUT}", "{OUT_MANIFEST}"],
+                {"input": exp_in, "manifest": exp_mf}, None, tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+            )
+            self.assertEqual(out, "rejected:RESULT_MISMATCH")
+            # Prints valid evaluator JSON but writes no files
+            valid_json = json.dumps(_base_result_obj())
+            out, _, _ = harness_run._run_generator_check(
+                _make_stub_py(f"import sys; sys.stdout.write({valid_json!r})"),
+                ["{OUT_INPUT}", "{OUT_MANIFEST}"],
+                {"input": exp_in, "manifest": exp_mf}, None, tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES, harness_run.SCRATCH_LIMIT_BYTES,
+            )
+            self.assertEqual(out, "rejected:RESULT_MISMATCH")
+            # Unknown mode -> SETUP (negative harness control: underlying run is rejected:SETUP)
+            bad_case = os.path.join(tmp, "case.json")
+            with open(bad_case, "wb") as f:
+                f.write(b'{"id":"unk","mode":"bogus_mode"}')
+            res = harness_run.run_case(tmp, bad_case, None, {}, {}, {}, [PY], [PY], tmp)
+            self.assertEqual(res["outcome"], "rejected:SETUP")
+            self.assertFalse(res["test_passed"])
+
+
+class TestResourceMonitor(unittest.TestCase):
+    def test_scratch_growth_and_control(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = os.path.join(tmp, "work")
+            os.makedirs(scratch, exist_ok=True)
+            # Control: small scratch file passes
+            st = harness_run.run_monitored_command(
+                _make_stub_py(
+                    "import sys\n"
+                    f"open({os.path.join(scratch, 'ok.bin')!r},'wb').write(b'x'*1024)\n"
+                ),
+                stdout_path=os.path.join(tmp, "out"),
+                stderr_path=os.path.join(tmp, "err"),
+                scratch_dirs=[scratch],
+                cleanup_on_breach=[scratch],
+                scratch_limit=2 * 1024 * 1024,
+                poll_interval_s=0.01,
+            )
+            self.assertIsNone(st["breach_stage"])
+            self.assertEqual(st["exit_code"], 0)
+            self.assertIsNotNone(st["time_max_rss_bytes"])
+            # Breach: growing scratch file stopped and deleted
+            grow_dir = os.path.join(tmp, "grow")
+            os.makedirs(grow_dir, exist_ok=True)
+            grow_file = os.path.join(grow_dir, "big.bin")
+            st = harness_run.run_monitored_command(
+                _make_stub_py(
+                    "import time\n"
+                    f"f = open({grow_file!r}, 'wb')\n"
+                    "for _ in range(100):\n"
+                    "    f.write(b'a' * (512 * 1024))\n"
+                    "    f.flush()\n"
+                    "    time.sleep(0.02)\n"
+                ),
+                stdout_path=os.path.join(tmp, "out2"),
+                stderr_path=os.path.join(tmp, "err2"),
+                scratch_dirs=[grow_dir],
+                cleanup_on_breach=[grow_dir],
+                scratch_limit=2 * 1024 * 1024,
+                poll_interval_s=0.01,
+            )
+            self.assertEqual(st["breach_stage"], "RESOURCE_BUDGET")
+            self.assertFalse(os.path.exists(grow_dir))
+
+    def test_overlapping_children_combined_memory(self) -> None:
+        if harness_run._LIBPROC is None:
+            self.skipTest("libproc unavailable")
+        with tempfile.TemporaryDirectory() as tmp:
+            # Measure self RSS + one 48 MiB child, then run two overlapping 48 MiB
+            # children with a limit strictly between (1 child) and (2 children).
+            self_rss = harness_run.pid_rss_bytes(os.getpid())
+            # Child allocates 48 MiB (touches every page) and sleeps briefly.
+            alloc_code = (
+                "import time\n"
+                "b = bytearray(48 * 1024 * 1024)\n"
+                "for i in range(0, len(b), 4096): b[i] = 1\n"
+                "time.sleep(0.6)\n"
+            )
+            # Control: one child stays under limit.
+            one_limit = self_rss + 96 * 1024 * 1024
+            st_one = harness_run.run_monitored_command(
+                _make_stub_py(alloc_code),
+                stdout_path=os.path.join(tmp, "o1"),
+                stderr_path=os.path.join(tmp, "e1"),
+                scratch_dirs=[tmp],
+                memory_limit=one_limit,
+                poll_interval_s=0.02,
+            )
+            self.assertIsNone(st_one["breach_stage"], st_one)
+            self.assertEqual(st_one["exit_code"], 0)
+            # Breach: two overlapping children pass the limit ONLY together.
+            two_code = (
+                "import subprocess, sys, time\n"
+                f"c = {alloc_code!r}\n"
+                "p1 = subprocess.Popen([sys.executable, '-I', '-B', '-c', c])\n"
+                "p2 = subprocess.Popen([sys.executable, '-I', '-B', '-c', c])\n"
+                "p1.wait(); p2.wait()\n"
+            )
+            st_two = harness_run.run_monitored_command(
+                _make_stub_py(two_code),
+                stdout_path=os.path.join(tmp, "o2"),
+                stderr_path=os.path.join(tmp, "e2"),
+                scratch_dirs=[tmp],
+                memory_limit=one_limit,
+                poll_interval_s=0.02,
+            )
+            self.assertEqual(st_two["breach_stage"], "RESOURCE_BUDGET", st_two)
+            self.assertGreater(st_two["peak_tree_rss_bytes"], one_limit)
+
+
+class TestApprovalPreflight(unittest.TestCase):
+    def test_approval_group_on_scratch_copies(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            # Control: unmodified scratch repo passes
+            good = os.path.join(tmp, "good")
+            root = _make_scratch_approval_repo(good)
+            harness_run.run_preflight(good, root)
+
+            # Missing APPROVED_ROOT -> SETUP
+            with self.assertRaises(harness_run.HarnessRejection) as ctx:
+                harness_run.run_preflight(good, None)
+            self.assertEqual(ctx.exception.stage, "SETUP")
+
+            # Edited expected.json -> FINGERPRINT
+            bad_exp = os.path.join(tmp, "bad_exp")
+            root_be = _make_scratch_approval_repo(bad_exp)
+            with open(os.path.join(bad_exp, "tests/fixtures/curated/c1/expected.json"), "wb") as f:
+                f.write(b'{"result_version":2}\n')
+            with self.assertRaises(harness_run.HarnessRejection) as ctx:
+                harness_run.run_preflight(bad_exp, root_be)
+            self.assertEqual(ctx.exception.stage, "FINGERPRINT")
+
+            # Edited expected.json + matching edit to FINGERPRINTS.sha256 -> APPROVAL_ROOT
+            bad_root = os.path.join(tmp, "bad_root")
+            root_br = _make_scratch_approval_repo(bad_root)
+            exp_p = os.path.join(bad_root, "tests/fixtures/curated/c1/expected.json")
+            with open(exp_p, "wb") as f:
+                f.write(b'{"result_version":2}\n')
+            fp_p = os.path.join(bad_root, "tests/approved/FINGERPRINTS.sha256")
+            table = harness_run.parse_fingerprints_table(fp_p)
+            lines = []
+            for rel in sorted(table):
+                d, _ = harness_run.sha256_file(os.path.join(bad_root, rel))
+                lines.append(f"{d}  {rel}\n")
+            with open(fp_p, "wb") as f:
+                f.write("".join(lines).encode("utf-8"))
+            with self.assertRaises(harness_run.HarnessRejection) as ctx:
+                harness_run.run_preflight(bad_root, root_br)
+            self.assertEqual(ctx.exception.stage, "APPROVAL_ROOT")
+
+            # Edited namespace catalog -> FINGERPRINT
+            bad_ns = os.path.join(tmp, "bad_ns")
+            root_ns = _make_scratch_approval_repo(bad_ns)
+            with open(os.path.join(bad_ns, "tests/approved/namespace_bindings.json"), "wb") as f:
+                f.write(b'{"bindings":{"x":{}}}\n')
+            with self.assertRaises(harness_run.HarnessRejection) as ctx:
+                harness_run.run_preflight(bad_ns, root_ns)
+            self.assertEqual(ctx.exception.stage, "FINGERPRINT")
+
+            # Unlisted extra fixture -> FINGERPRINT
+            extra = os.path.join(tmp, "extra")
+            root_ex = _make_scratch_approval_repo(extra)
+            with open(os.path.join(extra, "tests/fixtures/extra.txt"), "wb") as f:
+                f.write(b"unlisted\n")
+            with self.assertRaises(harness_run.HarnessRejection) as ctx:
+                harness_run.run_preflight(extra, root_ex)
+            self.assertEqual(ctx.exception.stage, "FINGERPRINT")
+
+
+if __name__ == "__main__":
+    unittest.main()
