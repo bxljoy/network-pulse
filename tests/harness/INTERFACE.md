@@ -110,15 +110,20 @@ Large evaluator results additionally include:
   `V01-12`, and `mutants.py`; `shasum` diagnostics in `verify-approved` via
   `run.py guard --` preserving exact failure classification without appending
   `rejected:FINGERPRINT` to `RESOURCE_BUDGET` or `SETUP` breaches;
-  `recipe_build`; `fingerprint` with enforced RSS/scratch budgets and prompt
-  termination even on `HarnessRejection` paths; `setup_copy` for `V01-12`;
+  `recipe_build`; `fingerprint` (IPC files stored inside tracked scratch roots
+  and cleaned in `finally:`, with enforced RSS/scratch budgets and prompt
+  termination even on `HarnessRejection` paths); `namespace` (all ordinary
+  fixture, recipe, and tamper-control namespace binding checks supervised via
+  `run_monitored_command`); `setup_copy` for `V01-12`;
   `subject`; `compare`; `control`/`control_compare`;
   `evaluator_alone`/`evaluator_alone_compare`; `open_stub_control`; and in
   `mutants.py`: `mutant_setup`, `mutant_patch`, `mutant_compile`, `run1`–`run4`,
-  `clean_rerun`). Unavailable RSS or metadata lookup of a live owned process
-  (distinguished from `errno=ESRCH` exited/zombie PIDs) fails visibly with
-  `SETUP` rather than silently omitting the PID or substituting zero; individual
-  kill signals are never sent to unverified or potentially reused PIDs. All live
+  `clean_rerun`). Unavailable RSS, metadata lookup, or process-discovery failure
+  (including Darwin `0` return with nonzero `errno`, e.g., `ENOMEM`, while
+  treating `0` with `errno=0` as a valid empty list and non-self `ESRCH` as
+  exited/zombie) fails visibly with `SETUP` rather than silently omitting live
+  owned PIDs or substituting zero; individual kill signals are never sent to
+  unverified or potentially reused PIDs. All live
   scratch roots (including `<repo_root>/build` and `scratch_root`) are
   accounted together. Polling is best-effort and cannot provide an absolute OS
   hard-memory cap against brief sub-interval spikes; shared pages may
