@@ -37,8 +37,8 @@ Every case directory contains a `case.json` declaring exactly one `mode`:
 | Mode | Purpose | Acceptance rule |
 |---|---|---|
 | `evaluator_result` | Any run producing normative JSON (including `run_error`) | Normal exit equals `expected_exit`; stdout passes strict JSON parsing and strict typed equality (or canonical digest + size for large results) |
-| `generator_output` | `np-gen` / `refgen.py` success | Normal exit 0; both output files exist and match frozen bytes (or frozen SHA-256 and byte size for recipes). Stdout is not parsed. |
-| `cli_non_result` | Usage errors (`sub_kind="usage"`) and failed stdout (`sub_kind="failed_stdout"`) | Normal exit **4**; stderr contains none of `forbidden_stderr_markers`. For `usage`: stdout empty, stderr non-empty, no `must_not_exist` file created. For `failed_stdout`: partial stdout allowed (never accepted); stderr may be empty. |
+| `generator_output` | `np-gen` / `refgen.py` success | Normal exit 0; both output files exist and match frozen bytes (or frozen SHA-256 and byte size for recipes). Stdout is not parsed. The harness always passes fresh paths inside a new `tempfile.mkdtemp` directory; `tests/reference/refgen.py` assumes fresh output paths, while production Go `np-gen`'s no-overwrite and publication-cleanup rules are verified at Gate B. |
+| `cli_non_result` | Usage errors (`sub_kind="usage"`) and failed stdout (`sub_kind="failed_stdout"`) | Normal exit **4**; stderr contains none of `forbidden_stderr_markers`. For `usage`: stdout empty, stderr non-empty, no `must_not_exist` file created. For `failed_stdout`: partial stdout allowed (never accepted); stderr may be empty. Gate A failed-stdout stubs exit 4 only after catching `BrokenPipeError`/`EPIPE`, and `midway_pipe` verifies the reader received at least `midway_read_bytes` and rejects the captured prefix as incomplete JSON (`RESULT_SYNTAX`). |
 | `harness_rejection` | Tampered fixture controls | Steps 1–3 stop at exactly `expected_rejection`. If `evaluator_alone` is true, the evaluator is also run directly against the control's own `expected.json`. |
 
 ## 3. Outcomes and rejection stages
@@ -92,14 +92,34 @@ Large evaluator results additionally include:
 - Limits across all verification processes together: **4 GiB** resident memory,
   **2 GiB** logical scratch (including sparse files via `st_size`).
 - Large-run preflight (`verify-limits`): requires at least **8 GiB** available
-  memory and **5 GiB** free disk; otherwise stops with `RESOURCE_BUDGET`.
+  memory and **5 GiB** free disk; if available memory cannot be obtained, fails
+  visibly with `SETUP` (exit 4); if below thresholds, stops with `RESOURCE_BUDGET`.
 - One heavy child runs at a time, wrapped in `/usr/bin/time -l` (for peak RSS in
   bytes and elapsed wall time) while the harness polls `libproc` (`proc_listchildpids`
-  and `proc_pidinfo(PROC_PIDTASKINFO)`) to sum RSS across the harness and all live
-  descendants.
+  and `proc_pidinfo(PROC_PIDTASKINFO)` / `PROC_PIDTBSDINFO`) to sum RSS strictly
+  across the harness process and its verified live descendants (never unrelated
+  process-group members). If `libproc` or `/usr/bin/time -l` peak RSS is
+  unavailable on a normal run, the harness fails visibly with `SETUP`.
+- Measurement scope and termination scope are separate: breach termination signals
+  only owned child sessions (`start_new_session=True`) and verified descendants
+  with start-time matching, never the invoking shell, Make process, parent, or
+  unrelated process-group members.
+- Relevant phases are individually supervised and aggregated (`preflight`,
+  `recipe_build`, `fingerprint`, `setup_copy` for V01-12, `subject`, `compare`,
+  `control`, `control_compare`, `evaluator_alone`, `evaluator_alone_compare`,
+  and in `mutants.py`: `preflight`, `mutant_setup`, `mutant_patch`,
+  `mutant_compile`, `run1`–`run4`, `clean_rerun`). All live scratch roots
+  (including `<repo_root>/build` and `scratch_root`) are accounted together.
+  Polling is best-effort and cannot provide an absolute OS hard-memory cap
+  against brief sub-interval spikes; shared pages may double-count across PIDs.
 - Per-run output caps: stdout **256 MiB**, stderr **64 KiB**. Exceeding either
-  stops the child process group and reports `PROCESS`.
-- Exceeding memory or scratch limits stops the child process group, deletes that
-  run's scratch, and reports `RESOURCE_BUDGET` with observed amounts.
+  stops the owned child tree and reports `PROCESS`.
+- Exceeding memory or scratch limits stops the owned child tree, deletes that
+  run's scratch, and reports `RESOURCE_BUDGET` with observed amounts. Timeout
+  breaches similarly stop the owned child tree, clean breach scratch paths, and
+  report `PROCESS`.
 - Failed-stdout tests (`V16-26`, `V16-27`) create a real OS pipe and close the
   read end before launch or after reading initial bytes (never `>&-` or `/dev/full`).
+  On `midway_pipe`, the reader must observe at least `midway_read_bytes` before
+  closing, and captured partial stdout bytes are verified invalid as complete
+  JSON and never accepted as a result.

@@ -4,6 +4,14 @@
 Implements Spec §1, §2, §3, §4 and the strict CLI contract from Brief §7.5,
 excluding --base-now (which belongs to Go's np-gen CLI). Uses Python standard
 library only.
+
+Publication scope (GA08): this reference generator assumes callers supply fresh,
+non-existent --out-input and --out-manifest paths (the harness and recipe
+builders always create fresh temporary directories via tempfile.mkdtemp). It
+writes temp files in the target directories and moves them into place with
+os.replace. Production Go np-gen's no-overwrite, collision-rejection, and
+publication-cleanup contract is verified at Gate B and is intentionally not
+implemented here.
 """
 
 from __future__ import annotations
@@ -450,7 +458,8 @@ def main(argv: list[str] | None = None) -> int:
             fmf.write(b"]}\n")
             fmf.flush()
 
-        # Re-check directory/symlink collisions wasn't created; publish both temp files.
+        # Reference scope (GA08): caller guarantees fresh output paths; publish via os.replace.
+        # Production Go np-gen no-overwrite and publication-cleanup rules are verified at Gate B.
         os.replace(tmp_input_path, out_input)
         tmp_input_path = None
         os.replace(tmp_manifest_path, out_manifest)
