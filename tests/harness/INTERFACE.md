@@ -38,7 +38,7 @@ Every case directory contains a `case.json` declaring exactly one `mode`:
 |---|---|---|
 | `evaluator_result` | Any run producing normative JSON (including `run_error`) | Normal exit equals `expected_exit`; stdout passes strict JSON parsing and strict typed equality (or canonical digest + size for large results) |
 | `generator_output` | `np-gen` / `refgen.py` success | Normal exit 0; both output files exist and match frozen bytes (or frozen SHA-256 and byte size for recipes). Stdout is not parsed. The harness always passes fresh paths inside a new `tempfile.mkdtemp` directory; `tests/reference/refgen.py` assumes fresh output paths, while production Go `np-gen`'s no-overwrite and publication-cleanup rules are verified at Gate B. |
-| `cli_non_result` | Usage errors (`sub_kind="usage"`) and failed stdout (`sub_kind="failed_stdout"`) | Normal exit **4**; stderr contains none of `forbidden_stderr_markers`. For `usage`: stdout empty, stderr non-empty, no `must_not_exist` file created. For `failed_stdout`: partial stdout allowed (never accepted); stderr may be empty. Gate A failed-stdout stubs exit 4 only after catching `BrokenPipeError`/`EPIPE`, and `midway_pipe` verifies the reader received at least `midway_read_bytes` and rejects the captured prefix as incomplete JSON (`RESULT_SYNTAX`). |
+| `cli_non_result` | Usage errors (`sub_kind="usage"`) and failed stdout (`sub_kind="failed_stdout"`) | Normal exit **4**; stderr contains none of `forbidden_stderr_markers`. For `usage`: stdout empty, stderr non-empty, no `must_not_exist` file created. For `failed_stdout`: partial stdout allowed (never accepted); stderr may be empty. Gate A failed-stdout stubs exit 4 only after catching `BrokenPipeError`/`EPIPE`. On `closed_pipe` with a Gate A stub, the harness runs the same pinned stub with an open reader (requiring exit 0 and exact `expected_open_stdout` bytes) and with a closed reader (requiring exit 4 and a fresh invocation-correlated nonce evidence file under `NP_TEST_WRITE_EVIDENCE`/`NP_TEST_WRITE_NONCE`; test-only and never passed to production binaries), alongside the separate normative real-oracle `OK0` control. On `midway_pipe`, the reader must observe at least `midway_read_bytes` and rejects the captured prefix as incomplete JSON (`RESULT_SYNTAX`). |
 | `harness_rejection` | Tampered fixture controls | Steps 1–3 stop at exactly `expected_rejection`. If `evaluator_alone` is true, the evaluator is also run directly against the control's own `expected.json`. |
 
 ## 3. Outcomes and rejection stages
@@ -104,14 +104,20 @@ Large evaluator results additionally include:
   only owned child sessions (`start_new_session=True`) and verified descendants
   with start-time matching, never the invoking shell, Make process, parent, or
   unrelated process-group members.
-- Relevant phases are individually supervised and aggregated (`preflight`,
-  `recipe_build`, `fingerprint`, `setup_copy` for V01-12, `subject`, `compare`,
-  `control`, `control_compare`, `evaluator_alone`, `evaluator_alone_compare`,
-  and in `mutants.py`: `preflight`, `mutant_setup`, `mutant_patch`,
-  `mutant_compile`, `run1`–`run4`, `clean_rerun`). All live scratch roots
-  (including `<repo_root>/build` and `scratch_root`) are accounted together.
-  Polling is best-effort and cannot provide an absolute OS hard-memory cap
-  against brief sub-interval spikes; shared pages may double-count across PIDs.
+- Relevant phases are individually supervised with budget enforcement (not mere
+  sampling) and aggregated (`preflight` via `run_monitored_command`, `shasum`
+  diagnostics in `verify-approved` via `run.py guard --`, `recipe_build`,
+  `fingerprint` with enforced RSS/scratch budgets even on `HarnessRejection`
+  paths, `setup_copy` for V01-12, `subject`, `compare`, `control`,
+  `control_compare`, `evaluator_alone`, `evaluator_alone_compare`,
+  `open_stub_control`, and in `mutants.py`: `preflight`, `mutant_setup`,
+  `mutant_patch`, `mutant_compile`, `run1`–`run4`, `clean_rerun`). Unavailable
+  RSS measurement of a live monitored process (distinguished from `ESRCH`
+  exited/zombie PIDs) fails visibly with `SETUP` rather than substituting zero.
+  All live scratch roots (including `<repo_root>/build` and `scratch_root`)
+  are accounted together. Polling is best-effort and cannot provide an absolute
+  OS hard-memory cap against brief sub-interval spikes; shared pages may
+  double-count across PIDs.
 - Per-run output caps: stdout **256 MiB**, stderr **64 KiB**. Exceeding either
   stops the owned child tree and reports `PROCESS`.
 - Exceeding memory or scratch limits stops the owned child tree, deletes that
