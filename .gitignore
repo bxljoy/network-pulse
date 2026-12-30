@@ -1,0 +1,39 @@
+# Operating system and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials.json
+secrets/
+
+# Build output
+target/
+bin/
+dist/
+coverage/
+*.test
+*.out
+*.prof
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Local agent settings
+.claude/settings.local.json
+
+# Generated datasets, scratch and logs.
+# Approved small fixtures live in tests/fixtures/ and must stay tracked.
+/data/
+/generated/
+/scratch/
+/tmp/
+*.log
