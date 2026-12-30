@@ -482,5 +482,76 @@ class TestApprovalPreflight(unittest.TestCase):
             self.assertEqual(ctx.exception.stage, "FINGERPRINT")
 
 
+class TestCoverageAndEntryPoints(unittest.TestCase):
+    def test_coverage_variant_removal_detected(self) -> None:
+        cov_path = os.path.join(REPO_ROOT, "tests", "approved", "COVERAGE.json")
+        # Control: full COVERAGE.json passes
+        ok, errs, counts = harness_run.check_coverage(REPO_ROOT, "A", cov_path)
+        self.assertTrue(ok, errs)
+        self.assertEqual(counts["total"], len(harness_run.REQUIRED_COVERAGE_IDS))
+        # Remove one variant while parent V18-10 siblings remain
+        with open(cov_path, "rb") as f:
+            cov = json.loads(f.read().decode("utf-8"))
+        cov["entries"] = [e for e in cov["entries"] if e["id"] != "V18-10/gap"]
+        with tempfile.TemporaryDirectory() as tmp:
+            tampered = os.path.join(tmp, "COVERAGE.json")
+            with open(tampered, "w", encoding="utf-8") as f:
+                json.dump(cov, f)
+            ok2, errs2, _ = harness_run.check_coverage(REPO_ROOT, "A", tampered)
+            self.assertFalse(ok2)
+            self.assertTrue(any("V18-10/gap" in e for e in errs2), errs2)
+
+    def test_entry_points_missing_root_and_unlisted_file(self) -> None:
+        # Build a scratch copy of the repo (with its own test root) so real files are never touched.
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = os.path.join(tmp, "repo")
+            os.makedirs(scratch)
+            shutil.copy2(os.path.join(REPO_ROOT, "Makefile"), os.path.join(scratch, "Makefile"))
+            for sub in ("docs/specs", "tests/approved", "tests/fixtures", "tests/reference", "tests/harness", "tests/mutants/harness"):
+                shutil.copytree(os.path.join(REPO_ROOT, sub), os.path.join(scratch, sub))
+            fp_path = os.path.join(scratch, "tests", "approved", "FINGERPRINTS.sha256")
+            if not os.path.isfile(fp_path):
+                # In case tests are run prior to initial table generation
+                self.skipTest("FINGERPRINTS.sha256 not yet generated")
+            # Recompute scratch test root (handles any local edit in progress; never reported as approved)
+            test_root, _ = harness_run.sha256_file(fp_path)
+            base_env = {k: v for k, v in os.environ.items() if k not in ("APPROVED_ROOT", "GATE")}
+
+            # Control: make verify-approved passes with test root
+            ctrl = subprocess.run(
+                ["make", "-C", scratch, "verify-approved"],
+                env={**base_env, "APPROVED_ROOT": test_root},
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(ctrl.returncode, 0, ctrl.stdout + ctrl.stderr)
+
+            # V01-14: missing APPROVED_ROOT -> SETUP, nonzero exit, no case run
+            for target in ("verify-approved", "verify", "verify-limits", "mutants"):
+                proc = subprocess.run(
+                    ["make", "-C", scratch, target, "GATE=A"],
+                    env=base_env,
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertNotEqual(proc.returncode, 0, target)
+                combined = proc.stdout + proc.stderr
+                self.assertIn("SETUP", combined, f"{target}: {combined}")
+                self.assertNotIn('"results"', combined, f"{target}: ran cases!")
+
+            # V01-15: unlisted extra file under tests/fixtures/ -> FINGERPRINT, nonzero exit, no case run
+            unlisted = os.path.join(scratch, "tests", "fixtures", "unlisted-probe.txt")
+            with open(unlisted, "wb") as f:
+                f.write(b"unlisted\n")
+            for target in ("verify-approved", "verify", "verify-limits", "mutants"):
+                proc = subprocess.run(
+                    ["make", "-C", scratch, target, "GATE=A"],
+                    env={**base_env, "APPROVED_ROOT": test_root},
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertNotEqual(proc.returncode, 0, target)
+                combined = proc.stdout + proc.stderr
+                self.assertIn("FINGERPRINT", combined, f"{target}: {combined}")
+                self.assertNotIn('"results"', combined, f"{target}: ran cases!")
+
+
 if __name__ == "__main__":
     unittest.main()

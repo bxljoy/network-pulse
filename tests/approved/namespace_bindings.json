@@ -1,0 +1,59 @@
+{
+  "bindings": {
+    "gen-node-10000": {
+      "base_time": "2026-01-01T12:00:00.000000Z",
+      "dataset_id": "gen-node-10000",
+      "generator_version": "np-gen-v1",
+      "interval_us": "10000000",
+      "network_domain": "core",
+      "node_count": "10000",
+      "observations_per_node": "1",
+      "region": "region-1",
+      "seed": "42"
+    },
+    "golden-gen-v1": {
+      "base_time": "2026-01-01T12:00:00.000000Z",
+      "dataset_id": "golden-gen-v1",
+      "generator_version": "np-gen-v1",
+      "interval_us": "10000000",
+      "network_domain": "core",
+      "node_count": "1",
+      "observations_per_node": "1",
+      "region": "region-1",
+      "seed": "42"
+    },
+    "golden-gen-v2": {
+      "base_time": "2026-01-01T12:00:00.000000Z",
+      "dataset_id": "golden-gen-v2",
+      "generator_version": "np-gen-v1",
+      "interval_us": "10000000",
+      "network_domain": "core",
+      "node_count": "2",
+      "observations_per_node": "3",
+      "region": "region-1",
+      "seed": "42"
+    },
+    "golden-gen-v2-ns2": {
+      "base_time": "2026-01-01T12:00:00.000000Z",
+      "dataset_id": "golden-gen-v2-ns2",
+      "generator_version": "np-gen-v1",
+      "interval_us": "10000000",
+      "network_domain": "core",
+      "node_count": "2",
+      "observations_per_node": "3",
+      "region": "region-1",
+      "seed": "42"
+    },
+    "v16-03-normal-v1": {
+      "base_time": "2026-01-01T00:00:00.000000Z",
+      "dataset_id": "v16-03-normal-v1",
+      "generator_version": "np-gen-v1",
+      "interval_us": "10000000",
+      "network_domain": "core",
+      "node_count": "100",
+      "observations_per_node": "1000",
+      "region": "region-1",
+      "seed": "42"
+    }
+  }
+}

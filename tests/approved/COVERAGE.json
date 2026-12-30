@@ -1,0 +1,3608 @@
+{
+  "entries": [
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for e01-01-product-100k-win",
+      "gate_a_evidence": "reference",
+      "id": "E01-01",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e01-01-product-100k-win"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for e01-01-product-few-win",
+      "gate_a_evidence": "reference",
+      "id": "E01-01/contrast",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e01-01-product-few-win"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for e01-02-lost-gt-sent-100k-win",
+      "gate_a_evidence": "reference",
+      "id": "E01-02",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e01-02-lost-gt-sent-100k-win"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for e01-02-lost-gt-sent-few-win",
+      "gate_a_evidence": "reference",
+      "id": "E01-02/contrast",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e01-02-lost-gt-sent-few-win"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for e01-03-interval-underflow-100k-win",
+      "gate_a_evidence": "reference",
+      "id": "E01-03",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e01-03-interval-underflow-100k-win"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for e01-03-interval-underflow-few-win",
+      "gate_a_evidence": "reference",
+      "id": "E01-03/contrast",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e01-03-interval-underflow-few-win"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for e01-04-wrong-payload-hash-100k-win",
+      "gate_a_evidence": "reference",
+      "id": "E01-04",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e01-04-wrong-payload-hash-100k-win"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for e01-04-wrong-payload-hash-few-win",
+      "gate_a_evidence": "reference",
+      "id": "E01-04/contrast",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e01-04-wrong-payload-hash-few-win"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for e01-05-invalid-with-id-100k-win",
+      "gate_a_evidence": "reference",
+      "id": "E01-05",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e01-05-invalid-with-id-100k-win"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for e01-05-invalid-with-id-few-win",
+      "gate_a_evidence": "reference",
+      "id": "E01-05/contrast",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e01-05-invalid-with-id-few-win"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for e01-06-hash-63-100k-win",
+      "gate_a_evidence": "reference",
+      "id": "E01-06",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e01-06-hash-63-100k-win"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for e01-07-node-count-0-100k-win",
+      "gate_a_evidence": "reference",
+      "id": "E01-07",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e01-07-node-count-0-100k-win"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for e01-08-unaligned-over-cap",
+      "gate_a_evidence": "reference",
+      "id": "E01-08",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e01-08-unaligned-over-cap"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for e01-09-reversed-range",
+      "gate_a_evidence": "reference",
+      "id": "E01-09",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e01-09-reversed-range"
+    },
+    {
+      "assertion": "Hand (OpenSSL+bc) and refgen.py derivations of golden-gen-v2 are byte-equal",
+      "gate_a_evidence": "record",
+      "id": "E04-01",
+      "kind": "O",
+      "production_gate": "A",
+      "tags": [],
+      "target": "docs/reviews/m1-impl/M1_EVIDENCE.md#e04-01"
+    },
+    {
+      "assertion": "golden-gen-v2 has null and non-null samples, >=2 populated buckets, sorted event_id order != delivery order",
+      "gate_a_evidence": "record",
+      "id": "E04-02",
+      "kind": "O",
+      "production_gate": "A",
+      "tags": [],
+      "target": "docs/reviews/m1-impl/M1_EVIDENCE.md#e04-02"
+    },
+    {
+      "assertion": "gen-golden-v2 under Go mutant M06 (skip expected_logical sort) fails manifest byte comparison",
+      "definition_only": true,
+      "gate_a_evidence": "deferred",
+      "id": "E04-03",
+      "kind": "G",
+      "production_gate": "B",
+      "tags": [],
+      "target": "recipe:v01-02-gen-golden-v2"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-01-usage-missing-flag",
+      "gate_a_evidence": "stub",
+      "id": "E05-01/usage-missing-flag",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-01-usage-missing-flag"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-01-usage-missing-value",
+      "gate_a_evidence": "stub",
+      "id": "E05-01/usage-missing-value",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-01-usage-missing-value"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-01-usage-none",
+      "gate_a_evidence": "stub",
+      "id": "E05-01/usage-none",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-01-usage-none"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-02-usage-duplicate",
+      "gate_a_evidence": "stub",
+      "id": "E05-02/usage-duplicate",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-02-usage-duplicate"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-02-usage-equals-form",
+      "gate_a_evidence": "stub",
+      "id": "E05-02/usage-equals-form",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-02-usage-equals-form"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-02-usage-positional",
+      "gate_a_evidence": "stub",
+      "id": "E05-02/usage-positional",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-02-usage-positional"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-02-usage-unknown",
+      "gate_a_evidence": "stub",
+      "id": "E05-02/usage-unknown",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-02-usage-unknown"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-both-base",
+      "gate_a_evidence": "stub",
+      "id": "E05-03/both-base-flags",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-03-gen-usage-both-base"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-neither-base",
+      "gate_a_evidence": "stub",
+      "id": "E05-03/neither-base-flags",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-03-gen-usage-neither-base"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-noncanonical-int",
+      "gate_a_evidence": "stub",
+      "id": "E05-03/noncanonical-int",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-03-gen-usage-noncanonical-int"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-duplicate",
+      "gate_a_evidence": "stub",
+      "id": "E05-03/usage-duplicate",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-03-gen-usage-duplicate"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-equals-form",
+      "gate_a_evidence": "stub",
+      "id": "E05-03/usage-equals-form",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-03-gen-usage-equals-form"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-missing-flag",
+      "gate_a_evidence": "stub",
+      "id": "E05-03/usage-missing-flag",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-03-gen-usage-missing-flag"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-missing-value",
+      "gate_a_evidence": "stub",
+      "id": "E05-03/usage-missing-value",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-03-gen-usage-missing-value"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-none",
+      "gate_a_evidence": "stub",
+      "id": "E05-03/usage-none",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-03-gen-usage-none"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-positional",
+      "gate_a_evidence": "stub",
+      "id": "E05-03/usage-positional",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-03-gen-usage-positional"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for e05-03-gen-usage-unknown",
+      "gate_a_evidence": "stub",
+      "id": "E05-03/usage-unknown",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "e05-03-gen-usage-unknown"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 2) for v06-xxy",
+      "gate_a_evidence": "reference",
+      "id": "E05-04",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v06-xxy"
+    },
+    {
+      "assertion": "refgen.py produces exact expected bytes/hashes for v01-01-gen-golden-v1",
+      "gate_a_evidence": "refgen",
+      "id": "V01-01",
+      "kind": "G",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v01-01-gen-golden-v1"
+    },
+    {
+      "assertion": "refgen.py produces exact expected bytes/hashes for v01-02-gen-golden-v2",
+      "gate_a_evidence": "refgen",
+      "id": "V01-02",
+      "kind": "G",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v01-02-gen-golden-v2"
+    },
+    {
+      "assertion": "refgen.py produces exact expected bytes/hashes for v01-03-gen-repeat",
+      "gate_a_evidence": "refgen",
+      "id": "V01-03",
+      "kind": "G",
+      "production_gate": "B",
+      "tags": [],
+      "target": "recipe:v01-03-gen-repeat"
+    },
+    {
+      "assertion": "Fixed clock --base-now then --base-time produces identical bytes, mode=fixed",
+      "gate_a_evidence": "deferred",
+      "id": "V01-04",
+      "kind": "T",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "TestBaseNowReplay"
+    },
+    {
+      "assertion": "All four generator vectors seeds 0 and 42 match all fields",
+      "gate_a_evidence": "deferred",
+      "id": "V01-05",
+      "kind": "T",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "TestGeneratorVectors"
+    },
+    {
+      "assertion": "refgen.py produces exact expected bytes/hashes for v01-06-gen-namespace-only",
+      "gate_a_evidence": "refgen",
+      "id": "V01-06",
+      "kind": "G",
+      "production_gate": "B",
+      "tags": [],
+      "target": "recipe:v01-06-gen-namespace-only"
+    },
+    {
+      "assertion": "refgen.py produces exact expected bytes/hashes for v01-07-gen-node-10000",
+      "gate_a_evidence": "refgen",
+      "id": "V01-07",
+      "kind": "G",
+      "production_gate": "B",
+      "tags": [],
+      "target": "recipe:v01-07-gen-node-10000"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for golden-v1",
+      "gate_a_evidence": "reference",
+      "id": "V01-08/golden-v1",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "golden-v1"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for golden-v2",
+      "gate_a_evidence": "reference",
+      "id": "V01-08/golden-v2",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "golden-v2"
+    },
+    {
+      "assertion": "harness rejects pair-replaced at FINGERPRINT",
+      "gate_a_evidence": "harness",
+      "id": "V01-09",
+      "kind": "X",
+      "production_gate": "A,C",
+      "tags": [],
+      "target": "pair-replaced"
+    },
+    {
+      "assertion": "harness rejects binding-altered at NAMESPACE_BINDING",
+      "gate_a_evidence": "harness",
+      "id": "V01-10",
+      "kind": "X",
+      "production_gate": "A,C",
+      "tags": [],
+      "target": "binding-altered"
+    },
+    {
+      "assertion": "harness rejects expected-altered at FINGERPRINT",
+      "gate_a_evidence": "harness",
+      "id": "V01-11",
+      "kind": "X",
+      "production_gate": "A",
+      "tags": [],
+      "target": "expected-altered"
+    },
+    {
+      "assertion": "harness rejects approval-altered at APPROVAL_ROOT",
+      "gate_a_evidence": "harness",
+      "id": "V01-12",
+      "kind": "X",
+      "production_gate": "A",
+      "tags": [],
+      "target": "approval-altered"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for v01-13-gen-outside-window",
+      "gate_a_evidence": "stub",
+      "id": "V01-13/outside-window",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v01-13-gen-outside-window"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for v01-13-gen-product-over",
+      "gate_a_evidence": "stub",
+      "id": "V01-13/product-over",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v01-13-gen-product-over"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for v01-13-gen-time-overflow",
+      "gate_a_evidence": "stub",
+      "id": "V01-13/time-overflow",
+      "kind": "N",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v01-13-gen-time-overflow"
+    },
+    {
+      "assertion": "make mutants without APPROVED_ROOT rejects at SETUP",
+      "gate_a_evidence": "harness",
+      "id": "V01-14/mutants",
+      "kind": "X",
+      "production_gate": "A",
+      "tags": [],
+      "target": "entry:missing-root:mutants"
+    },
+    {
+      "assertion": "make verify without APPROVED_ROOT rejects at SETUP",
+      "gate_a_evidence": "harness",
+      "id": "V01-14/verify",
+      "kind": "X",
+      "production_gate": "A",
+      "tags": [],
+      "target": "entry:missing-root:verify"
+    },
+    {
+      "assertion": "make verify-approved without APPROVED_ROOT rejects at SETUP",
+      "gate_a_evidence": "harness",
+      "id": "V01-14/verify-approved",
+      "kind": "X",
+      "production_gate": "A",
+      "tags": [],
+      "target": "entry:missing-root:verify-approved"
+    },
+    {
+      "assertion": "make verify-limits without APPROVED_ROOT rejects at SETUP",
+      "gate_a_evidence": "harness",
+      "id": "V01-14/verify-limits",
+      "kind": "X",
+      "production_gate": "A",
+      "tags": [],
+      "target": "entry:missing-root:verify-limits"
+    },
+    {
+      "assertion": "make mutants with unlisted fixture rejects at FINGERPRINT",
+      "gate_a_evidence": "harness",
+      "id": "V01-15/mutants",
+      "kind": "X",
+      "production_gate": "A",
+      "tags": [],
+      "target": "entry:unlisted-file:mutants"
+    },
+    {
+      "assertion": "make verify with unlisted fixture rejects at FINGERPRINT",
+      "gate_a_evidence": "harness",
+      "id": "V01-15/verify",
+      "kind": "X",
+      "production_gate": "A",
+      "tags": [],
+      "target": "entry:unlisted-file:verify"
+    },
+    {
+      "assertion": "make verify-approved with unlisted fixture rejects at FINGERPRINT",
+      "gate_a_evidence": "harness",
+      "id": "V01-15/verify-approved",
+      "kind": "X",
+      "production_gate": "A",
+      "tags": [],
+      "target": "entry:unlisted-file:verify-approved"
+    },
+    {
+      "assertion": "make verify-limits with unlisted fixture rejects at FINGERPRINT",
+      "gate_a_evidence": "harness",
+      "id": "V01-15/verify-limits",
+      "kind": "X",
+      "production_gate": "A",
+      "tags": [],
+      "target": "entry:unlisted-file:verify-limits"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v02-01-vectors-ds001",
+      "gate_a_evidence": "reference",
+      "id": "V02-01",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v02-01-vectors-ds001"
+    },
+    {
+      "assertion": "Both ds-001 published event_id and payload_hash vectors match",
+      "gate_a_evidence": "deferred",
+      "id": "V02-01/rust",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "vectors_ds001"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v02-02-reordered-json",
+      "gate_a_evidence": "reference",
+      "id": "V02-02",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v02-02-reordered-json"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v02-03-ingested-at-differs",
+      "gate_a_evidence": "reference",
+      "id": "V02-03",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v02-03-ingested-at-differs"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 2) for v02-04-payload-changed",
+      "gate_a_evidence": "reference",
+      "id": "V02-04",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v02-04-payload-changed"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 2) for v02-05-timestamp-changed",
+      "gate_a_evidence": "reference",
+      "id": "V02-05",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v02-05-timestamp-changed"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v02-06-old-id-new-tuple",
+      "gate_a_evidence": "reference",
+      "id": "V02-06",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v02-06-old-id-new-tuple"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "gate_a_evidence": "reference",
+      "id": "V03-01",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-json#bom"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "gate_a_evidence": "reference",
+      "id": "V03-02",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-json#utf16"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "gate_a_evidence": "reference",
+      "id": "V03-03",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-json#bad-utf8"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "gate_a_evidence": "reference",
+      "id": "V03-04",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-json#bad-escape"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "gate_a_evidence": "reference",
+      "id": "V03-05",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-json#lone-surrogate"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "gate_a_evidence": "reference",
+      "id": "V03-06",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-json#nan"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "gate_a_evidence": "reference",
+      "id": "V03-07",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-json#infinity"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "gate_a_evidence": "reference",
+      "id": "V03-08",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-json#syntax-error"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "gate_a_evidence": "reference",
+      "id": "V03-09",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-json#leading-zero"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "gate_a_evidence": "reference",
+      "id": "V03-10",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-json#root-array"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "gate_a_evidence": "reference",
+      "id": "V03-11",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-json#root-scalar"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "gate_a_evidence": "reference",
+      "id": "V03-12",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-json#blank"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "gate_a_evidence": "reference",
+      "id": "V03-13",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-json#trailing-bytes"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "gate_a_evidence": "reference",
+      "id": "V03-14",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-json#depth-33"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-keys",
+      "gate_a_evidence": "reference",
+      "id": "V03-15",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-keys#plain-duplicate"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-keys",
+      "gate_a_evidence": "reference",
+      "id": "V03-16",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-keys#escaped-duplicate"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-keys",
+      "gate_a_evidence": "reference",
+      "id": "V03-17",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-keys#nested-escaped-duplicate"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "gate_a_evidence": "reference",
+      "id": "V03-18",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-version#missing"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "gate_a_evidence": "reference",
+      "id": "V03-19",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-version#null"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "gate_a_evidence": "reference",
+      "id": "V03-20",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-version#string-1"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "gate_a_evidence": "reference",
+      "id": "V03-21",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-version#1.0"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "gate_a_evidence": "reference",
+      "id": "V03-22",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-version#1e0"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "gate_a_evidence": "reference",
+      "id": "V03-23",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-shape#missing-field"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "gate_a_evidence": "reference",
+      "id": "V03-24",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-shape#unknown-field"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "gate_a_evidence": "reference",
+      "id": "V03-25",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-shape#wrong-case"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "gate_a_evidence": "reference",
+      "id": "V03-26",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-shape#wrong-type"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "gate_a_evidence": "reference",
+      "id": "V03-27",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-shape#null-ingested-at"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "gate_a_evidence": "reference",
+      "id": "V03-28",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-shape#null-required"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "gate_a_evidence": "reference",
+      "id": "V03-29",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-shape#minus-zero"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "gate_a_evidence": "reference",
+      "id": "V03-30",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-shape#negative"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "gate_a_evidence": "reference",
+      "id": "V03-31",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-shape#fraction"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "gate_a_evidence": "reference",
+      "id": "V03-32",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-shape#exponent"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "gate_a_evidence": "reference",
+      "id": "V03-33",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-shape#depth-32"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-domain",
+      "gate_a_evidence": "reference",
+      "id": "V03-34",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-domain#digits-400"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-domain",
+      "gate_a_evidence": "reference",
+      "id": "V03-35",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-domain#digits-5000"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-domain",
+      "gate_a_evidence": "reference",
+      "id": "V03-36",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-domain#bad-identifier"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-domain",
+      "gate_a_evidence": "reference",
+      "id": "V03-37",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-domain#bad-stream"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-domain",
+      "gate_a_evidence": "reference",
+      "id": "V03-38",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-domain#bad-ingested-at"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-identity",
+      "gate_a_evidence": "reference",
+      "id": "V03-39",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-identity#wrong-id"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-identity",
+      "gate_a_evidence": "reference",
+      "id": "V03-40",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-identity#short-id"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-identity",
+      "gate_a_evidence": "reference",
+      "id": "V03-41",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-identity#uppercase-id"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-identity",
+      "gate_a_evidence": "reference",
+      "id": "V03-42",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-identity#foreign-valid"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "gate_a_evidence": "reference",
+      "id": "V03-43",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-version#int-2"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "gate_a_evidence": "reference",
+      "id": "V03-50",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-pairs#p50"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "gate_a_evidence": "reference",
+      "id": "V03-51",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-pairs#p51"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "gate_a_evidence": "reference",
+      "id": "V03-52",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-pairs#p52"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "gate_a_evidence": "reference",
+      "id": "V03-53",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-pairs#p53"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "gate_a_evidence": "reference",
+      "id": "V03-54",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-pairs#p54"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "gate_a_evidence": "reference",
+      "id": "V03-55",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-pairs#p55"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "gate_a_evidence": "reference",
+      "id": "V03-56",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-pairs#p56"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "gate_a_evidence": "reference",
+      "id": "V03-57",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-pairs#p57"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "gate_a_evidence": "reference",
+      "id": "V03-58",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-pairs#p58"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "gate_a_evidence": "reference",
+      "id": "V03-59",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-pairs#p59"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "gate_a_evidence": "reference",
+      "id": "V03-60",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-pairs#p60"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "gate_a_evidence": "reference",
+      "id": "V03-61",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-pairs#p61"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "gate_a_evidence": "reference",
+      "id": "V03-62",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-pairs#p62"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "gate_a_evidence": "reference",
+      "id": "V03-63",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-pairs#p63"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "gate_a_evidence": "reference",
+      "id": "V03-64",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v03-pairs#p64"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v04-crlf",
+      "gate_a_evidence": "reference",
+      "id": "V04-01/crlf",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v04-crlf"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v04-lf",
+      "gate_a_evidence": "reference",
+      "id": "V04-01/lf",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v04-lf"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v04-no-final-lf",
+      "gate_a_evidence": "reference",
+      "id": "V04-01/no-final-lf",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v04-no-final-lf"
+    },
+    {
+      "assertion": "CRLF framing strips single CR before LF",
+      "gate_a_evidence": "deferred",
+      "id": "V04-01/rust-crlf",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "framing_crlf"
+    },
+    {
+      "assertion": "LF framing matches raw line digests and file hash",
+      "gate_a_evidence": "deferred",
+      "id": "V04-01/rust-lf",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "framing_lf"
+    },
+    {
+      "assertion": "Unterminated final line accepted",
+      "gate_a_evidence": "deferred",
+      "id": "V04-01/rust-no-final-lf",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "framing_no_final_lf"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v04-empty-file",
+      "gate_a_evidence": "reference",
+      "id": "V04-02",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v04-empty-file"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v04-blank-line",
+      "gate_a_evidence": "reference",
+      "id": "V04-03",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v04-blank-line"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v04-content-65536",
+      "gate_a_evidence": "reference",
+      "id": "V04-04/65536",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v04-content-65536"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v04-65536-crlf",
+      "gate_a_evidence": "reference",
+      "id": "V04-04/65536-crlf",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v04-65536-crlf"
+    },
+    {
+      "assertion": "65536-byte content accepted VALID",
+      "gate_a_evidence": "deferred",
+      "id": "V04-04/rust-65536",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "framing_content_65536"
+    },
+    {
+      "assertion": "65536 bytes + CRLF accepted VALID, CR not hashed",
+      "gate_a_evidence": "deferred",
+      "id": "V04-04/rust-65536-crlf",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "framing_65536_crlf"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v04-content-65537",
+      "gate_a_evidence": "reference",
+      "id": "V04-05",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [
+        "E03"
+      ],
+      "target": "v04-content-65537"
+    },
+    {
+      "assertion": "65537 bytes LINE_TOO_LARGE, all bytes hashed",
+      "gate_a_evidence": "deferred",
+      "id": "V04-05/rust",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "framing_content_65537"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v04-65536-cr-eof",
+      "gate_a_evidence": "reference",
+      "id": "V04-06",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v04-65536-cr-eof"
+    },
+    {
+      "assertion": "65536 bytes + trailing CR at EOF LINE_TOO_LARGE",
+      "gate_a_evidence": "deferred",
+      "id": "V04-06/rust",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "framing_65536_cr_eof"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v04-mid-line-cr",
+      "gate_a_evidence": "reference",
+      "id": "V04-07",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v04-mid-line-cr"
+    },
+    {
+      "assertion": "Mid-line CR between JSON tokens VALID and hashed",
+      "gate_a_evidence": "deferred",
+      "id": "V04-07/rust",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "framing_mid_line_cr"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v04-cr-cr-lf",
+      "gate_a_evidence": "reference",
+      "id": "V04-08",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v04-cr-cr-lf"
+    },
+    {
+      "assertion": "CR-CR-LF hashes first CR only and is VALID",
+      "gate_a_evidence": "deferred",
+      "id": "V04-08/rust",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "framing_cr_cr_lf"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v04-oversize-then-valid",
+      "gate_a_evidence": "reference",
+      "id": "V04-09",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v04-oversize-then-valid"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 3) for v04-lf-to-crlf-old-manifest",
+      "gate_a_evidence": "reference",
+      "id": "V04-10",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v04-lf-to-crlf-old-manifest"
+    },
+    {
+      "assertion": "All V04 framing cases identical at read sizes 1, 7, 65536",
+      "gate_a_evidence": "deferred",
+      "id": "V04-11",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "chunk_sizes"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v05-valid",
+      "gate_a_evidence": "reference",
+      "id": "V05-01/above-2p53",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v05-valid#above-2p53"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v05-valid",
+      "gate_a_evidence": "reference",
+      "id": "V05-01/i64-max",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v05-valid#i64-max"
+    },
+    {
+      "assertion": "Value above 2^53 VALID exact",
+      "gate_a_evidence": "deferred",
+      "id": "V05-01/rust-above-2p53",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "num_above_2p53"
+    },
+    {
+      "assertion": "i64::MAX VALID exact",
+      "gate_a_evidence": "deferred",
+      "id": "V05-01/rust-i64-max",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "num_i64_max"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v05-valid",
+      "gate_a_evidence": "reference",
+      "id": "V05-02",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v05-valid#leap-day"
+    },
+    {
+      "assertion": "2028-02-29 VALID",
+      "gate_a_evidence": "deferred",
+      "id": "V05-02/rust",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "ts_leap_day"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v05-earliest",
+      "gate_a_evidence": "reference",
+      "id": "V05-03",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v05-earliest"
+    },
+    {
+      "assertion": "interval_start 2000-01-01T00:00:00.000000Z VALID",
+      "gate_a_evidence": "deferred",
+      "id": "V05-03/rust",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "ts_earliest"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v05-latest",
+      "gate_a_evidence": "reference",
+      "id": "V05-04",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v05-latest"
+    },
+    {
+      "assertion": "observed_at 2099-12-31T23:59:59.999999Z VALID",
+      "gate_a_evidence": "deferred",
+      "id": "V05-04/rust",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "ts_latest"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "gate_a_evidence": "reference",
+      "id": "V05-05/i64-max-plus-1",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v05-invalid#i64-max-plus-1"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "gate_a_evidence": "reference",
+      "id": "V05-05/interval-underflow",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v05-invalid#interval-underflow"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "gate_a_evidence": "reference",
+      "id": "V05-05/lost-gt-sent",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v05-invalid#lost-gt-sent"
+    },
+    {
+      "assertion": "i64::MAX + 1 DOMAIN_RANGE",
+      "gate_a_evidence": "deferred",
+      "id": "V05-05/rust-i64-max-plus-1",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "num_i64_max_plus_1"
+    },
+    {
+      "assertion": "interval underflow DOMAIN_RANGE",
+      "gate_a_evidence": "deferred",
+      "id": "V05-05/rust-interval-underflow",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "ts_interval_underflow"
+    },
+    {
+      "assertion": "lost > sent DOMAIN_RANGE",
+      "gate_a_evidence": "deferred",
+      "id": "V05-05/rust-lost-gt-sent",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "num_lost_gt_sent"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "gate_a_evidence": "reference",
+      "id": "V05-06/after-2099",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v05-invalid#after-2099"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "gate_a_evidence": "reference",
+      "id": "V05-06/bad-leap-day",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v05-invalid#bad-leap-day"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "gate_a_evidence": "reference",
+      "id": "V05-06/before-2000",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v05-invalid#before-2000"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "gate_a_evidence": "reference",
+      "id": "V05-06/offset",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v05-invalid#offset"
+    },
+    {
+      "assertion": "after 2099 DOMAIN_RANGE",
+      "gate_a_evidence": "deferred",
+      "id": "V05-06/rust-after-2099",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "ts_after_2099"
+    },
+    {
+      "assertion": "2026-02-29 DOMAIN_RANGE",
+      "gate_a_evidence": "deferred",
+      "id": "V05-06/rust-bad-leap-day",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "ts_bad_leap_day"
+    },
+    {
+      "assertion": "before 2000 DOMAIN_RANGE",
+      "gate_a_evidence": "deferred",
+      "id": "V05-06/rust-before-2000",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "ts_before_2000"
+    },
+    {
+      "assertion": "timezone offset DOMAIN_RANGE",
+      "gate_a_evidence": "deferred",
+      "id": "V05-06/rust-offset",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "ts_offset"
+    },
+    {
+      "assertion": "second 60 DOMAIN_RANGE",
+      "gate_a_evidence": "deferred",
+      "id": "V05-06/rust-second-60",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "ts_second_60"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "gate_a_evidence": "reference",
+      "id": "V05-06/second-60",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v05-invalid#second-60"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "gate_a_evidence": "reference",
+      "id": "V05-07/exponent",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v05-invalid#exponent"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "gate_a_evidence": "reference",
+      "id": "V05-07/fraction",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v05-invalid#fraction"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "gate_a_evidence": "reference",
+      "id": "V05-07/negative",
+      "kind": "H",
+      "production_gate": "B/C",
+      "tags": [],
+      "target": "v05-invalid#negative"
+    },
+    {
+      "assertion": "exponent number FIELD_SHAPE",
+      "gate_a_evidence": "deferred",
+      "id": "V05-07/rust-exponent",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "num_exponent_shape"
+    },
+    {
+      "assertion": "fraction number FIELD_SHAPE",
+      "gate_a_evidence": "deferred",
+      "id": "V05-07/rust-fraction",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "num_fraction_shape"
+    },
+    {
+      "assertion": "negative number FIELD_SHAPE",
+      "gate_a_evidence": "deferred",
+      "id": "V05-07/rust-negative",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "num_negative_shape"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v06-xx-equivalent",
+      "gate_a_evidence": "reference",
+      "id": "V06-01",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [
+        "E02"
+      ],
+      "target": "v06-xx-equivalent"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v06-x-plus-malformed",
+      "gate_a_evidence": "reference",
+      "id": "V06-02",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [
+        "E02"
+      ],
+      "target": "v06-x-plus-malformed"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 3) for v06-x-plus-malformed-wrong-reason",
+      "gate_a_evidence": "reference",
+      "id": "V06-03",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [
+        "E02"
+      ],
+      "target": "v06-x-plus-malformed-wrong-reason"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 2) for v06-xxy",
+      "gate_a_evidence": "reference",
+      "id": "V06-04",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [
+        "E02"
+      ],
+      "target": "v06-xxy"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 2) for v06-yxx",
+      "gate_a_evidence": "reference",
+      "id": "V06-05",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [
+        "E02"
+      ],
+      "target": "v06-yxx"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 2) for v06-xxy-across-windows",
+      "gate_a_evidence": "reference",
+      "id": "V06-06",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [
+        "E02"
+      ],
+      "target": "v06-xxy-across-windows"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 2) for v06-yxx-across-windows",
+      "gate_a_evidence": "reference",
+      "id": "V06-07",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [
+        "E02"
+      ],
+      "target": "v06-yxx-across-windows"
+    },
+    {
+      "assertion": "XXY and YXX identical across segment boundaries at every position",
+      "gate_a_evidence": "deferred",
+      "id": "V06-08",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "xxy_yxx_segments"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 2) for v06-two-conflicts",
+      "gate_a_evidence": "reference",
+      "id": "V06-09",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v06-two-conflicts"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 3) for v07-reject-swapped-for-duplicate",
+      "gate_a_evidence": "reference",
+      "id": "V07-01",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v07-reject-swapped-for-duplicate"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 3) for v07-logical-content-only",
+      "gate_a_evidence": "reference",
+      "id": "V07-02",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v07-logical-content-only"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 3) for v07-extra-equivalent",
+      "gate_a_evidence": "reference",
+      "id": "V07-03",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v07-extra-equivalent"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 3) for v07-missing-equivalent",
+      "gate_a_evidence": "reference",
+      "id": "V07-04",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v07-missing-equivalent"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 3) for v07-logical-missing",
+      "gate_a_evidence": "reference",
+      "id": "V07-05",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v07-logical-missing"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 3) for v07-logical-unexpected",
+      "gate_a_evidence": "reference",
+      "id": "V07-06",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v07-logical-unexpected"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 3) for v07-equal-count-substitution",
+      "gate_a_evidence": "reference",
+      "id": "V07-07",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v07-equal-count-substitution"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 3) for v07-sorted-diagnostics",
+      "gate_a_evidence": "reference",
+      "id": "V07-08",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v07-sorted-diagnostics"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 3) for v07-raw-content-altered",
+      "gate_a_evidence": "reference",
+      "id": "V07-09",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v07-raw-content-altered"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v08-all-invalid-planned",
+      "gate_a_evidence": "reference",
+      "id": "V08-01",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v08-all-invalid-planned"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 3) for v08-invalid-wrong-reason",
+      "gate_a_evidence": "reference",
+      "id": "V08-02",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v08-invalid-wrong-reason"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 2) for v08-conflict-planned",
+      "gate_a_evidence": "reference",
+      "id": "V08-03",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v08-conflict-planned"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 3) for v08-conflict-planned-not-actual",
+      "gate_a_evidence": "reference",
+      "id": "V08-04",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v08-conflict-planned-not-actual"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 3) for v08-hash-mismatch-only",
+      "gate_a_evidence": "reference",
+      "id": "V08-05",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v08-hash-mismatch-only"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 2) for v08-conflict-plus-missing",
+      "gate_a_evidence": "reference",
+      "id": "V08-06",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v08-conflict-plus-missing"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 2) for v08-conflict-plus-hash",
+      "gate_a_evidence": "reference",
+      "id": "V08-07",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v08-conflict-plus-hash"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v08-08-cap-after-conflict",
+      "gate_a_evidence": "reference",
+      "id": "V08-08",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "recipe:v08-08-cap-after-conflict"
+    },
+    {
+      "assertion": "Reader I/O failure after conflict yields RE4(INPUT_IO; full, null)",
+      "gate_a_evidence": "deferred",
+      "id": "V08-09",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "io_after_conflict"
+    },
+    {
+      "assertion": "No status emitted before EOF",
+      "gate_a_evidence": "deferred",
+      "id": "V08-10",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "no_status_before_eof"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v09-start-1us-before",
+      "gate_a_evidence": "reference",
+      "id": "V09-01/before",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v09-start-1us-before"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v09-start-on-boundary",
+      "gate_a_evidence": "reference",
+      "id": "V09-01/on-boundary",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v09-start-on-boundary"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v09-worked-boundary",
+      "gate_a_evidence": "reference",
+      "id": "V09-02",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v09-worked-boundary"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v09-spans-boundary",
+      "gate_a_evidence": "reference",
+      "id": "V09-03",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v09-spans-boundary"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v10-worked-base",
+      "gate_a_evidence": "reference",
+      "id": "V10-01",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v10-worked-base"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v10-worked-loss",
+      "gate_a_evidence": "reference",
+      "id": "V10-02",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v10-worked-loss"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v10-weighted-loss",
+      "gate_a_evidence": "reference",
+      "id": "V10-03",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v10-weighted-loss"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v10-zero-sent",
+      "gate_a_evidence": "reference",
+      "id": "V10-04",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v10-zero-sent"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-0-all-null",
+      "gate_a_evidence": "reference",
+      "id": "V11-01/all-null",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v11-ranks-0-all-null"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-0-empty",
+      "gate_a_evidence": "reference",
+      "id": "V11-01/zero-observations",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v11-ranks-0-empty"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-1",
+      "gate_a_evidence": "reference",
+      "id": "V11-02",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v11-ranks-1"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-19",
+      "gate_a_evidence": "reference",
+      "id": "V11-03",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v11-ranks-19"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-20",
+      "gate_a_evidence": "reference",
+      "id": "V11-04",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v11-ranks-20"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-21",
+      "gate_a_evidence": "reference",
+      "id": "V11-05",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v11-ranks-21"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-99",
+      "gate_a_evidence": "reference",
+      "id": "V11-06",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v11-ranks-99"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-100",
+      "gate_a_evidence": "reference",
+      "id": "V11-07",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v11-ranks-100"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-101",
+      "gate_a_evidence": "reference",
+      "id": "V11-08",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v11-ranks-101"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v11-null-vs-zero",
+      "gate_a_evidence": "reference",
+      "id": "V11-09",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v11-null-vs-zero"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v11-repeated-samples",
+      "gate_a_evidence": "reference",
+      "id": "V11-10",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v11-repeated-samples"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v12-two-max",
+      "gate_a_evidence": "reference",
+      "id": "V12-01",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v12-two-max"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v12-three-max",
+      "gate_a_evidence": "reference",
+      "id": "V12-02",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v12-three-max"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v12-adjacent-2p53",
+      "gate_a_evidence": "reference",
+      "id": "V12-03",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v12-adjacent-2p53"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-0-empty",
+      "gate_a_evidence": "reference",
+      "id": "V13-01",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v11-ranks-0-empty"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v08-all-invalid-planned",
+      "gate_a_evidence": "reference",
+      "id": "V13-02",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v08-all-invalid-planned"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v13-expected-out-of-range",
+      "gate_a_evidence": "reference",
+      "id": "V13-03",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v13-expected-out-of-range"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 3) for v13-actual-out-of-range",
+      "gate_a_evidence": "reference",
+      "id": "V13-04",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v13-actual-out-of-range"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 2) for v13-out-of-range-conflict",
+      "gate_a_evidence": "reference",
+      "id": "V13-05",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v13-out-of-range-conflict"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v13-end-2099",
+      "gate_a_evidence": "reference",
+      "id": "V13-06",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v13-end-2099"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v13-start-2000",
+      "gate_a_evidence": "reference",
+      "id": "V13-07",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v13-start-2000"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v13-range-lower-endpoint",
+      "gate_a_evidence": "reference",
+      "id": "V13-08",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v13-range-lower-endpoint"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v13-range-upper-endpoint",
+      "gate_a_evidence": "reference",
+      "id": "V13-09",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v13-range-upper-endpoint"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v14-permuted",
+      "gate_a_evidence": "reference",
+      "id": "V14-01",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v14-permuted"
+    },
+    {
+      "assertion": "Same result across read and segment sizes",
+      "gate_a_evidence": "deferred",
+      "id": "V14-02",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "segments"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v14-nested-coarse",
+      "gate_a_evidence": "reference",
+      "id": "V14-03/coarse",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v14-nested-coarse"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v14-nested-fine",
+      "gate_a_evidence": "reference",
+      "id": "V14-03/fine",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v14-nested-fine"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v14-nested-repeated",
+      "gate_a_evidence": "reference",
+      "id": "V14-04",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v14-nested-repeated"
+    },
+    {
+      "assertion": "Property tests pass with recorded seeds",
+      "gate_a_evidence": "deferred",
+      "id": "V14-05",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "prop_invariants"
+    },
+    {
+      "assertion": "Harness mutant M01 caught with exact predicted outcome change",
+      "gate_a_evidence": "harness",
+      "id": "V15/M01",
+      "kind": "X",
+      "production_gate": "A",
+      "tags": [],
+      "target": "mutant:M01"
+    },
+    {
+      "assertion": "Harness mutant M02 caught with exact predicted outcome change",
+      "gate_a_evidence": "harness",
+      "id": "V15/M02",
+      "kind": "X",
+      "production_gate": "A",
+      "tags": [],
+      "target": "mutant:M02"
+    },
+    {
+      "assertion": "Harness mutant M03 caught with exact predicted outcome change",
+      "gate_a_evidence": "harness",
+      "id": "V15/M03",
+      "kind": "X",
+      "production_gate": "A",
+      "tags": [],
+      "target": "mutant:M03"
+    },
+    {
+      "assertion": "Harness mutant M04 caught with exact predicted outcome change",
+      "gate_a_evidence": "harness",
+      "id": "V15/M04",
+      "kind": "X",
+      "production_gate": "A",
+      "tags": [],
+      "target": "mutant:M04"
+    },
+    {
+      "assertion": "Go mutant M05 caught by exact field/byte assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M05",
+      "kind": "T",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "mutant_M05"
+    },
+    {
+      "assertion": "Go mutant M06 caught by exact field/byte assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M06",
+      "kind": "T",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "mutant_M06"
+    },
+    {
+      "assertion": "Rust mutant M07 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M07",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "mutant_M07"
+    },
+    {
+      "assertion": "Rust mutant M08 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M08",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "mutant_M08"
+    },
+    {
+      "assertion": "Rust mutant M09 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M09",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "mutant_M09"
+    },
+    {
+      "assertion": "Rust mutant M10 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M10",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "mutant_M10"
+    },
+    {
+      "assertion": "Rust mutant M11 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M11",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "mutant_M11"
+    },
+    {
+      "assertion": "Rust mutant M12 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M12",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "mutant_M12"
+    },
+    {
+      "assertion": "Rust mutant M13 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M13",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "mutant_M13"
+    },
+    {
+      "assertion": "Rust mutant M14 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M14",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "mutant_M14"
+    },
+    {
+      "assertion": "Rust mutant M15 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M15",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "mutant_M15"
+    },
+    {
+      "assertion": "Rust mutant M16 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M16",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "mutant_M16"
+    },
+    {
+      "assertion": "Rust mutant M17 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M17",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "mutant_M17"
+    },
+    {
+      "assertion": "Rust mutant M18 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M18",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "mutant_M18"
+    },
+    {
+      "assertion": "Rust mutant M19 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M19",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "mutant_M19"
+    },
+    {
+      "assertion": "Rust mutant M20 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M20",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "mutant_M20"
+    },
+    {
+      "assertion": "Rust mutant M21 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M21",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "mutant_M21"
+    },
+    {
+      "assertion": "Rust mutant M22 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M22",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "mutant_M22"
+    },
+    {
+      "assertion": "Rust mutant M23 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M23",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "mutant_M23"
+    },
+    {
+      "assertion": "Rust mutant M24 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M24",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "mutant_M24"
+    },
+    {
+      "assertion": "Rust mutant M25 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M25",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "mutant_M25"
+    },
+    {
+      "assertion": "Rust mutant M26 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M26",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "mutant_M26"
+    },
+    {
+      "assertion": "Rust mutant M27 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M27",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "mutant_M27"
+    },
+    {
+      "assertion": "Rust mutant M28 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M28",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "mutant_M28"
+    },
+    {
+      "assertion": "Rust mutant M29 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M29",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "mutant_M29"
+    },
+    {
+      "assertion": "Rust mutant M30 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M30",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "mutant_M30"
+    },
+    {
+      "assertion": "Rust mutant M31 caught by exact field assertion",
+      "gate_a_evidence": "deferred",
+      "id": "V15/M31",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "mutant_M31"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v04-content-65537",
+      "gate_a_evidence": "reference",
+      "id": "V16-01",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [
+        "E03"
+      ],
+      "target": "v04-content-65537"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v16-row-depth-32-33",
+      "gate_a_evidence": "reference",
+      "id": "V16-02/depth-32",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [
+        "E03"
+      ],
+      "target": "v16-row-depth-32-33#depth-32"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v16-row-depth-32-33",
+      "gate_a_evidence": "reference",
+      "id": "V16-02/depth-33",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [
+        "E03"
+      ],
+      "target": "v16-row-depth-32-33#depth-33"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v16-03-100k-valid",
+      "gate_a_evidence": "reference",
+      "id": "V16-03",
+      "kind": "H",
+      "production_gate": "D",
+      "tags": [],
+      "target": "recipe:v16-03-100k-valid"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v16-04-100001-records",
+      "gate_a_evidence": "reference",
+      "id": "V16-04",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "recipe:v16-04-100001-records"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v16-05-extra-lf",
+      "gate_a_evidence": "reference",
+      "id": "V16-05/extra-lf",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "recipe:v16-05-extra-lf"
+    },
+    {
+      "assertion": "100000 records with single final LF: normal EOF, full hash, no cap error",
+      "gate_a_evidence": "deferred",
+      "id": "V16-05/framing",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "final_lf_is_not_a_record"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v16-05-final-lf-result",
+      "gate_a_evidence": "reference",
+      "id": "V16-05/result",
+      "kind": "H",
+      "production_gate": "D",
+      "tags": [],
+      "target": "recipe:v16-05-final-lf-result"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v16-06-input-256mib",
+      "gate_a_evidence": "reference",
+      "id": "V16-06",
+      "kind": "H",
+      "production_gate": "D",
+      "tags": [
+        "E03"
+      ],
+      "target": "recipe:v16-06-input-256mib"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v16-07-input-256mib-plus-1",
+      "gate_a_evidence": "reference",
+      "id": "V16-07",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "recipe:v16-07-input-256mib-plus-1"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v16-08-manifest-128mib",
+      "gate_a_evidence": "reference",
+      "id": "V16-08",
+      "kind": "H",
+      "production_gate": "D",
+      "tags": [],
+      "target": "recipe:v16-08-manifest-128mib"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v16-09-manifest-128mib-plus-1",
+      "gate_a_evidence": "reference",
+      "id": "V16-09",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "recipe:v16-09-manifest-128mib-plus-1"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v16-10-attempts-100001",
+      "gate_a_evidence": "reference",
+      "id": "V16-10",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "recipe:v16-10-attempts-100001"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v16-11-logical-100001",
+      "gate_a_evidence": "reference",
+      "id": "V16-11",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "recipe:v16-11-logical-100001"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v16-12-escaped-attempts-100001",
+      "gate_a_evidence": "reference",
+      "id": "V16-12",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "recipe:v16-12-escaped-attempts-100001"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v16-13-logical-num-attempts-100001",
+      "gate_a_evidence": "reference",
+      "id": "V16-13",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "recipe:v16-13-logical-num-attempts-100001"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v16-14-windows-100000",
+      "gate_a_evidence": "reference",
+      "id": "V16-14",
+      "kind": "H",
+      "production_gate": "D",
+      "tags": [],
+      "target": "recipe:v16-14-windows-100000"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v16-windows-100001",
+      "gate_a_evidence": "reference",
+      "id": "V16-15",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v16-windows-100001"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v16-manifest-depth33-then-syntax",
+      "gate_a_evidence": "reference",
+      "id": "V16-16",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v16-manifest-depth33-then-syntax"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v16-manifest-syntax-then-depth33",
+      "gate_a_evidence": "reference",
+      "id": "V16-17",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v16-manifest-syntax-then-depth33"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v16-manifest-surrogate-then-depth33",
+      "gate_a_evidence": "reference",
+      "id": "V16-18",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v16-manifest-surrogate-then-depth33"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v16-manifest-depth32-unknown",
+      "gate_a_evidence": "reference",
+      "id": "V16-19",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v16-manifest-depth32-unknown"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v16-manifest-malformed-in-cap",
+      "gate_a_evidence": "reference",
+      "id": "V16-20",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v16-manifest-malformed-in-cap"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v16-21-missing-input",
+      "gate_a_evidence": "reference",
+      "id": "V16-21/input-missing",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "recipe:v16-21-missing-input"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v16-21-missing-manifest",
+      "gate_a_evidence": "reference",
+      "id": "V16-21/manifest-missing",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "recipe:v16-21-missing-manifest"
+    },
+    {
+      "assertion": "Partway manifest read error yields RE4(MANIFEST_IO; null, null)",
+      "gate_a_evidence": "deferred",
+      "id": "V16-22",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "manifest_read_fails_partway"
+    },
+    {
+      "assertion": "Partway input read error yields RE4(INPUT_IO; full, null)",
+      "gate_a_evidence": "deferred",
+      "id": "V16-23",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "input_read_fails_partway"
+    },
+    {
+      "assertion": "Zero read calls after cap-proving byte at read sizes 1 and 65536",
+      "gate_a_evidence": "deferred",
+      "id": "V16-24",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "no_read_after_cap"
+    },
+    {
+      "assertion": "Checked i128 overflow yields typed ARITHMETIC_ERROR, exit 4, both hashes kept",
+      "gate_a_evidence": "deferred",
+      "id": "V16-25",
+      "kind": "R",
+      "production_gate": "C",
+      "tags": [],
+      "test_name": "accumulator_overflow"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for v16-26-stdout-closed-pipe",
+      "gate_a_evidence": "stub",
+      "id": "V16-26",
+      "kind": "N",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v16-26-stdout-closed-pipe"
+    },
+    {
+      "assertion": "cli_non_result exit 4 sanitized stderr for v16-27-stdout-closes-midway",
+      "gate_a_evidence": "stub",
+      "id": "V16-27",
+      "kind": "N",
+      "production_gate": "D",
+      "tags": [],
+      "target": "recipe:v16-27-stdout-closes-midway"
+    },
+    {
+      "assertion": "make versions, lint, test, build exit 0 and match pinned versions",
+      "gate_a_evidence": "deferred",
+      "id": "V17-01",
+      "kind": "O",
+      "production_gate": "B,C,D",
+      "tags": []
+    },
+    {
+      "assertion": "Clean offline checkout builds, tests, and lints with no network",
+      "gate_a_evidence": "deferred",
+      "id": "V17-02",
+      "kind": "O",
+      "production_gate": "B,D",
+      "tags": []
+    },
+    {
+      "assertion": "Learning notes cover all required M1 topics",
+      "gate_a_evidence": "deferred",
+      "id": "V17-03",
+      "kind": "O",
+      "production_gate": "D",
+      "tags": []
+    },
+    {
+      "assertion": "Owner defect exercise completed (failing case, explanation, fix, new test)",
+      "gate_a_evidence": "deferred",
+      "id": "V17-04",
+      "kind": "O",
+      "production_gate": "D",
+      "tags": []
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-01-duplicate",
+      "gate_a_evidence": "reference",
+      "id": "V18-01/duplicate",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-01-duplicate"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-01-escaped-duplicate",
+      "gate_a_evidence": "reference",
+      "id": "V18-01/escaped-duplicate",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-01-escaped-duplicate"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-01-missing",
+      "gate_a_evidence": "reference",
+      "id": "V18-01/missing",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-01-missing"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-01-unknown",
+      "gate_a_evidence": "reference",
+      "id": "V18-01/unknown",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-01-unknown"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-02-att-missing",
+      "gate_a_evidence": "reference",
+      "id": "V18-02/attempt-missing",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-02-att-missing"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-02-att-unknown",
+      "gate_a_evidence": "reference",
+      "id": "V18-02/attempt-unknown",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-02-att-unknown"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-02-bc-ingested-at",
+      "gate_a_evidence": "reference",
+      "id": "V18-02/business_content-ingested_at",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-02-bc-ingested-at"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-02-bc-missing",
+      "gate_a_evidence": "reference",
+      "id": "V18-02/business_content-missing",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-02-bc-missing"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-02-bc-unknown",
+      "gate_a_evidence": "reference",
+      "id": "V18-02/business_content-unknown",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-02-bc-unknown"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-02-gc-missing",
+      "gate_a_evidence": "reference",
+      "id": "V18-02/generator_config-missing",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-02-gc-missing"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-02-gc-unknown",
+      "gate_a_evidence": "reference",
+      "id": "V18-02/generator_config-unknown",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-02-gc-unknown"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-02-log-missing",
+      "gate_a_evidence": "reference",
+      "id": "V18-02/logical-missing",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-02-log-missing"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-02-log-unknown",
+      "gate_a_evidence": "reference",
+      "id": "V18-02/logical-unknown",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-02-log-unknown"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-03-unknown-profile",
+      "gate_a_evidence": "reference",
+      "id": "V18-03/unknown-profile",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-03-unknown-profile"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-03-version-1-0",
+      "gate_a_evidence": "reference",
+      "id": "V18-03/version-1.0",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-03-version-1-0"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-03-version-2",
+      "gate_a_evidence": "reference",
+      "id": "V18-03/version-2",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-03-version-2"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-03-version-string-1",
+      "gate_a_evidence": "reference",
+      "id": "V18-03/version-string-1",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-03-version-string-1"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-04-curated-nonnull-base_time",
+      "gate_a_evidence": "reference",
+      "id": "V18-04/curated-nonnull-base_time",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-04-curated-nonnull-base_time"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-04-curated-nonnull-generator_config",
+      "gate_a_evidence": "reference",
+      "id": "V18-04/curated-nonnull-generator_config",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-04-curated-nonnull-generator_config"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-04-curated-nonnull-generator_version",
+      "gate_a_evidence": "reference",
+      "id": "V18-04/curated-nonnull-generator_version",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-04-curated-nonnull-generator_version"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-04-curated-nonnull-seed",
+      "gate_a_evidence": "reference",
+      "id": "V18-04/curated-nonnull-seed",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-04-curated-nonnull-seed"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-04-normal-null-base_time",
+      "gate_a_evidence": "reference",
+      "id": "V18-04/normal-null-base_time",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-04-normal-null-base_time"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-04-normal-null-generator_config",
+      "gate_a_evidence": "reference",
+      "id": "V18-04/normal-null-generator_config",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-04-normal-null-generator_config"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-04-normal-null-generator_version",
+      "gate_a_evidence": "reference",
+      "id": "V18-04/normal-null-generator_version",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-04-normal-null-generator_version"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-04-normal-null-seed",
+      "gate_a_evidence": "reference",
+      "id": "V18-04/normal-null-seed",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-04-normal-null-seed"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-04-null-elsewhere",
+      "gate_a_evidence": "reference",
+      "id": "V18-04/null-elsewhere",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-04-null-elsewhere"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-05-empty",
+      "gate_a_evidence": "reference",
+      "id": "V18-05/empty",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-05-empty"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-05-leading-zero",
+      "gate_a_evidence": "reference",
+      "id": "V18-05/leading-zero",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-05-leading-zero"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-05-negative",
+      "gate_a_evidence": "reference",
+      "id": "V18-05/negative",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-05-negative"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-05-number",
+      "gate_a_evidence": "reference",
+      "id": "V18-05/number",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-05-number"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-05-over-bound",
+      "gate_a_evidence": "reference",
+      "id": "V18-05/over-bound",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-05-over-bound"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-05-plus",
+      "gate_a_evidence": "reference",
+      "id": "V18-05/plus",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-05-plus"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-06-bad-identifier",
+      "gate_a_evidence": "reference",
+      "id": "V18-06/bad-identifier",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-06-bad-identifier"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-06-bad-timestamp",
+      "gate_a_evidence": "reference",
+      "id": "V18-06/bad-timestamp",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-06-bad-timestamp"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-06-hash-63",
+      "gate_a_evidence": "reference",
+      "id": "V18-06/hash-63",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-06-hash-63"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-06-uppercase-hash",
+      "gate_a_evidence": "reference",
+      "id": "V18-06/uppercase-hash",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-06-uppercase-hash"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-06-wrong-mode",
+      "gate_a_evidence": "reference",
+      "id": "V18-06/wrong-mode",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-06-wrong-mode"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-07-end-unaligned",
+      "gate_a_evidence": "reference",
+      "id": "V18-07/end-unaligned",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-07-end-unaligned"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-07-outside-range",
+      "gate_a_evidence": "reference",
+      "id": "V18-07/outside-range",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-07-outside-range"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-07-reversed",
+      "gate_a_evidence": "reference",
+      "id": "V18-07/reversed",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-07-reversed"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-07-start-eq-end",
+      "gate_a_evidence": "reference",
+      "id": "V18-07/start-eq-end",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-07-start-eq-end"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-07-start-unaligned",
+      "gate_a_evidence": "reference",
+      "id": "V18-07/start-unaligned",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-07-start-unaligned"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-08-item-id-mismatch",
+      "gate_a_evidence": "reference",
+      "id": "V18-08/item-id-mismatch",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-08-item-id-mismatch"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-08-other-dataset",
+      "gate_a_evidence": "reference",
+      "id": "V18-08/other-dataset",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-08-other-dataset"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-08-wrong-event-id",
+      "gate_a_evidence": "reference",
+      "id": "V18-08/wrong-event-id",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-08-wrong-event-id"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-08-wrong-payload-hash",
+      "gate_a_evidence": "reference",
+      "id": "V18-08/wrong-payload-hash",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-08-wrong-payload-hash"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-09-duplicate-id",
+      "gate_a_evidence": "reference",
+      "id": "V18-09/duplicate-id",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-09-duplicate-id"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-09-lost-gt-sent",
+      "gate_a_evidence": "reference",
+      "id": "V18-09/lost-gt-sent",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-09-lost-gt-sent"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-09-start-at-end",
+      "gate_a_evidence": "reference",
+      "id": "V18-09/start-at-end",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-09-start-at-end"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-09-start-before-range",
+      "gate_a_evidence": "reference",
+      "id": "V18-09/start-before-range",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-09-start-before-range"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-10-duplicate",
+      "gate_a_evidence": "reference",
+      "id": "V18-10/duplicate",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-10-duplicate"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-10-gap",
+      "gate_a_evidence": "reference",
+      "id": "V18-10/gap",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-10-gap"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-10-not-starting-at-0",
+      "gate_a_evidence": "reference",
+      "id": "V18-10/not-starting-at-0",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-10-not-starting-at-0"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-11-conflict-with-logical",
+      "gate_a_evidence": "reference",
+      "id": "V18-11/conflict-with-logical",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-11-conflict-with-logical"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-11-conflict-with-valid",
+      "gate_a_evidence": "reference",
+      "id": "V18-11/conflict-with-valid",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-11-conflict-with-valid"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-11-duplicate-before-valid",
+      "gate_a_evidence": "reference",
+      "id": "V18-11/duplicate-before-valid",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-11-duplicate-before-valid"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-11-invalid-with-id",
+      "gate_a_evidence": "reference",
+      "id": "V18-11/invalid-with-id",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-11-invalid-with-id"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-11-invalid-without-reason",
+      "gate_a_evidence": "reference",
+      "id": "V18-11/invalid-without-reason",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-11-invalid-without-reason"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-11-logical-without-valid",
+      "gate_a_evidence": "reference",
+      "id": "V18-11/logical-without-valid",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-11-logical-without-valid"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-11-lone-conflict",
+      "gate_a_evidence": "reference",
+      "id": "V18-11/lone-conflict",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-11-lone-conflict"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-11-two-valid",
+      "gate_a_evidence": "reference",
+      "id": "V18-11/two-valid",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-11-two-valid"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-11-valid-with-reason",
+      "gate_a_evidence": "reference",
+      "id": "V18-11/valid-with-reason",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-11-valid-with-reason"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-11-valid-without-logical",
+      "gate_a_evidence": "reference",
+      "id": "V18-11/valid-without-logical",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-11-valid-without-logical"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-12-planned-duplicate",
+      "gate_a_evidence": "reference",
+      "id": "V18-12/planned-duplicate",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-12-planned-duplicate"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-12-product-over-100000",
+      "gate_a_evidence": "reference",
+      "id": "V18-12/product-over-100000",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-12-product-over-100000"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-counts",
+      "gate_a_evidence": "reference",
+      "id": "V18-12/wrong-counts",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-12-wrong-counts"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-domain",
+      "gate_a_evidence": "reference",
+      "id": "V18-12/wrong-domain",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-12-wrong-domain"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-interval",
+      "gate_a_evidence": "reference",
+      "id": "V18-12/wrong-interval",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-12-wrong-interval"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-node-id",
+      "gate_a_evidence": "reference",
+      "id": "V18-12/wrong-node-id",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-12-wrong-node-id"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-region",
+      "gate_a_evidence": "reference",
+      "id": "V18-12/wrong-region",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-12-wrong-region"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-sequence",
+      "gate_a_evidence": "reference",
+      "id": "V18-12/wrong-sequence",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-12-wrong-sequence"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-time",
+      "gate_a_evidence": "reference",
+      "id": "V18-12/wrong-time",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-12-wrong-time"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-13-array-root",
+      "gate_a_evidence": "reference",
+      "id": "V18-13/array-root",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-13-array-root"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-13-bom",
+      "gate_a_evidence": "reference",
+      "id": "V18-13/bom",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-13-bom"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-13-invalid-utf8",
+      "gate_a_evidence": "reference",
+      "id": "V18-13/invalid-utf8",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-13-invalid-utf8"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-13-lone-surrogate",
+      "gate_a_evidence": "reference",
+      "id": "V18-13/lone-surrogate",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-13-lone-surrogate"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-13-nan",
+      "gate_a_evidence": "reference",
+      "id": "V18-13/nan",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-13-nan"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-13-trailing-bytes",
+      "gate_a_evidence": "reference",
+      "id": "V18-13/trailing-bytes",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-13-trailing-bytes"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 0) for v18-14-accepted-reordered-curated",
+      "gate_a_evidence": "reference",
+      "id": "V18-14",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v18-14-accepted-reordered-curated"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 3) for v07-logical-content-only",
+      "gate_a_evidence": "reference",
+      "id": "V18-15",
+      "kind": "H",
+      "production_gate": "C",
+      "tags": [],
+      "target": "v07-logical-content-only"
+    },
+    {
+      "assertion": "Zero input opens across every rejected manifest in frozen set",
+      "gate_a_evidence": "deferred",
+      "id": "V18-16",
+      "kind": "R",
+      "production_gate": "B",
+      "tags": [],
+      "test_name": "manifest_rejection_never_opens_input"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-17-logical-null",
+      "gate_a_evidence": "reference",
+      "id": "V18-17/null",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-17-logical-null"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-17-logical-number",
+      "gate_a_evidence": "reference",
+      "id": "V18-17/number",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-17-logical-number"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-17-logical-object",
+      "gate_a_evidence": "reference",
+      "id": "V18-17/object",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-17-logical-object"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-18-attempts-null",
+      "gate_a_evidence": "reference",
+      "id": "V18-18/null",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-18-attempts-null"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-18-attempts-number",
+      "gate_a_evidence": "reference",
+      "id": "V18-18/number",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-18-attempts-number"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-18-attempts-object",
+      "gate_a_evidence": "reference",
+      "id": "V18-18/object",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-18-attempts-object"
+    },
+    {
+      "assertion": "oracle.py matches expected result (exit 4) for v18-19-orphan-duplicate",
+      "gate_a_evidence": "reference",
+      "id": "V18-19",
+      "kind": "H",
+      "production_gate": "B",
+      "tags": [],
+      "target": "v18-19-orphan-duplicate"
+    }
+  ],
+  "version": 1
+}
