@@ -553,5 +553,105 @@ class TestCoverageAndEntryPoints(unittest.TestCase):
                 self.assertNotIn('"results"', combined, f"{target}: ran cases!")
 
 
+class TestGA01CallerSurvival(unittest.TestCase):
+    """GA01 regression: timeout, memory, and scratch breaches kill only owned
+    descendants, never the calling process, parent, or unrelated pgrp siblings.
+    """
+
+    def _run_isolated_breach(self, scenario: str) -> dict:
+        with tempfile.TemporaryDirectory() as tmp:
+            driver = f"""
+import json, os, subprocess, sys, tempfile, time
+sys.path.insert(0, {HARNESS_DIR!r})
+import run as hr
+
+# Unrelated sibling sharing the caller's process group (stands in for Make / shell)
+sib = subprocess.Popen([sys.executable, '-I', '-B', '-c', 'import time; time.sleep(10)'])
+time.sleep(0.05)
+
+scratch = os.path.join({tmp!r}, 'breach_scratch')
+os.makedirs(scratch, exist_ok=True)
+gc_pid_file = os.path.join({tmp!r}, 'gc.pid')
+
+if {scenario!r} == 'timeout':
+    cmd = [sys.executable, '-I', '-B', '-c',
+           f"import os, subprocess, sys, time; gc=subprocess.Popen([sys.executable,'-I','-B','-c','import time; time.sleep(10)']); open({{gc_pid_file!r}},'w').write(str(gc.pid)); time.sleep(10)"]
+    kwargs = dict(timeout_s=0.35, cleanup_on_breach=[scratch])
+elif {scenario!r} == 'memory':
+    self_rss = hr.pid_rss_bytes(os.getpid())
+    cmd = [sys.executable, '-I', '-B', '-c',
+           f"import subprocess, sys, time; gc=subprocess.Popen([sys.executable,'-I','-B','-c','import time; b=bytearray(64*1024*1024); b[::4096]=bytes([1])*(len(b)//4096); time.sleep(10)']); open({{gc_pid_file!r}},'w').write(str(gc.pid)); time.sleep(10)"]
+    kwargs = dict(memory_limit=self_rss + 32*1024*1024, timeout_s=5.0, cleanup_on_breach=[scratch])
+else:
+    grow_path = os.path.join(scratch, 'grow.bin')
+    cmd = [sys.executable, '-I', '-B', '-c',
+           f"import subprocess, sys, time; gc=subprocess.Popen([sys.executable,'-I','-B','-c','import time; time.sleep(10)']); open({{gc_pid_file!r}},'w').write(str(gc.pid)); f=open({{grow_path!r}},'wb'); [ (f.write(b'x'*(512*1024)), f.flush(), time.sleep(0.02)) for _ in range(100) ]"]
+    kwargs = dict(scratch_limit=2*1024*1024, timeout_s=5.0, cleanup_on_breach=[scratch])
+
+st = hr.run_monitored_command(
+    cmd,
+    stdout_path=os.path.join({tmp!r}, 'out'),
+    stderr_path=os.path.join({tmp!r}, 'err'),
+    scratch_dirs=[scratch],
+    poll_interval_s=0.02,
+    include_self_rss=True,
+    **kwargs,
+)
+time.sleep(0.2)
+gc_alive = False
+if os.path.exists(gc_pid_file):
+    gc_pid = int(open(gc_pid_file).read().strip())
+    try:
+        os.kill(gc_pid, 0)
+        gc_alive = (hr.pid_start_time(gc_pid) is not None)
+    except OSError:
+        gc_alive = False
+sib_alive = (sib.poll() is None)
+sib.terminate()
+sib.wait(timeout=3)
+print(json.dumps({{
+    'breach_stage': st['breach_stage'],
+    'sib_alive': sib_alive,
+    'gc_alive': gc_alive,
+    'scratch_exists': os.path.exists(scratch),
+    'terminated_by_signal': st['terminated_by_signal'],
+}}))
+"""
+            proc = subprocess.Popen(
+                [PY, "-I", "-B", "-c", driver],
+                start_new_session=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            out, err = proc.communicate(timeout=15)
+            self.assertEqual(proc.returncode, 0, f"{scenario}: rc={proc.returncode} err={err}")
+            return json.loads(out.strip().splitlines()[-1])
+
+    def test_timeout_preserves_caller_and_kills_owned_tree(self) -> None:
+        res = self._run_isolated_breach("timeout")
+        self.assertEqual(res["breach_stage"], "PROCESS")
+        self.assertTrue(res["sib_alive"], res)
+        self.assertFalse(res["gc_alive"], res)
+        self.assertTrue(res["terminated_by_signal"], res)
+        self.assertFalse(res["scratch_exists"], res)
+
+    def test_memory_breach_preserves_caller_kills_tree_and_cleans_scratch(self) -> None:
+        if harness_run._LIBPROC is None:
+            self.skipTest("libproc unavailable")
+        res = self._run_isolated_breach("memory")
+        self.assertEqual(res["breach_stage"], "RESOURCE_BUDGET")
+        self.assertTrue(res["sib_alive"], res)
+        self.assertFalse(res["gc_alive"], res)
+        self.assertFalse(res["scratch_exists"], res)
+
+    def test_scratch_breach_preserves_caller_kills_tree_and_cleans_scratch(self) -> None:
+        res = self._run_isolated_breach("scratch")
+        self.assertEqual(res["breach_stage"], "RESOURCE_BUDGET")
+        self.assertTrue(res["sib_alive"], res)
+        self.assertFalse(res["gc_alive"], res)
+        self.assertFalse(res["scratch_exists"], res)
+
+
 if __name__ == "__main__":
     unittest.main()

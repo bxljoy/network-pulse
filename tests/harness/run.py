@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import tempfile
@@ -69,6 +70,13 @@ class HarnessRejection(Exception):
 
 # --- macOS libproc RSS monitor (works inside sandbox where `ps` is blocked) ---
 
+_PROC_PIDTBSDINFO = 3
+_PROC_PIDTBSDINFO_SIZE = 136
+_PBI_PPID_OFFSET = 16
+_PBI_PGID_OFFSET = 100
+_PBI_START_TVSEC_OFFSET = 120
+_PBI_START_TVUSEC_OFFSET = 128
+
 _PROC_PIDTASKINFO = 4
 _PROC_PGRP_ONLY = 2
 
@@ -121,45 +129,105 @@ def pid_rss_bytes(pid: int) -> int:
     return int(info.pti_resident_size)
 
 
-def collect_descendant_pids(root_pid: int, pgid: int | None = None) -> set[int]:
-    """Collect root_pid, all recursive children, and any process in pgid."""
-    if _LIBPROC is None:
-        return set()
+def pid_bsdinfo(pid: int) -> tuple[int, int, int, int] | None:
+    """Return (ppid, pgid, start_tvsec, start_tvusec) for pid, or None if unavailable."""
+    if _LIBPROC is None or pid <= 0:
+        return None
+    buf = (ctypes.c_uint8 * _PROC_PIDTBSDINFO_SIZE)()
+    ret = _LIBPROC.proc_pidinfo(pid, _PROC_PIDTBSDINFO, 0, buf, _PROC_PIDTBSDINFO_SIZE)
+    if ret != _PROC_PIDTBSDINFO_SIZE:
+        return None
+    raw = bytes(buf)
+    ppid = struct.unpack_from("<I", raw, _PBI_PPID_OFFSET)[0]
+    pgid = struct.unpack_from("<I", raw, _PBI_PGID_OFFSET)[0]
+    sec = struct.unpack_from("<Q", raw, _PBI_START_TVSEC_OFFSET)[0]
+    usec = struct.unpack_from("<Q", raw, _PBI_START_TVUSEC_OFFSET)[0]
+    return (int(ppid), int(pgid), int(sec), int(usec))
+
+
+def pid_start_time(pid: int) -> tuple[int, int] | None:
+    info = pid_bsdinfo(pid)
+    if info is None:
+        return None
+    return (info[2], info[3])
+
+
+def _ancestor_and_self_pids() -> set[int]:
+    """Return self, parent, and ancestor PIDs up to PID 1 (never signal these)."""
+    protected = {os.getpid(), os.getppid()}
+    cur = os.getppid()
+    for _ in range(64):
+        if cur <= 1:
+            break
+        info = pid_bsdinfo(cur)
+        if info is None:
+            break
+        ppid = info[0]
+        if ppid <= 0 or ppid in protected:
+            break
+        protected.add(ppid)
+        cur = ppid
+    return protected
+
+
+def collect_owned_descendants(child_root_pid: int, owned_pgid: int) -> dict[int, tuple[int, int]]:
+    """Collect ONLY the owned child session (started with start_new_session=True)
+    and its verified recursive descendants, mapped to (start_tvsec, start_tvusec).
+
+    Never inspects or returns the caller's PID, parent, or caller's process group.
+    """
+    if _LIBPROC is None or child_root_pid <= 0:
+        return {}
+    caller_pgrp = os.getpgrp()
+    protected = _ancestor_and_self_pids()
     seen: set[int] = set()
-    stack = [root_pid]
+    stack = [child_root_pid]
     buf = (ctypes.c_int * 4096)()
     while stack:
         cur = stack.pop()
-        if cur <= 0 or cur in seen:
+        if cur <= 0 or cur in seen or cur in protected:
             continue
         seen.add(cur)
         # proc_listchildpids returns PID count (not byte count).
         count = _LIBPROC.proc_listchildpids(cur, buf, ctypes.sizeof(buf))
         for i in range(max(count, 0)):
             cp = int(buf[i])
-            if cp > 0 and cp not in seen:
+            if cp > 0 and cp not in seen and cp not in protected:
                 stack.append(cp)
-    if pgid is not None and pgid > 0:
-        # proc_listpids returns byte count.
-        nbytes = _LIBPROC.proc_listpids(_PROC_PGRP_ONLY, pgid, buf, ctypes.sizeof(buf))
+    if owned_pgid > 0 and owned_pgid != caller_pgrp and owned_pgid not in protected:
+        # proc_listpids returns byte count; owned_pgid belongs solely to child session.
+        nbytes = _LIBPROC.proc_listpids(_PROC_PGRP_ONLY, owned_pgid, buf, ctypes.sizeof(buf))
         for i in range(max(nbytes // ctypes.sizeof(ctypes.c_int), 0)):
             cp = int(buf[i])
-            if cp > 0:
+            if cp > 0 and cp not in protected:
                 seen.add(cp)
-    return seen
+    verified: dict[int, tuple[int, int]] = {}
+    for p in seen:
+        st = pid_start_time(p)
+        if st is not None:
+            verified[p] = st
+    return verified
 
 
-def tree_rss_bytes(root_pids: list[int], pgids: list[int] | None = None) -> tuple[int, set[int]]:
-    """Return (sum_rss_bytes, discovered_pids) across harness and all live descendants."""
+def measure_rss_scope(
+    owned_pids: set[int],
+    include_self_rss: bool = True,
+    extra_measure_pids: list[int] | None = None,
+) -> int:
+    """Measure RSS strictly over owned child descendants plus self / named orchestrators.
+
+    Measurement scope is strictly separate from termination scope.
+    """
     if _LIBPROC is None:
-        return 0, set()
-    all_pids: set[int] = set()
-    pg_list = pgids or []
-    for idx, rp in enumerate(root_pids):
-        pg = pg_list[idx] if idx < len(pg_list) else None
-        all_pids.update(collect_descendant_pids(rp, pg))
-    total = sum(pid_rss_bytes(p) for p in all_pids)
-    return total, all_pids
+        return 0
+    scope: set[int] = set(owned_pids)
+    if include_self_rss:
+        scope.add(os.getpid())
+    if extra_measure_pids:
+        for ep in extra_measure_pids:
+            if ep > 0:
+                scope.add(ep)
+    return sum(pid_rss_bytes(p) for p in scope)
 
 
 def dir_logical_bytes(paths: list[str]) -> int:
@@ -220,31 +288,47 @@ def free_disk_bytes(path: str) -> int:
     return st.f_bavail * st.f_frsize
 
 
-def _kill_group_and_pids(pgid: int | None, pids: set[int]) -> None:
-    if pgid is not None and pgid > 0:
+def _kill_owned_tree(owned_pgid: int, owned_pid_starts: dict[int, tuple[int, int]]) -> None:
+    """Terminate ONLY the owned child session and verified descendant PIDs.
+
+    Refuses to signal self, parent, any ancestor, the caller's process group,
+    or any PID whose start time no longer matches (PID reuse guard).
+    """
+    caller_pgrp = os.getpgrp()
+    protected = _ancestor_and_self_pids()
+    safe_pgid = owned_pgid if (owned_pgid > 0 and owned_pgid != caller_pgrp and owned_pgid not in protected) else 0
+
+    def _verified_targets() -> list[int]:
+        targets: list[int] = []
+        for p, start_ts in owned_pid_starts.items():
+            if p <= 0 or p in protected:
+                continue
+            cur_ts = pid_start_time(p)
+            if cur_ts is not None and cur_ts == start_ts:
+                targets.append(p)
+        return targets
+
+    if safe_pgid:
         try:
-            os.killpg(pgid, signal.SIGTERM)
+            os.killpg(safe_pgid, signal.SIGTERM)
         except OSError:
             pass
-    me = os.getpid()
-    for p in pids:
-        if p > 0 and p != me:
-            try:
-                os.kill(p, signal.SIGTERM)
-            except OSError:
-                pass
+    for p in _verified_targets():
+        try:
+            os.kill(p, signal.SIGTERM)
+        except OSError:
+            pass
     time.sleep(0.15)
-    if pgid is not None and pgid > 0:
+    if safe_pgid:
         try:
-            os.killpg(pgid, signal.SIGKILL)
+            os.killpg(safe_pgid, signal.SIGKILL)
         except OSError:
             pass
-    for p in pids:
-        if p > 0 and p != me:
-            try:
-                os.kill(p, signal.SIGKILL)
-            except OSError:
-                pass
+    for p in _verified_targets():
+        try:
+            os.kill(p, signal.SIGKILL)
+        except OSError:
+            pass
 
 
 def _parse_time_file(path: str) -> tuple[int | None, float | None]:
@@ -347,7 +431,7 @@ def run_monitored_command(
     peak_scratch = dir_logical_bytes(scratch_dirs)
     breach_stage: str | None = None
     breach_detail = ""
-    discovered_pids: set[int] = set()
+    discovered_owned: dict[int, tuple[int, int]] = {}
     proc: subprocess.Popen[bytes] | None = None
 
     try:
@@ -385,12 +469,14 @@ def run_monitored_command(
             reader_thread = threading.Thread(target=_midway_reader, daemon=True)
             reader_thread.start()
 
-        pgid = proc.pid
+        owned_pgid = proc.pid
+        assert owned_pgid != os.getpgrp(), "child must run in its own session"
         while True:
-            roots = [os.getpid(), proc.pid] if include_self_rss else [proc.pid]
-            pgs = [os.getpgrp(), pgid] if include_self_rss else [pgid]
-            cur_rss, pids = tree_rss_bytes(roots, pgs)
-            discovered_pids.update(pids)
+            # Termination scope: ONLY the owned child session and its verified descendants.
+            owned_now = collect_owned_descendants(proc.pid, owned_pgid)
+            discovered_owned.update(owned_now)
+            # Measurement scope: owned descendants plus self (never caller's process group).
+            cur_rss = measure_rss_scope(set(owned_now.keys()), include_self_rss=include_self_rss)
             if cur_rss > peak_rss:
                 peak_rss = cur_rss
 
@@ -401,12 +487,12 @@ def run_monitored_command(
             if cur_rss > memory_limit:
                 breach_stage = "RESOURCE_BUDGET"
                 breach_detail = f"memory {cur_rss} > limit {memory_limit}"
-                _kill_group_and_pids(pgid, discovered_pids)
+                _kill_owned_tree(owned_pgid, discovered_owned)
                 break
             if cur_scratch > scratch_limit:
                 breach_stage = "RESOURCE_BUDGET"
                 breach_detail = f"scratch {cur_scratch} > limit {scratch_limit}"
-                _kill_group_and_pids(pgid, discovered_pids)
+                _kill_owned_tree(owned_pgid, discovered_owned)
                 break
 
             if stdout_path is not None and pipe_mode is None:
@@ -414,7 +500,7 @@ def run_monitored_command(
                     if os.lstat(stdout_path).st_size > stdout_cap:
                         breach_stage = "PROCESS"
                         breach_detail = f"stdout exceeded cap {stdout_cap}"
-                        _kill_group_and_pids(pgid, discovered_pids)
+                        _kill_owned_tree(owned_pgid, discovered_owned)
                         break
                 except OSError:
                     pass
@@ -423,7 +509,7 @@ def run_monitored_command(
                 if os.lstat(stderr_path).st_size > stderr_cap:
                     breach_stage = "PROCESS"
                     breach_detail = f"stderr exceeded cap {stderr_cap}"
-                    _kill_group_and_pids(pgid, discovered_pids)
+                    _kill_owned_tree(owned_pgid, discovered_owned)
                     break
             except OSError:
                 pass
@@ -431,7 +517,7 @@ def run_monitored_command(
             if (time.monotonic() - t0) > timeout_s:
                 breach_stage = "PROCESS"
                 breach_detail = f"timeout after {timeout_s}s"
-                _kill_group_and_pids(pgid, discovered_pids)
+                _kill_owned_tree(owned_pgid, discovered_owned)
                 break
 
             if proc.poll() is not None:
@@ -487,7 +573,7 @@ def run_monitored_command(
             except OSError:
                 pass
 
-    if breach_stage == "RESOURCE_BUDGET" and cleanup_on_breach:
+    if breach_stage is not None and cleanup_on_breach:
         _remove_scratch_paths(cleanup_on_breach)
 
     # /usr/bin/time -l reports 128+sig when a child is terminated by a signal.
