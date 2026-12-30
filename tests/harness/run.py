@@ -2004,6 +2004,8 @@ REQUIRED_COVERAGE_IDS: tuple[str, ...] = (
     "V18-13/nan",
     "V18-13/trailing-bytes",
     "V18-14",
+    "V18-14/attempts-out-of-order",
+    "V18-14/property-order-whitespace",
     "V18-15",
     "V18-16",
     "V18-17/null",
@@ -2013,7 +2015,180 @@ REQUIRED_COVERAGE_IDS: tuple[str, ...] = (
     "V18-18/number",
     "V18-18/object",
     "V18-19",
+    "V18-GA02/array",
+    "V18-GA02/object",
 )
+
+
+def _load_makefile_targets(repo_root: str) -> set[str]:
+    mk = os.path.join(repo_root, "Makefile")
+    if not os.path.isfile(mk):
+        return set()
+    targets: set[str] = set()
+    with open(mk, "r", encoding="utf-8", errors="replace") as f:
+        for line in f:
+            m = re.match(r"^([A-Za-z0-9_.-]+):", line)
+            if m and not line.startswith("."):
+                targets.add(m.group(1))
+    return targets
+
+
+def _entry_point_targets_tested(repo_root: str) -> set[str]:
+    """Inspect test_harness.py AST for executable targets tested in entry-point test."""
+    import ast
+
+    th = os.path.join(repo_root, "tests", "harness", "test_harness.py")
+    if not os.path.isfile(th):
+        return set()
+    with open(th, "r", encoding="utf-8") as f:
+        tree = ast.parse(f.read(), filename=th)
+    tested: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name == "test_entry_points_missing_root_and_unlisted_file":
+            for sub in ast.walk(node):
+                if isinstance(sub, ast.Constant) and isinstance(sub.value, str):
+                    if sub.value in ("verify-approved", "verify", "verify-limits", "mutants"):
+                        tested.add(sub.value)
+    return tested
+
+
+def _validate_coverage_target(
+    repo_root: str,
+    entry: dict[str, Any],
+    recipe_fps: dict[str, Any],
+    recipe_names: set[str],
+    mutant_map: dict[str, dict[str, Any]],
+    mk_targets: set[str],
+    tested_entry_targets: set[str],
+) -> list[str]:
+    """Validate target existence, label slot integrity, and expected verdict match."""
+    eid = entry["id"]
+    kind = entry["kind"]
+    target = entry.get("target", "")
+    verdict = entry.get("expected_verdict")
+    errs: list[str] = []
+    if not target:
+        return [f"{eid}: missing target"]
+
+    if target.startswith("recipe:"):
+        rname = target.split(":", 1)[1]
+        if not rname:
+            return [f"{eid}: empty recipe target"]
+        case_json = os.path.join(repo_root, "tests", "fixtures", "curated", rname, "case.json")
+        if entry.get("definition_only") is True:
+            if not os.path.isfile(case_json):
+                return [f"{eid}: definition-only recipe target missing case.json: {rname}"]
+            with open(case_json, "rb") as f:
+                c = json.loads(f.read().decode("utf-8"))
+            if c.get("mode") != "generator_output":
+                return [f"{eid}: definition-only target {rname} is not generator_output"]
+            return []
+        if rname not in recipe_names:
+            errs.append(f"{eid}: unknown recipe {rname!r} (not in recipes.py)")
+        if rname not in recipe_fps:
+            errs.append(f"{eid}: recipe {rname!r} missing from RECIPE_FINGERPRINTS.json")
+        if not os.path.isfile(case_json):
+            errs.append(f"{eid}: recipe {rname!r} missing case.json")
+        else:
+            with open(case_json, "rb") as f:
+                c = json.loads(f.read().decode("utf-8"))
+            if c.get("recipe") != rname:
+                errs.append(f"{eid}: case.json recipe mismatch for {rname!r}")
+        return errs
+
+    if target.startswith("entry:"):
+        parts = target.split(":")
+        if len(parts) != 3 or parts[1] not in ("missing-root", "unlisted-file"):
+            return [f"{eid}: malformed entry target {target!r}"]
+        ep_kind, mk_target = parts[1], parts[2]
+        if mk_target not in mk_targets:
+            errs.append(f"{eid}: Makefile missing target {mk_target!r}")
+        if mk_target not in tested_entry_targets:
+            errs.append(f"{eid}: entry-point test does not assert target {mk_target!r}")
+        exp_rej = "SETUP" if ep_kind == "missing-root" else "FINGERPRINT"
+        if not isinstance(verdict, dict) or verdict.get("rejection") != exp_rej:
+            errs.append(f"{eid}: entry target expected_verdict.rejection must be {exp_rej!r}")
+        return errs
+
+    if target.startswith("mutant:"):
+        mid = target.split(":", 1)[1]
+        if mid not in mutant_map:
+            return [f"{eid}: unknown harness mutant {mid!r}"]
+        ment = mutant_map[mid]
+        patch_p = os.path.join(repo_root, ment["patch"])
+        if not os.path.isfile(patch_p):
+            errs.append(f"{eid}: missing mutant patch {ment['patch']!r}")
+        if not isinstance(verdict, dict) or verdict.get("correct") != ment["correct_value"] or verdict.get("mutated") != ment["mutated_value"]:
+            errs.append(f"{eid}: mutant expected_verdict does not match map.json")
+        return errs
+
+    if target.startswith("docs/") and "#" in target:
+        doc_rel, anchor = target.split("#", 1)
+        doc_p = os.path.join(repo_root, doc_rel)
+        if not os.path.isfile(doc_p):
+            return [f"{eid}: missing doc target {doc_rel!r}"]
+        with open(doc_p, "r", encoding="utf-8", errors="replace") as f:
+            txt = f.read()
+        if f'id="{anchor}"' not in txt and f"id='{anchor}'" not in txt:
+            errs.append(f"{eid}: missing anchor {anchor!r} in {doc_rel!r}")
+        return errs
+
+    # Case (and optional #label) resolution with slot + verdict verification
+    if "#" in target:
+        case_rel, label = target.split("#", 1)
+    else:
+        case_rel, label = target, None
+    case_dir: str | None = None
+    for base in ("tests/fixtures/curated", "tests/fixtures/controls"):
+        cand = os.path.join(repo_root, base, case_rel)
+        if os.path.isfile(os.path.join(cand, "case.json")):
+            case_dir = cand
+            break
+    if case_dir is None:
+        return [f"{eid}: unresolved case target {target!r}"]
+
+    with open(os.path.join(case_dir, "case.json"), "rb") as f:
+        c = json.loads(f.read().decode("utf-8"))
+
+    if kind == "X":
+        if not isinstance(verdict, dict) or verdict.get("rejection") != c.get("expected_rejection"):
+            errs.append(f"{eid}: X expected_verdict.rejection mismatch for {case_rel!r}")
+        return errs
+
+    if kind == "H":
+        if not isinstance(verdict, dict):
+            return [f"{eid}: H row missing expected_verdict"]
+        exp_path = os.path.join(case_dir, c["files"]["expected"])
+        if not os.path.isfile(exp_path):
+            return [f"{eid}: missing expected.json for {case_rel!r}"]
+        with open(exp_path, "rb") as f:
+            exp = json.loads(f.read().decode("utf-8"))
+        if verdict.get("exit") != int(c["expected_exit"]):
+            errs.append(f"{eid}: expected_verdict.exit {verdict.get('exit')!r} != case exit {c.get('expected_exit')!r}")
+        if verdict.get("status") != exp.get("status"):
+            errs.append(f"{eid}: expected_verdict.status {verdict.get('status')!r} != expected {exp.get('status')!r}")
+        if verdict.get("run_error_reason") != exp.get("run_error_reason"):
+            errs.append(f"{eid}: expected_verdict.run_error_reason mismatch")
+        if label is not None:
+            labels = c.get("labels", {})
+            if label not in labels:
+                return [*errs, f"{eid}: missing label {label!r} in {case_rel!r}"]
+            slot_idx = str(labels[label])
+            atts = ((exp.get("reconciliation") or {}).get("attempts") or [])
+            matched = [a for a in atts if a.get("delivery_index") == slot_idx]
+            if len(matched) != 1:
+                return [*errs, f"{eid}: label {label!r} slot {slot_idx!r} not uniquely present in expected attempts"]
+            actual_side = matched[0].get("actual") or {}
+            if "disposition" not in verdict or verdict.get("disposition") != actual_side.get("disposition"):
+                errs.append(f"{eid}: expected_verdict.disposition {verdict.get('disposition')!r} != slot {slot_idx} {actual_side.get('disposition')!r}")
+            if "reason" not in verdict or verdict.get("reason") != actual_side.get("reason"):
+                errs.append(f"{eid}: expected_verdict.reason {verdict.get('reason')!r} != slot {slot_idx} {actual_side.get('reason')!r}")
+        return errs
+
+    if label is not None:
+        if label not in c.get("labels", {}):
+            errs.append(f"{eid}: missing label {label!r} in {case_rel!r}")
+    return errs
 
 
 def check_coverage(repo_root: str, gate: str, coverage_path: str | None = None) -> tuple[bool, list[str], dict[str, int]]:
@@ -2028,6 +2203,23 @@ def check_coverage(repo_root: str, gate: str, coverage_path: str | None = None) 
     by_id: dict[str, dict[str, Any]] = {}
     errors: list[str] = []
     counts = {"total": 0, "reference": 0, "refgen": 0, "stub": 0, "harness": 0, "record": 0, "deferred": 0}
+
+    rfp_path = os.path.join(repo_root, "tests", "approved", "RECIPE_FINGERPRINTS.json")
+    recipe_fps: dict[str, Any] = {}
+    if os.path.isfile(rfp_path):
+        with open(rfp_path, "rb") as f:
+            recipe_fps = compare.parse_strict_json(f.read()).get("recipes", {})
+    import recipes as recipes_mod
+
+    recipe_names = set(recipes_mod.ESTIMATED_BYTES.keys())
+    mutant_map: dict[str, dict[str, Any]] = {}
+    mm_path = os.path.join(repo_root, "tests", "mutants", "harness", "map.json")
+    if os.path.isfile(mm_path):
+        with open(mm_path, "rb") as f:
+            for m in compare.parse_strict_json(f.read()).get("mutants", []):
+                mutant_map[m["id"]] = m
+    mk_targets = _load_makefile_targets(repo_root)
+    tested_entry_targets = _entry_point_targets_tested(repo_root)
 
     for entry in entries:
         eid = entry.get("id")
@@ -2054,6 +2246,8 @@ def check_coverage(repo_root: str, gate: str, coverage_path: str | None = None) 
             errors.append(f"{eid}: missing assertion")
         if not entry.get("production_gate"):
             errors.append(f"{eid}: missing production_gate")
+        if "parent_id" in entry and (not isinstance(entry["parent_id"], str) or not entry["parent_id"]):
+            errors.append(f"{eid}: invalid parent_id")
         if ev in counts:
             counts[ev] += 1
         else:
@@ -2063,29 +2257,22 @@ def check_coverage(repo_root: str, gate: str, coverage_path: str | None = None) 
         if kind == "H":
             if ev != "reference":
                 errors.append(f"{eid}: H row must have gate_a_evidence='reference'")
-            target = entry.get("target", "")
-            if not _resolve_case_or_label(repo_root, target):
-                errors.append(f"{eid}: unresolved H target {target!r}")
+            errors.extend(_validate_coverage_target(repo_root, entry, recipe_fps, recipe_names, mutant_map, mk_targets, tested_entry_targets))
         elif kind == "G":
             if entry.get("definition_only") is True:
                 if ev != "deferred":
                     errors.append(f"{eid}: definition-only G row must be 'deferred'")
-            else:
-                if ev != "refgen":
-                    errors.append(f"{eid}: G row must have gate_a_evidence='refgen'")
-                target = entry.get("target", "")
-                if not _resolve_case_or_label(repo_root, target):
-                    errors.append(f"{eid}: unresolved G target {target!r}")
+            elif ev != "refgen":
+                errors.append(f"{eid}: G row must have gate_a_evidence='refgen'")
+            errors.extend(_validate_coverage_target(repo_root, entry, recipe_fps, recipe_names, mutant_map, mk_targets, tested_entry_targets))
         elif kind == "N":
             if ev != "stub":
                 errors.append(f"{eid}: N row must have gate_a_evidence='stub'")
-            if not entry.get("target"):
-                errors.append(f"{eid}: N row missing target")
+            errors.extend(_validate_coverage_target(repo_root, entry, recipe_fps, recipe_names, mutant_map, mk_targets, tested_entry_targets))
         elif kind == "X":
             if ev != "harness":
                 errors.append(f"{eid}: X row must have gate_a_evidence='harness'")
-            if not entry.get("target"):
-                errors.append(f"{eid}: X row missing target")
+            errors.extend(_validate_coverage_target(repo_root, entry, recipe_fps, recipe_names, mutant_map, mk_targets, tested_entry_targets))
         elif kind in {"R", "T"}:
             if ev != "deferred":
                 errors.append(f"{eid}: {kind} row must be 'deferred' at Gate A")
@@ -2094,38 +2281,12 @@ def check_coverage(repo_root: str, gate: str, coverage_path: str | None = None) 
         elif kind == "O":
             if ev not in {"record", "deferred"}:
                 errors.append(f"{eid}: O row must have gate_a_evidence 'record' or 'deferred'")
-            if ev == "record" and not entry.get("target"):
-                errors.append(f"{eid}: recorded O row missing target")
+            if ev == "record":
+                errors.extend(_validate_coverage_target(repo_root, entry, recipe_fps, recipe_names, mutant_map, mk_targets, tested_entry_targets))
 
     if not REQUIRED_COVERAGE_IDS:
         errors.append("REQUIRED_COVERAGE_IDS is empty")
     return len(errors) == 0, errors, counts
-
-
-def _resolve_case_or_label(repo_root: str, target: str) -> bool:
-    if not target:
-        return False
-    if target.startswith("recipe:"):
-        return True
-    if target.startswith("entry:"):
-        return True
-    if "#" in target:
-        case_rel, label = target.split("#", 1)
-    else:
-        case_rel, label = target, None
-    for base in ("tests/fixtures/curated", "tests/fixtures/controls", "tests/fixtures/golden"):
-        case_json = os.path.join(repo_root, base, case_rel, "case.json")
-        if os.path.isfile(case_json):
-            if label is None:
-                return True
-            with open(case_json, "rb") as f:
-                c = json.loads(f.read().decode("utf-8"))
-            return label in c.get("labels", {})
-        if base == "tests/fixtures/golden" and os.path.isfile(os.path.join(repo_root, base, f"{case_rel}.manifest.json")):
-            return label is None
-    if os.path.isfile(os.path.join(repo_root, target)):
-        return label is None
-    return False
 
 
 # --- Case discovery & CLI ---

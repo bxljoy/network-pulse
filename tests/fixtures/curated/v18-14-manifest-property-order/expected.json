@@ -1,0 +1,83 @@
+{
+  "result_version": 1,
+  "dataset_id": "v18-14-proporder-v1",
+  "status": "complete",
+  "certified": true,
+  "snapshot": {
+    "manifest_sha256": "12b5a4ba277076686f462e77a2bcc3044ebc1adef842266366f14353057e8122",
+    "input_sha256": "fb2b1bf50ec8b0cbe034fe4500c49d014e79470fcad24434a50af1630eb3f44d"
+  },
+  "run_error_reason": null,
+  "reconciliation": {
+    "input_sha256_matched": true,
+    "attempt_counts": {
+      "total": "2",
+      "valid": "2",
+      "duplicate": "0",
+      "conflict": "0",
+      "invalid": "0"
+    },
+    "attempts": [
+      {
+        "delivery_index": "0",
+        "expected": {
+          "raw_line_sha256": "26e8a95c61ef20dcb3e66fee687dbe15ef52ff61278cf651673567b9ee21c4af",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "7cfea4dbb44ed6e53eca054c7aee5876d1f26c8a18ef7636ef8eb3ea05eb90e8"
+        },
+        "actual": {
+          "raw_line_sha256": "26e8a95c61ef20dcb3e66fee687dbe15ef52ff61278cf651673567b9ee21c4af",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "7cfea4dbb44ed6e53eca054c7aee5876d1f26c8a18ef7636ef8eb3ea05eb90e8"
+        },
+        "matched": true
+      },
+      {
+        "delivery_index": "1",
+        "expected": {
+          "raw_line_sha256": "4cec1a14d2fd478c20e4bfb7155c6d1c261c457505981d110cf6a19c2c4d055c",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "4cda453e1f1d87c7c26e392bcf3b763d8c87ff0b8673253b33c7d54c0db08fb1"
+        },
+        "actual": {
+          "raw_line_sha256": "4cec1a14d2fd478c20e4bfb7155c6d1c261c457505981d110cf6a19c2c4d055c",
+          "disposition": "VALID",
+          "reason": null,
+          "event_id": "4cda453e1f1d87c7c26e392bcf3b763d8c87ff0b8673253b33c7d54c0db08fb1"
+        },
+        "matched": true
+      }
+    ],
+    "missing_logical_ids": [],
+    "unexpected_logical_ids": [],
+    "logical_content_mismatches": [],
+    "out_of_range_logical_ids": [],
+    "conflicts": []
+  },
+  "aggregates": [
+    {
+      "window_start": "2026-01-01T12:00:00.000000Z",
+      "window_end": "2026-01-01T12:01:00.000000Z",
+      "coverage": "complete",
+      "observation_count": "2",
+      "bytes_sum": "200",
+      "packets_sent_sum": "20",
+      "packets_lost_sum": "2",
+      "packet_loss": {
+        "numerator": "2",
+        "denominator": "20"
+      },
+      "sample_count": "2",
+      "latency_sum_us": "20",
+      "latency_mean_us": {
+        "numerator": "20",
+        "denominator": "2"
+      },
+      "latency_p95_us": "10",
+      "latency_p99_us": "10"
+    }
+  ]
+}

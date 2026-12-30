@@ -1,0 +1,71 @@
+  {
+    "expected_attempts": [
+        {
+            "event_id": "7cfea4dbb44ed6e53eca054c7aee5876d1f26c8a18ef7636ef8eb3ea05eb90e8",
+            "expected_reason": null,
+            "expected_disposition": "VALID",
+            "raw_line_sha256": "26e8a95c61ef20dcb3e66fee687dbe15ef52ff61278cf651673567b9ee21c4af",
+            "delivery_index": "0"
+        },
+        {
+            "event_id": "4cda453e1f1d87c7c26e392bcf3b763d8c87ff0b8673253b33c7d54c0db08fb1",
+            "expected_reason": null,
+            "expected_disposition": "VALID",
+            "raw_line_sha256": "4cec1a14d2fd478c20e4bfb7155c6d1c261c457505981d110cf6a19c2c4d055c",
+            "delivery_index": "1"
+        }
+    ],
+    "expected_logical": [
+        {
+            "business_content": {
+                "latency_us": 10,
+                "packets_lost": 1,
+                "packets_sent": 10,
+                "bytes_delta": 100,
+                "network_domain": "core",
+                "region": "region-1",
+                "interval_us": 10000000,
+                "observed_at": "2026-01-01T12:00:20.000000Z",
+                "event_id": "4cda453e1f1d87c7c26e392bcf3b763d8c87ff0b8673253b33c7d54c0db08fb1",
+                "source_seq": 1,
+                "stream_id": "interval-v1",
+                "node_id": "node-A",
+                "dataset_id": "v18-14-proporder-v1",
+                "schema_version": 1
+            },
+            "payload_hash": "4618c36ca8792ba488cb2b1799329cfc8ad8450bfee9eba642ab6514ed3bacdc",
+            "event_id": "4cda453e1f1d87c7c26e392bcf3b763d8c87ff0b8673253b33c7d54c0db08fb1"
+        },
+        {
+            "business_content": {
+                "latency_us": 10,
+                "packets_lost": 1,
+                "packets_sent": 10,
+                "bytes_delta": 100,
+                "network_domain": "core",
+                "region": "region-1",
+                "interval_us": 10000000,
+                "observed_at": "2026-01-01T12:00:10.000000Z",
+                "event_id": "7cfea4dbb44ed6e53eca054c7aee5876d1f26c8a18ef7636ef8eb3ea05eb90e8",
+                "source_seq": 0,
+                "stream_id": "interval-v1",
+                "node_id": "node-A",
+                "dataset_id": "v18-14-proporder-v1",
+                "schema_version": 1
+            },
+            "payload_hash": "e892bdc2c9b258ec50624acf1f6ed7178a4181d8852337c8224a25126a5e0b22",
+            "event_id": "7cfea4dbb44ed6e53eca054c7aee5876d1f26c8a18ef7636ef8eb3ea05eb90e8"
+        }
+    ],
+    "window_end": "2026-01-01T12:01:00.000000Z",
+    "window_start": "2026-01-01T12:00:00.000000Z",
+    "window_us": "60000000",
+    "input_sha256": "fb2b1bf50ec8b0cbe034fe4500c49d014e79470fcad24434a50af1630eb3f44d",
+    "profile": "curated",
+    "generator_config": null,
+    "base_time": null,
+    "seed": null,
+    "generator_version": null,
+    "dataset_id": "v18-14-proporder-v1",
+    "manifest_version": 1
+}

@@ -501,6 +501,54 @@ class TestCoverageAndEntryPoints(unittest.TestCase):
             self.assertFalse(ok2)
             self.assertTrue(any("V18-10/gap" in e for e in errs2), errs2)
 
+    def test_coverage_rejects_bad_targets_slots_and_verdicts(self) -> None:
+        cov_path = os.path.join(REPO_ROOT, "tests", "approved", "COVERAGE.json")
+        with open(cov_path, "rb") as f:
+            orig_cov = json.loads(f.read().decode("utf-8"))
+
+        def mutate_and_check(mutator, expect_substr: str) -> None:
+            cov = json.loads(json.dumps(orig_cov))
+            mutator(cov["entries"])
+            with tempfile.TemporaryDirectory() as tmp:
+                p = os.path.join(tmp, "COVERAGE.json")
+                with open(p, "w", encoding="utf-8") as f:
+                    json.dump(cov, f)
+                ok, errs, _ = harness_run.check_coverage(REPO_ROOT, "A", p)
+                self.assertFalse(ok, f"expected failure containing {expect_substr!r}")
+                self.assertTrue(any(expect_substr in e for e in errs), errs)
+
+        def by_id(entries, eid):
+            return next(e for e in entries if e["id"] == eid)
+
+        # Nonexistent recipe target
+        mutate_and_check(lambda es: by_id(es, "V16-03").__setitem__("target", "recipe:does-not-exist"), "does-not-exist")
+        # Nonexistent entry target
+        mutate_and_check(lambda es: by_id(es, "V01-14/verify").__setitem__("target", "entry:missing-root:bogus"), "bogus")
+        # Nonexistent mutant target
+        mutate_and_check(lambda es: by_id(es, "V15/M01").__setitem__("target", "mutant:M99"), "M99")
+        # Wrong row reason verdict
+        mutate_and_check(lambda es: by_id(es, "V03-01")["expected_verdict"].__setitem__("reason", "FIELD_SHAPE"), "V03-01")
+        # Wrong status verdict
+        mutate_and_check(lambda es: by_id(es, "V01-08/golden-v1")["expected_verdict"].__setitem__("status", "incomplete"), "V01-08/golden-v1")
+        # Wrong X rejection verdict
+        mutate_and_check(lambda es: by_id(es, "V01-09")["expected_verdict"].__setitem__("rejection", "SETUP"), "V01-09")
+
+        # Incorrect label slot in a scratch repo copy (label points to delivery index 99)
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = os.path.join(tmp, "repo")
+            for sub in ("tests/approved", "tests/fixtures/curated", "tests/fixtures/controls", "tests/harness", "tests/mutants/harness", "docs/reviews/m1-impl"):
+                shutil.copytree(os.path.join(REPO_ROOT, sub), os.path.join(scratch, sub))
+            shutil.copy2(os.path.join(REPO_ROOT, "Makefile"), os.path.join(scratch, "Makefile"))
+            cj = os.path.join(scratch, "tests", "fixtures", "curated", "v03-json", "case.json")
+            with open(cj, "r", encoding="utf-8") as f:
+                c = json.load(f)
+            c["labels"]["bom"] = 99
+            with open(cj, "w", encoding="utf-8") as f:
+                json.dump(c, f)
+            ok, errs, _ = harness_run.check_coverage(scratch, "A")
+            self.assertFalse(ok)
+            self.assertTrue(any("slot '99'" in e or "slot" in e for e in errs), errs)
+
     def test_entry_points_missing_root_and_unlisted_file(self) -> None:
         # Build a scratch copy of the repo (with its own test root) so real files are never touched.
         with tempfile.TemporaryDirectory() as tmp:

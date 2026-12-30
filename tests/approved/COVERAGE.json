@@ -2,6 +2,11 @@
   "entries": [
     {
       "assertion": "oracle.py matches expected result (exit 4) for e01-01-product-100k-win",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "E01-01",
       "kind": "H",
@@ -11,6 +16,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for e01-01-product-few-win",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "E01-01/contrast",
       "kind": "H",
@@ -20,6 +30,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for e01-02-lost-gt-sent-100k-win",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "E01-02",
       "kind": "H",
@@ -29,6 +44,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for e01-02-lost-gt-sent-few-win",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "E01-02/contrast",
       "kind": "H",
@@ -38,6 +58,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for e01-03-interval-underflow-100k-win",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "E01-03",
       "kind": "H",
@@ -47,6 +72,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for e01-03-interval-underflow-few-win",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "E01-03/contrast",
       "kind": "H",
@@ -56,6 +86,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for e01-04-wrong-payload-hash-100k-win",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "E01-04",
       "kind": "H",
@@ -65,6 +100,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for e01-04-wrong-payload-hash-few-win",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "E01-04/contrast",
       "kind": "H",
@@ -74,6 +114,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for e01-05-invalid-with-id-100k-win",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "E01-05",
       "kind": "H",
@@ -83,6 +128,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for e01-05-invalid-with-id-few-win",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "E01-05/contrast",
       "kind": "H",
@@ -92,6 +142,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for e01-06-hash-63-100k-win",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "E01-06",
       "kind": "H",
@@ -101,6 +156,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for e01-07-node-count-0-100k-win",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "E01-07",
       "kind": "H",
@@ -110,6 +170,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for e01-08-unaligned-over-cap",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "E01-08",
       "kind": "H",
@@ -119,6 +184,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for e01-09-reversed-range",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "E01-09",
       "kind": "H",
@@ -309,6 +379,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 2) for v06-xxy",
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
       "gate_a_evidence": "reference",
       "id": "E05-04",
       "kind": "H",
@@ -381,6 +456,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for golden-v1",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V01-08/golden-v1",
       "kind": "H",
@@ -390,6 +470,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for golden-v2",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V01-08/golden-v2",
       "kind": "H",
@@ -399,6 +484,9 @@
     },
     {
       "assertion": "harness rejects pair-replaced at FINGERPRINT",
+      "expected_verdict": {
+        "rejection": "FINGERPRINT"
+      },
       "gate_a_evidence": "harness",
       "id": "V01-09",
       "kind": "X",
@@ -408,6 +496,9 @@
     },
     {
       "assertion": "harness rejects binding-altered at NAMESPACE_BINDING",
+      "expected_verdict": {
+        "rejection": "NAMESPACE_BINDING"
+      },
       "gate_a_evidence": "harness",
       "id": "V01-10",
       "kind": "X",
@@ -417,6 +508,9 @@
     },
     {
       "assertion": "harness rejects expected-altered at FINGERPRINT",
+      "expected_verdict": {
+        "rejection": "FINGERPRINT"
+      },
       "gate_a_evidence": "harness",
       "id": "V01-11",
       "kind": "X",
@@ -426,6 +520,9 @@
     },
     {
       "assertion": "harness rejects approval-altered at APPROVAL_ROOT",
+      "expected_verdict": {
+        "rejection": "APPROVAL_ROOT"
+      },
       "gate_a_evidence": "harness",
       "id": "V01-12",
       "kind": "X",
@@ -462,6 +559,9 @@
     },
     {
       "assertion": "make mutants without APPROVED_ROOT rejects at SETUP",
+      "expected_verdict": {
+        "rejection": "SETUP"
+      },
       "gate_a_evidence": "harness",
       "id": "V01-14/mutants",
       "kind": "X",
@@ -471,6 +571,9 @@
     },
     {
       "assertion": "make verify without APPROVED_ROOT rejects at SETUP",
+      "expected_verdict": {
+        "rejection": "SETUP"
+      },
       "gate_a_evidence": "harness",
       "id": "V01-14/verify",
       "kind": "X",
@@ -480,6 +583,9 @@
     },
     {
       "assertion": "make verify-approved without APPROVED_ROOT rejects at SETUP",
+      "expected_verdict": {
+        "rejection": "SETUP"
+      },
       "gate_a_evidence": "harness",
       "id": "V01-14/verify-approved",
       "kind": "X",
@@ -489,6 +595,9 @@
     },
     {
       "assertion": "make verify-limits without APPROVED_ROOT rejects at SETUP",
+      "expected_verdict": {
+        "rejection": "SETUP"
+      },
       "gate_a_evidence": "harness",
       "id": "V01-14/verify-limits",
       "kind": "X",
@@ -498,6 +607,9 @@
     },
     {
       "assertion": "make mutants with unlisted fixture rejects at FINGERPRINT",
+      "expected_verdict": {
+        "rejection": "FINGERPRINT"
+      },
       "gate_a_evidence": "harness",
       "id": "V01-15/mutants",
       "kind": "X",
@@ -507,6 +619,9 @@
     },
     {
       "assertion": "make verify with unlisted fixture rejects at FINGERPRINT",
+      "expected_verdict": {
+        "rejection": "FINGERPRINT"
+      },
       "gate_a_evidence": "harness",
       "id": "V01-15/verify",
       "kind": "X",
@@ -516,6 +631,9 @@
     },
     {
       "assertion": "make verify-approved with unlisted fixture rejects at FINGERPRINT",
+      "expected_verdict": {
+        "rejection": "FINGERPRINT"
+      },
       "gate_a_evidence": "harness",
       "id": "V01-15/verify-approved",
       "kind": "X",
@@ -525,6 +643,9 @@
     },
     {
       "assertion": "make verify-limits with unlisted fixture rejects at FINGERPRINT",
+      "expected_verdict": {
+        "rejection": "FINGERPRINT"
+      },
       "gate_a_evidence": "harness",
       "id": "V01-15/verify-limits",
       "kind": "X",
@@ -534,6 +655,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v02-01-vectors-ds001",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V02-01",
       "kind": "H",
@@ -552,6 +678,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v02-02-reordered-json",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V02-02",
       "kind": "H",
@@ -561,6 +692,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v02-03-ingested-at-differs",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V02-03",
       "kind": "H",
@@ -570,6 +706,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 2) for v02-04-payload-changed",
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
       "gate_a_evidence": "reference",
       "id": "V02-04",
       "kind": "H",
@@ -579,6 +720,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 2) for v02-05-timestamp-changed",
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
       "gate_a_evidence": "reference",
       "id": "V02-05",
       "kind": "H",
@@ -588,6 +734,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v02-06-old-id-new-tuple",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V02-06",
       "kind": "H",
@@ -597,6 +748,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-01",
       "kind": "H",
@@ -606,6 +764,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-02",
       "kind": "H",
@@ -615,6 +780,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-03",
       "kind": "H",
@@ -624,6 +796,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-04",
       "kind": "H",
@@ -633,6 +812,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-05",
       "kind": "H",
@@ -642,6 +828,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-06",
       "kind": "H",
@@ -651,6 +844,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-07",
       "kind": "H",
@@ -660,6 +860,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-08",
       "kind": "H",
@@ -669,6 +876,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-09",
       "kind": "H",
@@ -678,6 +892,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-10",
       "kind": "H",
@@ -687,6 +908,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-11",
       "kind": "H",
@@ -696,6 +924,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-12",
       "kind": "H",
@@ -705,6 +940,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-13",
       "kind": "H",
@@ -714,6 +956,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-json",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-14",
       "kind": "H",
@@ -723,6 +972,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-keys",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DUPLICATE_KEY",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-15",
       "kind": "H",
@@ -732,6 +988,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-keys",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DUPLICATE_KEY",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-16",
       "kind": "H",
@@ -741,6 +1004,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-keys",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DUPLICATE_KEY",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-17",
       "kind": "H",
@@ -750,6 +1020,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-18",
       "kind": "H",
@@ -759,6 +1036,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-19",
       "kind": "H",
@@ -768,6 +1052,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-20",
       "kind": "H",
@@ -777,6 +1068,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-21",
       "kind": "H",
@@ -786,6 +1084,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-22",
       "kind": "H",
@@ -795,6 +1100,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-23",
       "kind": "H",
@@ -804,6 +1116,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-24",
       "kind": "H",
@@ -813,6 +1132,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-25",
       "kind": "H",
@@ -822,6 +1148,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-26",
       "kind": "H",
@@ -831,6 +1164,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-27",
       "kind": "H",
@@ -840,6 +1180,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-28",
       "kind": "H",
@@ -849,6 +1196,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-29",
       "kind": "H",
@@ -858,6 +1212,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-30",
       "kind": "H",
@@ -867,6 +1228,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-31",
       "kind": "H",
@@ -876,6 +1244,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-32",
       "kind": "H",
@@ -885,6 +1260,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-shape",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-33",
       "kind": "H",
@@ -894,6 +1276,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-domain",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-34",
       "kind": "H",
@@ -903,6 +1292,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-domain",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-35",
       "kind": "H",
@@ -912,6 +1308,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-domain",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-36",
       "kind": "H",
@@ -921,6 +1324,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-domain",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-37",
       "kind": "H",
@@ -930,6 +1340,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-domain",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-38",
       "kind": "H",
@@ -939,6 +1356,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-identity",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "IDENTITY_MISMATCH",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-39",
       "kind": "H",
@@ -948,6 +1372,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-identity",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "IDENTITY_MISMATCH",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-40",
       "kind": "H",
@@ -957,6 +1388,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-identity",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "IDENTITY_MISMATCH",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-41",
       "kind": "H",
@@ -966,6 +1404,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-identity",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DATASET_MISMATCH",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-42",
       "kind": "H",
@@ -975,6 +1420,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-version",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-43",
       "kind": "H",
@@ -984,6 +1436,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "LINE_TOO_LARGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-50",
       "kind": "H",
@@ -993,6 +1452,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-51",
       "kind": "H",
@@ -1002,6 +1468,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-52",
       "kind": "H",
@@ -1011,6 +1484,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DUPLICATE_KEY",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-53",
       "kind": "H",
@@ -1020,6 +1500,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DUPLICATE_KEY",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-54",
       "kind": "H",
@@ -1029,6 +1516,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-55",
       "kind": "H",
@@ -1038,6 +1532,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-56",
       "kind": "H",
@@ -1047,6 +1548,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "SCHEMA_VERSION",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-57",
       "kind": "H",
@@ -1056,6 +1564,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-58",
       "kind": "H",
@@ -1065,6 +1580,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-59",
       "kind": "H",
@@ -1074,6 +1596,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-60",
       "kind": "H",
@@ -1083,6 +1612,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-61",
       "kind": "H",
@@ -1092,6 +1628,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-62",
       "kind": "H",
@@ -1101,6 +1644,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-63",
       "kind": "H",
@@ -1110,6 +1660,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v03-pairs",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "IDENTITY_MISMATCH",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V03-64",
       "kind": "H",
@@ -1119,6 +1676,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v04-crlf",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V04-01/crlf",
       "kind": "H",
@@ -1128,6 +1690,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v04-lf",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V04-01/lf",
       "kind": "H",
@@ -1137,6 +1704,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v04-no-final-lf",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V04-01/no-final-lf",
       "kind": "H",
@@ -1173,6 +1745,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v04-empty-file",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V04-02",
       "kind": "H",
@@ -1182,6 +1759,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v04-blank-line",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V04-03",
       "kind": "H",
@@ -1191,6 +1773,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v04-content-65536",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V04-04/65536",
       "kind": "H",
@@ -1200,6 +1787,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v04-65536-crlf",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V04-04/65536-crlf",
       "kind": "H",
@@ -1227,6 +1819,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v04-content-65537",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V04-05",
       "kind": "H",
@@ -1247,6 +1844,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v04-65536-cr-eof",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V04-06",
       "kind": "H",
@@ -1265,6 +1867,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v04-mid-line-cr",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V04-07",
       "kind": "H",
@@ -1283,6 +1890,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v04-cr-cr-lf",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V04-08",
       "kind": "H",
@@ -1301,6 +1913,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v04-oversize-then-valid",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V04-09",
       "kind": "H",
@@ -1310,6 +1927,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 3) for v04-lf-to-crlf-old-manifest",
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
       "gate_a_evidence": "reference",
       "id": "V04-10",
       "kind": "H",
@@ -1328,6 +1950,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v05-valid",
+      "expected_verdict": {
+        "disposition": "VALID",
+        "exit": 0,
+        "reason": null,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V05-01/above-2p53",
       "kind": "H",
@@ -1337,6 +1966,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v05-valid",
+      "expected_verdict": {
+        "disposition": "VALID",
+        "exit": 0,
+        "reason": null,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V05-01/i64-max",
       "kind": "H",
@@ -1364,6 +2000,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v05-valid",
+      "expected_verdict": {
+        "disposition": "VALID",
+        "exit": 0,
+        "reason": null,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V05-02",
       "kind": "H",
@@ -1382,6 +2025,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v05-earliest",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V05-03",
       "kind": "H",
@@ -1400,6 +2048,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v05-latest",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V05-04",
       "kind": "H",
@@ -1418,6 +2071,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V05-05/i64-max-plus-1",
       "kind": "H",
@@ -1427,6 +2087,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V05-05/interval-underflow",
       "kind": "H",
@@ -1436,6 +2103,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V05-05/lost-gt-sent",
       "kind": "H",
@@ -1472,6 +2146,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V05-06/after-2099",
       "kind": "H",
@@ -1481,6 +2162,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V05-06/bad-leap-day",
       "kind": "H",
@@ -1490,6 +2178,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V05-06/before-2000",
       "kind": "H",
@@ -1499,6 +2194,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V05-06/offset",
       "kind": "H",
@@ -1553,6 +2255,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "DOMAIN_RANGE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V05-06/second-60",
       "kind": "H",
@@ -1562,6 +2271,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V05-07/exponent",
       "kind": "H",
@@ -1571,6 +2287,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V05-07/fraction",
       "kind": "H",
@@ -1580,6 +2303,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v05-invalid",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V05-07/negative",
       "kind": "H",
@@ -1616,6 +2346,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v06-xx-equivalent",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V06-01",
       "kind": "H",
@@ -1627,6 +2362,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v06-x-plus-malformed",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V06-02",
       "kind": "H",
@@ -1638,6 +2378,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 3) for v06-x-plus-malformed-wrong-reason",
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
       "gate_a_evidence": "reference",
       "id": "V06-03",
       "kind": "H",
@@ -1649,6 +2394,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 2) for v06-xxy",
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
       "gate_a_evidence": "reference",
       "id": "V06-04",
       "kind": "H",
@@ -1660,6 +2410,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 2) for v06-yxx",
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
       "gate_a_evidence": "reference",
       "id": "V06-05",
       "kind": "H",
@@ -1671,6 +2426,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 2) for v06-xxy-across-windows",
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
       "gate_a_evidence": "reference",
       "id": "V06-06",
       "kind": "H",
@@ -1682,6 +2442,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 2) for v06-yxx-across-windows",
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
       "gate_a_evidence": "reference",
       "id": "V06-07",
       "kind": "H",
@@ -1702,6 +2467,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 2) for v06-two-conflicts",
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
       "gate_a_evidence": "reference",
       "id": "V06-09",
       "kind": "H",
@@ -1711,6 +2481,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 3) for v07-reject-swapped-for-duplicate",
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
       "gate_a_evidence": "reference",
       "id": "V07-01",
       "kind": "H",
@@ -1720,6 +2495,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 3) for v07-logical-content-only",
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
       "gate_a_evidence": "reference",
       "id": "V07-02",
       "kind": "H",
@@ -1729,6 +2509,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 3) for v07-extra-equivalent",
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
       "gate_a_evidence": "reference",
       "id": "V07-03",
       "kind": "H",
@@ -1738,6 +2523,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 3) for v07-missing-equivalent",
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
       "gate_a_evidence": "reference",
       "id": "V07-04",
       "kind": "H",
@@ -1747,6 +2537,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 3) for v07-logical-missing",
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
       "gate_a_evidence": "reference",
       "id": "V07-05",
       "kind": "H",
@@ -1756,6 +2551,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 3) for v07-logical-unexpected",
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
       "gate_a_evidence": "reference",
       "id": "V07-06",
       "kind": "H",
@@ -1765,6 +2565,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 3) for v07-equal-count-substitution",
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
       "gate_a_evidence": "reference",
       "id": "V07-07",
       "kind": "H",
@@ -1774,6 +2579,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 3) for v07-sorted-diagnostics",
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
       "gate_a_evidence": "reference",
       "id": "V07-08",
       "kind": "H",
@@ -1783,6 +2593,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 3) for v07-raw-content-altered",
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
       "gate_a_evidence": "reference",
       "id": "V07-09",
       "kind": "H",
@@ -1792,6 +2607,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v08-all-invalid-planned",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V08-01",
       "kind": "H",
@@ -1801,6 +2621,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 3) for v08-invalid-wrong-reason",
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
       "gate_a_evidence": "reference",
       "id": "V08-02",
       "kind": "H",
@@ -1810,6 +2635,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 2) for v08-conflict-planned",
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
       "gate_a_evidence": "reference",
       "id": "V08-03",
       "kind": "H",
@@ -1819,6 +2649,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 3) for v08-conflict-planned-not-actual",
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
       "gate_a_evidence": "reference",
       "id": "V08-04",
       "kind": "H",
@@ -1828,6 +2663,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 3) for v08-hash-mismatch-only",
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
       "gate_a_evidence": "reference",
       "id": "V08-05",
       "kind": "H",
@@ -1837,6 +2677,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 2) for v08-conflict-plus-missing",
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
       "gate_a_evidence": "reference",
       "id": "V08-06",
       "kind": "H",
@@ -1846,6 +2691,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 2) for v08-conflict-plus-hash",
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
       "gate_a_evidence": "reference",
       "id": "V08-07",
       "kind": "H",
@@ -1882,6 +2732,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v09-start-1us-before",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V09-01/before",
       "kind": "H",
@@ -1891,6 +2746,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v09-start-on-boundary",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V09-01/on-boundary",
       "kind": "H",
@@ -1900,6 +2760,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v09-worked-boundary",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V09-02",
       "kind": "H",
@@ -1909,6 +2774,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v09-spans-boundary",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V09-03",
       "kind": "H",
@@ -1918,6 +2788,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v10-worked-base",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V10-01",
       "kind": "H",
@@ -1927,6 +2802,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v10-worked-loss",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V10-02",
       "kind": "H",
@@ -1936,6 +2816,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v10-weighted-loss",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V10-03",
       "kind": "H",
@@ -1945,6 +2830,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v10-zero-sent",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V10-04",
       "kind": "H",
@@ -1954,6 +2844,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-0-all-null",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V11-01/all-null",
       "kind": "H",
@@ -1963,6 +2858,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-0-empty",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V11-01/zero-observations",
       "kind": "H",
@@ -1972,6 +2872,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-1",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V11-02",
       "kind": "H",
@@ -1981,6 +2886,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-19",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V11-03",
       "kind": "H",
@@ -1990,6 +2900,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-20",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V11-04",
       "kind": "H",
@@ -1999,6 +2914,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-21",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V11-05",
       "kind": "H",
@@ -2008,6 +2928,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-99",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V11-06",
       "kind": "H",
@@ -2017,6 +2942,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-100",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V11-07",
       "kind": "H",
@@ -2026,6 +2956,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-101",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V11-08",
       "kind": "H",
@@ -2035,6 +2970,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v11-null-vs-zero",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V11-09",
       "kind": "H",
@@ -2044,6 +2984,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v11-repeated-samples",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V11-10",
       "kind": "H",
@@ -2053,6 +2998,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v12-two-max",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V12-01",
       "kind": "H",
@@ -2062,6 +3012,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v12-three-max",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V12-02",
       "kind": "H",
@@ -2071,6 +3026,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v12-adjacent-2p53",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V12-03",
       "kind": "H",
@@ -2080,6 +3040,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v11-ranks-0-empty",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V13-01",
       "kind": "H",
@@ -2089,6 +3054,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v08-all-invalid-planned",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V13-02",
       "kind": "H",
@@ -2098,6 +3068,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v13-expected-out-of-range",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V13-03",
       "kind": "H",
@@ -2107,6 +3082,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 3) for v13-actual-out-of-range",
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
       "gate_a_evidence": "reference",
       "id": "V13-04",
       "kind": "H",
@@ -2116,6 +3096,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 2) for v13-out-of-range-conflict",
+      "expected_verdict": {
+        "exit": 2,
+        "run_error_reason": null,
+        "status": "conflicted"
+      },
       "gate_a_evidence": "reference",
       "id": "V13-05",
       "kind": "H",
@@ -2125,6 +3110,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v13-end-2099",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V13-06",
       "kind": "H",
@@ -2134,6 +3124,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v13-start-2000",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V13-07",
       "kind": "H",
@@ -2143,6 +3138,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v13-range-lower-endpoint",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V13-08",
       "kind": "H",
@@ -2152,6 +3152,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v13-range-upper-endpoint",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V13-09",
       "kind": "H",
@@ -2161,6 +3166,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v14-permuted",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V14-01",
       "kind": "H",
@@ -2179,6 +3189,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v14-nested-coarse",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V14-03/coarse",
       "kind": "H",
@@ -2188,6 +3203,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v14-nested-fine",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V14-03/fine",
       "kind": "H",
@@ -2197,6 +3217,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v14-nested-repeated",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V14-04",
       "kind": "H",
@@ -2215,6 +3240,10 @@
     },
     {
       "assertion": "Harness mutant M01 caught with exact predicted outcome change",
+      "expected_verdict": {
+        "correct": "rejected:FINGERPRINT",
+        "mutated": "accepted"
+      },
       "gate_a_evidence": "harness",
       "id": "V15/M01",
       "kind": "X",
@@ -2224,6 +3253,10 @@
     },
     {
       "assertion": "Harness mutant M02 caught with exact predicted outcome change",
+      "expected_verdict": {
+        "correct": "rejected:NAMESPACE_BINDING",
+        "mutated": "accepted"
+      },
       "gate_a_evidence": "harness",
       "id": "V15/M02",
       "kind": "X",
@@ -2233,6 +3266,10 @@
     },
     {
       "assertion": "Harness mutant M03 caught with exact predicted outcome change",
+      "expected_verdict": {
+        "correct": "rejected:APPROVAL_ROOT",
+        "mutated": "accepted"
+      },
       "gate_a_evidence": "harness",
       "id": "V15/M03",
       "kind": "X",
@@ -2242,6 +3279,10 @@
     },
     {
       "assertion": "Harness mutant M04 caught with exact predicted outcome change",
+      "expected_verdict": {
+        "correct": "rejected:RESULT_MISMATCH",
+        "mutated": "accepted"
+      },
       "gate_a_evidence": "harness",
       "id": "V15/M04",
       "kind": "X",
@@ -2494,6 +3535,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v04-content-65537",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-01",
       "kind": "H",
@@ -2505,6 +3551,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v16-row-depth-32-33",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "FIELD_SHAPE",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-02/depth-32",
       "kind": "H",
@@ -2516,6 +3569,13 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v16-row-depth-32-33",
+      "expected_verdict": {
+        "disposition": "INVALID",
+        "exit": 0,
+        "reason": "INVALID_JSON",
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-02/depth-33",
       "kind": "H",
@@ -2655,6 +3715,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v16-windows-100001",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-15",
       "kind": "H",
@@ -2664,6 +3729,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v16-manifest-depth33-then-syntax",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-16",
       "kind": "H",
@@ -2673,6 +3743,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v16-manifest-syntax-then-depth33",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-17",
       "kind": "H",
@@ -2682,6 +3757,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v16-manifest-surrogate-then-depth33",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-18",
       "kind": "H",
@@ -2691,6 +3771,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v16-manifest-depth32-unknown",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-19",
       "kind": "H",
@@ -2700,6 +3785,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v16-manifest-malformed-in-cap",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V16-20",
       "kind": "H",
@@ -2813,6 +3903,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-01-duplicate",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-01/duplicate",
       "kind": "H",
@@ -2822,6 +3917,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-01-escaped-duplicate",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-01/escaped-duplicate",
       "kind": "H",
@@ -2831,6 +3931,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-01-missing",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-01/missing",
       "kind": "H",
@@ -2840,6 +3945,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-01-unknown",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-01/unknown",
       "kind": "H",
@@ -2849,6 +3959,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-02-att-missing",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-02/attempt-missing",
       "kind": "H",
@@ -2858,6 +3973,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-02-att-unknown",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-02/attempt-unknown",
       "kind": "H",
@@ -2867,6 +3987,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-02-bc-ingested-at",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-02/business_content-ingested_at",
       "kind": "H",
@@ -2876,6 +4001,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-02-bc-missing",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-02/business_content-missing",
       "kind": "H",
@@ -2885,6 +4015,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-02-bc-unknown",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-02/business_content-unknown",
       "kind": "H",
@@ -2894,6 +4029,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-02-gc-missing",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-02/generator_config-missing",
       "kind": "H",
@@ -2903,6 +4043,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-02-gc-unknown",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-02/generator_config-unknown",
       "kind": "H",
@@ -2912,6 +4057,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-02-log-missing",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-02/logical-missing",
       "kind": "H",
@@ -2921,6 +4071,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-02-log-unknown",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-02/logical-unknown",
       "kind": "H",
@@ -2930,6 +4085,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-03-unknown-profile",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-03/unknown-profile",
       "kind": "H",
@@ -2939,6 +4099,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-03-version-1-0",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-03/version-1.0",
       "kind": "H",
@@ -2948,6 +4113,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-03-version-2",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-03/version-2",
       "kind": "H",
@@ -2957,6 +4127,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-03-version-string-1",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-03/version-string-1",
       "kind": "H",
@@ -2966,6 +4141,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-04-curated-nonnull-base_time",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-04/curated-nonnull-base_time",
       "kind": "H",
@@ -2975,6 +4155,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-04-curated-nonnull-generator_config",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-04/curated-nonnull-generator_config",
       "kind": "H",
@@ -2984,6 +4169,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-04-curated-nonnull-generator_version",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-04/curated-nonnull-generator_version",
       "kind": "H",
@@ -2993,6 +4183,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-04-curated-nonnull-seed",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-04/curated-nonnull-seed",
       "kind": "H",
@@ -3002,6 +4197,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-04-normal-null-base_time",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-04/normal-null-base_time",
       "kind": "H",
@@ -3011,6 +4211,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-04-normal-null-generator_config",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-04/normal-null-generator_config",
       "kind": "H",
@@ -3020,6 +4225,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-04-normal-null-generator_version",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-04/normal-null-generator_version",
       "kind": "H",
@@ -3029,6 +4239,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-04-normal-null-seed",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-04/normal-null-seed",
       "kind": "H",
@@ -3038,6 +4253,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-04-null-elsewhere",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-04/null-elsewhere",
       "kind": "H",
@@ -3047,6 +4267,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-05-empty",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-05/empty",
       "kind": "H",
@@ -3056,6 +4281,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-05-leading-zero",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-05/leading-zero",
       "kind": "H",
@@ -3065,6 +4295,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-05-negative",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-05/negative",
       "kind": "H",
@@ -3074,6 +4309,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-05-number",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-05/number",
       "kind": "H",
@@ -3083,6 +4323,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-05-over-bound",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-05/over-bound",
       "kind": "H",
@@ -3092,6 +4337,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-05-plus",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-05/plus",
       "kind": "H",
@@ -3101,6 +4351,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-06-bad-identifier",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-06/bad-identifier",
       "kind": "H",
@@ -3110,6 +4365,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-06-bad-timestamp",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-06/bad-timestamp",
       "kind": "H",
@@ -3119,6 +4379,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-06-hash-63",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-06/hash-63",
       "kind": "H",
@@ -3128,6 +4393,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-06-uppercase-hash",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-06/uppercase-hash",
       "kind": "H",
@@ -3137,6 +4407,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-06-wrong-mode",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-06/wrong-mode",
       "kind": "H",
@@ -3146,6 +4421,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-07-end-unaligned",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-07/end-unaligned",
       "kind": "H",
@@ -3155,6 +4435,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-07-outside-range",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-07/outside-range",
       "kind": "H",
@@ -3164,6 +4449,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-07-reversed",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-07/reversed",
       "kind": "H",
@@ -3173,6 +4463,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-07-start-eq-end",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-07/start-eq-end",
       "kind": "H",
@@ -3182,6 +4477,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-07-start-unaligned",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-07/start-unaligned",
       "kind": "H",
@@ -3191,6 +4491,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-08-item-id-mismatch",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-08/item-id-mismatch",
       "kind": "H",
@@ -3200,6 +4505,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-08-other-dataset",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-08/other-dataset",
       "kind": "H",
@@ -3209,6 +4519,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-08-wrong-event-id",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-08/wrong-event-id",
       "kind": "H",
@@ -3218,6 +4533,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-08-wrong-payload-hash",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-08/wrong-payload-hash",
       "kind": "H",
@@ -3227,6 +4547,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-09-duplicate-id",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-09/duplicate-id",
       "kind": "H",
@@ -3236,6 +4561,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-09-lost-gt-sent",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-09/lost-gt-sent",
       "kind": "H",
@@ -3245,6 +4575,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-09-start-at-end",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-09/start-at-end",
       "kind": "H",
@@ -3254,6 +4589,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-09-start-before-range",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-09/start-before-range",
       "kind": "H",
@@ -3263,6 +4603,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-10-duplicate",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-10/duplicate",
       "kind": "H",
@@ -3272,6 +4617,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-10-gap",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-10/gap",
       "kind": "H",
@@ -3281,6 +4631,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-10-not-starting-at-0",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-10/not-starting-at-0",
       "kind": "H",
@@ -3290,6 +4645,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-11-conflict-with-logical",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-11/conflict-with-logical",
       "kind": "H",
@@ -3299,6 +4659,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-11-conflict-with-valid",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-11/conflict-with-valid",
       "kind": "H",
@@ -3308,6 +4673,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-11-duplicate-before-valid",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-11/duplicate-before-valid",
       "kind": "H",
@@ -3317,6 +4687,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-11-invalid-with-id",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-11/invalid-with-id",
       "kind": "H",
@@ -3326,6 +4701,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-11-invalid-without-reason",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-11/invalid-without-reason",
       "kind": "H",
@@ -3335,6 +4715,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-11-logical-without-valid",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-11/logical-without-valid",
       "kind": "H",
@@ -3344,6 +4729,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-11-lone-conflict",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-11/lone-conflict",
       "kind": "H",
@@ -3353,6 +4743,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-11-two-valid",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-11/two-valid",
       "kind": "H",
@@ -3362,6 +4757,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-11-valid-with-reason",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-11/valid-with-reason",
       "kind": "H",
@@ -3371,6 +4771,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-11-valid-without-logical",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-11/valid-without-logical",
       "kind": "H",
@@ -3380,6 +4785,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-12-planned-duplicate",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-12/planned-duplicate",
       "kind": "H",
@@ -3389,6 +4799,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-12-product-over-100000",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-12/product-over-100000",
       "kind": "H",
@@ -3398,6 +4813,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-counts",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-12/wrong-counts",
       "kind": "H",
@@ -3407,6 +4827,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-domain",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-12/wrong-domain",
       "kind": "H",
@@ -3416,6 +4841,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-interval",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-12/wrong-interval",
       "kind": "H",
@@ -3425,6 +4855,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-node-id",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-12/wrong-node-id",
       "kind": "H",
@@ -3434,6 +4869,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-region",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-12/wrong-region",
       "kind": "H",
@@ -3443,6 +4883,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-sequence",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-12/wrong-sequence",
       "kind": "H",
@@ -3452,6 +4897,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-12-wrong-time",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-12/wrong-time",
       "kind": "H",
@@ -3461,6 +4911,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-13-array-root",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-13/array-root",
       "kind": "H",
@@ -3470,6 +4925,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-13-bom",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-13/bom",
       "kind": "H",
@@ -3479,6 +4939,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-13-invalid-utf8",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-13/invalid-utf8",
       "kind": "H",
@@ -3488,6 +4953,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-13-lone-surrogate",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-13/lone-surrogate",
       "kind": "H",
@@ -3497,6 +4967,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-13-nan",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-13/nan",
       "kind": "H",
@@ -3506,6 +4981,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-13-trailing-bytes",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-13/trailing-bytes",
       "kind": "H",
@@ -3515,6 +4995,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 0) for v18-14-accepted-reordered-curated",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-14",
       "kind": "H",
@@ -3523,7 +5008,46 @@
       "target": "v18-14-accepted-reordered-curated"
     },
     {
+      "assertion": "oracle.py accepts compact canonical-order curated manifest with expected_attempts out of order [1, 0]",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-14/attempts-out-of-order",
+      "kind": "H",
+      "parent_id": "V18-14",
+      "production_gate": "C",
+      "tags": [
+        "GA05"
+      ],
+      "target": "v18-14-attempts-out-of-order"
+    },
+    {
+      "assertion": "oracle.py accepts curated manifest with reversed property order and pretty whitespace (attempts in order)",
+      "expected_verdict": {
+        "exit": 0,
+        "run_error_reason": null,
+        "status": "complete"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-14/property-order-whitespace",
+      "kind": "H",
+      "parent_id": "V18-14",
+      "production_gate": "C",
+      "tags": [
+        "GA05"
+      ],
+      "target": "v18-14-manifest-property-order"
+    },
+    {
       "assertion": "oracle.py matches expected result (exit 3) for v07-logical-content-only",
+      "expected_verdict": {
+        "exit": 3,
+        "run_error_reason": null,
+        "status": "incomplete"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-15",
       "kind": "H",
@@ -3542,6 +5066,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-17-logical-null",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-17/null",
       "kind": "H",
@@ -3551,6 +5080,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-17-logical-number",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-17/number",
       "kind": "H",
@@ -3560,6 +5094,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-17-logical-object",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-17/object",
       "kind": "H",
@@ -3569,6 +5108,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-18-attempts-null",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-18/null",
       "kind": "H",
@@ -3578,6 +5122,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-18-attempts-number",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-18/number",
       "kind": "H",
@@ -3587,6 +5136,11 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-18-attempts-object",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-18/object",
       "kind": "H",
@@ -3596,12 +5150,51 @@
     },
     {
       "assertion": "oracle.py matches expected result (exit 4) for v18-19-orphan-duplicate",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
       "gate_a_evidence": "reference",
       "id": "V18-19",
       "kind": "H",
       "production_gate": "B",
       "tags": [],
       "target": "v18-19-orphan-duplicate"
+    },
+    {
+      "assertion": "oracle.py returns normative RE4(MANIFEST_INVALID; full, null) with no traceback for array-valued expected_disposition",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-GA02/array",
+      "kind": "H",
+      "parent_id": "V18-06",
+      "production_gate": "B",
+      "tags": [
+        "GA02"
+      ],
+      "target": "v18-ga02-disposition-array"
+    },
+    {
+      "assertion": "oracle.py returns normative RE4(MANIFEST_INVALID; full, null) with no traceback for object-valued expected_disposition",
+      "expected_verdict": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID",
+        "status": "run_error"
+      },
+      "gate_a_evidence": "reference",
+      "id": "V18-GA02/object",
+      "kind": "H",
+      "parent_id": "V18-06",
+      "production_gate": "B",
+      "tags": [
+        "GA02"
+      ],
+      "target": "v18-ga02-disposition-object"
     }
   ],
   "version": 1
