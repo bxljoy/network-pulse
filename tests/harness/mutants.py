@@ -11,9 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import py_compile
 import shutil
-import subprocess
 import sys
 import tempfile
 from typing import Any
@@ -35,14 +33,6 @@ REPO_SUBDIRS = (
 )
 
 
-def _copy_repo_tree(src_root: str, dest_root: str) -> None:
-    for sub in REPO_SUBDIRS:
-        s = os.path.join(src_root, sub)
-        d = os.path.join(dest_root, sub)
-        if os.path.isdir(s):
-            shutil.copytree(s, d)
-
-
 def _run_harness_case_subprocess(
     run_py_path: str,
     repo_root: str,
@@ -51,10 +41,14 @@ def _run_harness_case_subprocess(
     scratch_root: str,
     gate: str,
     raw_outcome: bool,
+    scratch_dirs: list[str] | None = None,
+    memory_limit: int = harness_run.MEMORY_LIMIT_BYTES,
+    scratch_limit: int = harness_run.SCRATCH_LIMIT_BYTES,
 ) -> tuple[str, dict[str, Any]]:
     sub_dir = tempfile.mkdtemp(prefix="mutrun-", dir=scratch_root)
     stdout_path = os.path.join(sub_dir, "stdout.json")
     stderr_path = os.path.join(sub_dir, "stderr.txt")
+    tracked = scratch_dirs or harness_run._all_scratch_dirs(repo_root, scratch_root)
     try:
         env = dict(os.environ)
         env["APPROVED_ROOT"] = approved_root
@@ -72,15 +66,17 @@ def _run_harness_case_subprocess(
             cmd,
             stdout_path=stdout_path,
             stderr_path=stderr_path,
-            scratch_dirs=[scratch_root],
+            scratch_dirs=tracked,
             cleanup_on_breach=[sub_dir],
             env=env,
+            memory_limit=memory_limit,
+            scratch_limit=scratch_limit,
             timeout_s=120.0,
         )
         if stats["breach_stage"] is not None:
-            return f"rejected:{stats['breach_stage']}", {"detail": stats["breach_detail"], "stats": stats}
+            return f"rejected:{stats['breach_stage']}", {"detail": stats["breach_detail"], "monitor_stats": stats}
         if stats["terminated_by_signal"] or stats["exit_code"] == 101:
-            return "rejected:PROCESS", {"detail": f"abnormal exit {stats['exit_code']}", "stats": stats}
+            return "rejected:PROCESS", {"detail": f"abnormal exit {stats['exit_code']}", "monitor_stats": stats}
         with open(stdout_path, "rb") as f:
             raw_out = f.read()
         data = json.loads(raw_out.decode("utf-8"))
@@ -90,10 +86,17 @@ def _run_harness_case_subprocess(
         shutil.rmtree(sub_dir, ignore_errors=True)
 
 
-def _run_m04_selftest(compare_dir: str, scratch_root: str) -> tuple[str, dict[str, Any]]:
+def _run_m04_selftest(
+    compare_dir: str,
+    scratch_root: str,
+    scratch_dirs: list[str] | None = None,
+    memory_limit: int = harness_run.MEMORY_LIMIT_BYTES,
+    scratch_limit: int = harness_run.SCRATCH_LIMIT_BYTES,
+) -> tuple[str, dict[str, Any]]:
     sub_dir = tempfile.mkdtemp(prefix="m04-", dir=scratch_root)
     stdout_path = os.path.join(sub_dir, "stdout.json")
     stderr_path = os.path.join(sub_dir, "stderr.txt")
+    tracked = scratch_dirs or [scratch_root]
     code = (
         "import json, sys\n"
         f"sys.path.insert(0, {compare_dir!r})\n"
@@ -112,14 +115,16 @@ def _run_m04_selftest(compare_dir: str, scratch_root: str) -> tuple[str, dict[st
             [PY, "-I", "-B", "-c", code],
             stdout_path=stdout_path,
             stderr_path=stderr_path,
-            scratch_dirs=[scratch_root],
+            scratch_dirs=tracked,
             cleanup_on_breach=[sub_dir],
+            memory_limit=memory_limit,
+            scratch_limit=scratch_limit,
             timeout_s=30.0,
         )
         if stats["breach_stage"] is not None:
-            return f"rejected:{stats['breach_stage']}", {"detail": stats["breach_detail"], "stats": stats}
+            return f"rejected:{stats['breach_stage']}", {"detail": stats["breach_detail"], "monitor_stats": stats}
         if stats["terminated_by_signal"] or stats["exit_code"] != 0:
-            return "rejected:PROCESS", {"detail": f"selftest exit {stats['exit_code']}", "stats": stats}
+            return "rejected:PROCESS", {"detail": f"selftest exit {stats['exit_code']}", "monitor_stats": stats}
         with open(stdout_path, "rb") as f:
             data = json.loads(f.read().decode("utf-8"))
         data["monitor_stats"] = stats
@@ -128,65 +133,163 @@ def _run_m04_selftest(compare_dir: str, scratch_root: str) -> tuple[str, dict[st
         shutil.rmtree(sub_dir, ignore_errors=True)
 
 
+def _run_phase_monitored(
+    cmd: list[str],
+    scratch_dirs: list[str],
+    cleanup_on_breach: list[str],
+    log_root: str,
+    memory_limit: int = harness_run.MEMORY_LIMIT_BYTES,
+    scratch_limit: int = harness_run.SCRATCH_LIMIT_BYTES,
+    timeout_s: float = 120.0,
+) -> tuple[dict[str, Any], bytes, bytes]:
+    log_dir = tempfile.mkdtemp(prefix="mphase-", dir=log_root)
+    out_p = os.path.join(log_dir, "stdout.bin")
+    err_p = os.path.join(log_dir, "stderr.bin")
+    try:
+        stats = harness_run.run_monitored_command(
+            cmd,
+            stdout_path=out_p,
+            stderr_path=err_p,
+            scratch_dirs=scratch_dirs,
+            cleanup_on_breach=[*cleanup_on_breach, log_dir],
+            memory_limit=memory_limit,
+            scratch_limit=scratch_limit,
+            timeout_s=timeout_s,
+        )
+        out_b = open(out_p, "rb").read() if os.path.isfile(out_p) else b""
+        err_b = open(err_p, "rb").read() if os.path.isfile(err_p) else b""
+        return stats, out_b, err_b
+    finally:
+        shutil.rmtree(log_dir, ignore_errors=True)
+
+
 def run_harness_mutant(
     repo_root: str,
     entry: dict[str, Any],
     approved_root: str,
     base_scratch: str,
+    memory_limit: int = harness_run.MEMORY_LIMIT_BYTES,
+    scratch_limit: int = harness_run.SCRATCH_LIMIT_BYTES,
 ) -> dict[str, Any]:
     mid = entry["id"]
     m_dir = tempfile.mkdtemp(prefix=f"{mid}-", dir=base_scratch)
+    scratch_dirs = harness_run._all_scratch_dirs(repo_root, base_scratch)
+    phase_stats: dict[str, dict[str, Any] | None] = {}
     try:
         clean_repo = os.path.join(m_dir, "clean_repo")
         patched_harness_root = os.path.join(m_dir, "patched_harness_root")
-        _copy_repo_tree(repo_root, clean_repo)
-        shutil.copytree(os.path.join(repo_root, "tests", "harness"), os.path.join(patched_harness_root, "tests", "harness"))
-
+        edited_repo = os.path.join(m_dir, "edited_repo")
         patch_path = os.path.join(repo_root, entry["patch"])
         if not os.path.isfile(patch_path):
-            return {"id": mid, "caught": False, "error": f"missing patch: {entry['patch']}"}
-        apply_proc = subprocess.run(
-            ["patch", "-p1", "-d", patched_harness_root, "-i", patch_path],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if apply_proc.returncode != 0:
-            return {"id": mid, "caught": False, "error": f"patch failed: {apply_proc.stdout} {apply_proc.stderr}"}
+            return {"id": mid, "caught": False, "error": f"missing patch: {entry['patch']}", "phase_stats": phase_stats}
 
+        # Supervised phase 1: source copying (and edited repo build for M03).
+        setup_code = (
+            "import json, os, shutil, sys\n"
+            f"sys.path.insert(0, {HARNESS_DIR!r})\n"
+            "import run as hr\n"
+            f"repo_root = {repo_root!r}\n"
+            f"clean_repo = {clean_repo!r}\n"
+            f"patched_root = {patched_harness_root!r}\n"
+            f"subdirs = {REPO_SUBDIRS!r}\n"
+            "for sub in subdirs:\n"
+            "    s = os.path.join(repo_root, sub)\n"
+            "    d = os.path.join(clean_repo, sub)\n"
+            "    if os.path.isdir(s): shutil.copytree(s, d)\n"
+            "shutil.copytree(os.path.join(repo_root, 'tests', 'harness'), os.path.join(patched_root, 'tests', 'harness'))\n"
+            f"if {bool(entry.get('edited_repo_control'))!r}:\n"
+            f"    ctrl_case_path = os.path.join(clean_repo, {entry['detector']!r})\n"
+            "    ctrl_case = json.loads(open(ctrl_case_path, 'rb').read().decode('utf-8'))\n"
+            f"    hr._build_altered_approval_repo(clean_repo, os.path.dirname(ctrl_case_path), ctrl_case, {edited_repo!r})\n"
+        )
+        st_setup, _so, se = _run_phase_monitored(
+            [PY, "-I", "-B", "-c", setup_code],
+            scratch_dirs=scratch_dirs,
+            cleanup_on_breach=[m_dir],
+            log_root=base_scratch,
+            memory_limit=memory_limit,
+            scratch_limit=scratch_limit,
+            timeout_s=120.0,
+        )
+        phase_stats["mutant_setup"] = st_setup
+        if st_setup["breach_stage"] is not None:
+            return {
+                "id": mid, "caught": False,
+                "error": f"setup breach {st_setup['breach_stage']}: {st_setup['breach_detail']}",
+                "phase_stats": phase_stats,
+                "aggregate_stats": harness_run._aggregate_phase_stats(phase_stats),
+            }
+        if st_setup["terminated_by_signal"] or st_setup["exit_code"] != 0:
+            return {
+                "id": mid, "caught": False,
+                "error": f"setup failed rc={st_setup['exit_code']}: {se.decode('utf-8', 'replace')}",
+                "phase_stats": phase_stats,
+                "aggregate_stats": harness_run._aggregate_phase_stats(phase_stats),
+            }
+
+        # Supervised phase 2: apply patch.
+        st_patch, po, pe = _run_phase_monitored(
+            ["patch", "-p1", "-d", patched_harness_root, "-i", patch_path],
+            scratch_dirs=scratch_dirs,
+            cleanup_on_breach=[m_dir],
+            log_root=base_scratch,
+            memory_limit=memory_limit,
+            scratch_limit=scratch_limit,
+            timeout_s=30.0,
+        )
+        phase_stats["mutant_patch"] = st_patch
+        if st_patch["breach_stage"] is not None or st_patch["terminated_by_signal"] or st_patch["exit_code"] != 0:
+            return {
+                "id": mid, "caught": False,
+                "error": f"patch failed: {st_patch['breach_stage'] or st_patch['exit_code']} {po.decode('utf-8', 'replace')} {pe.decode('utf-8', 'replace')}",
+                "phase_stats": phase_stats,
+                "aggregate_stats": harness_run._aggregate_phase_stats(phase_stats),
+            }
+
+        # Supervised phase 3: compile check (no __pycache__ left behind).
         patched_file = os.path.join(patched_harness_root, entry["file"])
         pyc_out = os.path.join(m_dir, "check.pyc")
-        try:
-            py_compile.compile(patched_file, cfile=pyc_out, doraise=True)
-        except py_compile.PyCompileError as exc:
-            return {"id": mid, "caught": False, "error": f"compile failed: {exc}"}
+        compile_code = f"import py_compile; py_compile.compile({patched_file!r}, cfile={pyc_out!r}, doraise=True)"
+        st_comp, _co, ce = _run_phase_monitored(
+            [PY, "-I", "-B", "-c", compile_code],
+            scratch_dirs=scratch_dirs,
+            cleanup_on_breach=[m_dir],
+            log_root=base_scratch,
+            memory_limit=memory_limit,
+            scratch_limit=scratch_limit,
+            timeout_s=30.0,
+        )
+        phase_stats["mutant_compile"] = st_comp
+        if st_comp["breach_stage"] is not None or st_comp["terminated_by_signal"] or st_comp["exit_code"] != 0:
+            return {
+                "id": mid, "caught": False,
+                "error": f"compile failed: {st_comp['breach_stage'] or st_comp['exit_code']} {ce.decode('utf-8', 'replace')}",
+                "phase_stats": phase_stats,
+                "aggregate_stats": harness_run._aggregate_phase_stats(phase_stats),
+            }
 
         unmod_run_py = os.path.join(clean_repo, "tests", "harness", "run.py")
         patched_run_py = os.path.join(patched_harness_root, "tests", "harness", "run.py")
         golden_case = os.path.join(clean_repo, "tests", "fixtures", "curated", "golden-v1", "case.json")
 
         if entry["detector_kind"] == "selftest":
-            # M04: run golden-v1 via unmodified and patched run.py, and true_for_1 selftest via both compare.py
-            r1, _d1 = _run_harness_case_subprocess(unmod_run_py, clean_repo, golden_case, approved_root, m_dir, "A", False)
-            r2, d2 = _run_m04_selftest(os.path.join(clean_repo, "tests", "harness"), m_dir)
-            r3, _d3 = _run_harness_case_subprocess(patched_run_py, clean_repo, golden_case, approved_root, m_dir, "A", False)
-            r4, d4 = _run_m04_selftest(os.path.join(patched_harness_root, "tests", "harness"), m_dir)
+            r1, d1 = _run_harness_case_subprocess(unmod_run_py, clean_repo, golden_case, approved_root, m_dir, "A", False, scratch_dirs, memory_limit, scratch_limit)
+            r2, d2 = _run_m04_selftest(os.path.join(clean_repo, "tests", "harness"), m_dir, scratch_dirs, memory_limit, scratch_limit)
+            r3, d3 = _run_harness_case_subprocess(patched_run_py, clean_repo, golden_case, approved_root, m_dir, "A", False, scratch_dirs, memory_limit, scratch_limit)
+            r4, d4 = _run_m04_selftest(os.path.join(patched_harness_root, "tests", "harness"), m_dir, scratch_dirs, memory_limit, scratch_limit)
         else:
-            detector_tree = clean_repo
-            if entry.get("edited_repo_control"):
-                edited_repo = os.path.join(m_dir, "edited_repo")
-                ctrl_case_path = os.path.join(clean_repo, entry["detector"])
-                ctrl_dir = os.path.dirname(ctrl_case_path)
-                with open(ctrl_case_path, "rb") as f:
-                    ctrl_case = json.loads(f.read().decode("utf-8"))
-                harness_run._build_altered_approval_repo(clean_repo, ctrl_dir, ctrl_case, edited_repo)
-                detector_tree = edited_repo
+            detector_tree = edited_repo if entry.get("edited_repo_control") else clean_repo
             det_case_path = os.path.join(detector_tree, entry["detector"])
             # 4 exact runs per Brief §9.4
-            r1, _d1 = _run_harness_case_subprocess(unmod_run_py, clean_repo, golden_case, approved_root, m_dir, "A", False)
-            r2, d2 = _run_harness_case_subprocess(unmod_run_py, detector_tree, det_case_path, approved_root, m_dir, "A", True)
-            r3, _d3 = _run_harness_case_subprocess(patched_run_py, clean_repo, golden_case, approved_root, m_dir, "A", False)
-            r4, d4 = _run_harness_case_subprocess(patched_run_py, detector_tree, det_case_path, approved_root, m_dir, "A", True)
+            r1, d1 = _run_harness_case_subprocess(unmod_run_py, clean_repo, golden_case, approved_root, m_dir, "A", False, scratch_dirs, memory_limit, scratch_limit)
+            r2, d2 = _run_harness_case_subprocess(unmod_run_py, detector_tree, det_case_path, approved_root, m_dir, "A", True, scratch_dirs, memory_limit, scratch_limit)
+            r3, d3 = _run_harness_case_subprocess(patched_run_py, clean_repo, golden_case, approved_root, m_dir, "A", False, scratch_dirs, memory_limit, scratch_limit)
+            r4, d4 = _run_harness_case_subprocess(patched_run_py, detector_tree, det_case_path, approved_root, m_dir, "A", True, scratch_dirs, memory_limit, scratch_limit)
+
+        phase_stats["run1_unmod_golden_v1"] = d1.get("monitor_stats")
+        phase_stats["run2_unmod_detector"] = d2.get("monitor_stats")
+        phase_stats["run3_patched_golden_v1"] = d3.get("monitor_stats")
+        phase_stats["run4_patched_detector"] = d4.get("monitor_stats")
 
         caught = (
             r1 == "accepted"
@@ -207,6 +310,8 @@ def run_harness_mutant(
             "caught": caught,
             "run2_stats": d2.get("monitor_stats"),
             "run4_stats": d4.get("monitor_stats"),
+            "phase_stats": phase_stats,
+            "aggregate_stats": harness_run._aggregate_phase_stats(phase_stats),
         }
     finally:
         shutil.rmtree(m_dir, ignore_errors=True)
@@ -276,7 +381,10 @@ def main(argv: list[str] | None = None) -> int:
     approved_root = os.environ.get("APPROVED_ROOT")
     # Rule 1: full preflight on unmodified harness with original APPROVED_ROOT.
     try:
-        harness_run.run_preflight(repo_root, approved_root)
+        _pf, preflight_stats = harness_run._measure_in_process_phase(
+            lambda: harness_run.run_preflight(repo_root, approved_root),
+            [os.path.join(repo_root, "build")],
+        )
     except harness_run.HarnessRejection as rej:
         sys.stderr.write(f"rejected:{rej.stage} {rej.detail}\n")
         return 4 if rej.stage == "SETUP" else 1
@@ -293,6 +401,7 @@ def main(argv: list[str] | None = None) -> int:
     base_scratch = os.path.join(repo_root, "build", "mutants-scratch")
     os.makedirs(base_scratch, exist_ok=True)
     results: list[dict[str, Any]] = []
+    all_phases: dict[str, dict[str, Any] | None] = {"preflight": preflight_stats}
     all_caught = True
     try:
         for entry in m_map["mutants"]:
@@ -300,6 +409,8 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             res = run_harness_mutant(repo_root, entry, approved_root, base_scratch)
             results.append(res)
+            for pk, pv in (res.get("phase_stats") or {}).items():
+                all_phases[f"{res['id']}.{pk}"] = pv
             if not res.get("caught"):
                 all_caught = False
         clean_rerun = None
@@ -307,6 +418,7 @@ def main(argv: list[str] | None = None) -> int:
         if not args.skip_clean_rerun:
             clean_rerun = _run_clean_rerun(repo_root, args.gate, approved_root, base_scratch)
             for k, v in clean_rerun.items():
+                all_phases[f"clean_rerun.{k}"] = v
                 if v["exit_code"] != 0 or v["breach_stage"] is not None or (v["failed"] or 0) != 0:
                     clean_ok = False
     finally:
@@ -316,6 +428,8 @@ def main(argv: list[str] | None = None) -> int:
         "gate": args.gate,
         "total_mutants": len(results),
         "caught": sum(1 for r in results if r.get("caught")),
+        "preflight_stats": preflight_stats,
+        "aggregate_stats": harness_run._aggregate_phase_stats(all_phases),
         "mutants": results,
         "clean_rerun": clean_rerun,
     }

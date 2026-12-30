@@ -384,6 +384,20 @@ def run_monitored_command(
     time_fd, time_path = tempfile.mkstemp(prefix=".np-time-", dir=os.path.dirname(os.path.abspath(stderr_path)))
     os.close(time_fd)
 
+    if _LIBPROC is None:
+        os.unlink(time_path)
+        return {
+            "exit_code": 4,
+            "terminated_by_signal": False,
+            "breach_stage": "SETUP",
+            "breach_detail": "required libproc RSS measurement unavailable",
+            "peak_tree_rss_bytes": None,
+            "time_max_rss_bytes": None,
+            "peak_scratch_bytes": dir_logical_bytes(scratch_dirs),
+            "elapsed_s": 0.0,
+            "midway_bytes_read": None,
+        }
+
     # Check executable exists before invoking /usr/bin/time + sh.
     if not cmd:
         os.unlink(time_path)
@@ -578,6 +592,10 @@ def run_monitored_command(
 
     # /usr/bin/time -l reports 128+sig when a child is terminated by a signal.
     terminated_by_signal = rc < 0 or rc >= 128
+    # Fail visibly if a normal (non-breach, non-signal) run lacks /usr/bin/time -l peak RSS.
+    if breach_stage is None and not terminated_by_signal and time_max_rss is None:
+        breach_stage = "SETUP"
+        breach_detail = "required /usr/bin/time -l peak RSS measurement unavailable"
     return {
         "exit_code": rc,
         "terminated_by_signal": terminated_by_signal,
@@ -790,6 +808,165 @@ def _verify_recipe_files(
     return entry
 
 
+def _all_scratch_dirs(repo_root: str, scratch_root: str) -> list[str]:
+    """Return deduplicated list of all active scratch roots (always including repo build/)."""
+    candidates = [os.path.join(repo_root, "build"), scratch_root]
+    out: list[str] = []
+    seen: set[str] = set()
+    for p in candidates:
+        ap = os.path.abspath(p)
+        if ap not in seen:
+            seen.add(ap)
+            out.append(ap)
+    return out
+
+
+def _aggregate_phase_stats(phases: dict[str, dict[str, Any] | None]) -> dict[str, Any]:
+    """Compute aggregate peaks across all recorded phase measurement dicts."""
+    peak_time_rss: int | None = None
+    peak_tree_rss: int | None = None
+    peak_scratch = 0
+    total_elapsed = 0.0
+    for st in phases.values():
+        if not st:
+            continue
+        tr = st.get("time_max_rss_bytes")
+        if tr is not None:
+            peak_time_rss = tr if peak_time_rss is None else max(peak_time_rss, tr)
+        rr = st.get("peak_tree_rss_bytes")
+        if rr is not None:
+            peak_tree_rss = rr if peak_tree_rss is None else max(peak_tree_rss, rr)
+        sc = st.get("peak_scratch_bytes")
+        if sc is not None and sc > peak_scratch:
+            peak_scratch = sc
+        el = st.get("elapsed_s")
+        if el is not None:
+            total_elapsed += float(el)
+    return {
+        "peak_time_rss_bytes": peak_time_rss,
+        "peak_tree_rss_bytes": peak_tree_rss,
+        "peak_scratch_bytes": peak_scratch,
+        "total_elapsed_s": round(total_elapsed, 4),
+    }
+
+
+def _measure_in_process_phase(fn: Any, scratch_dirs: list[str]) -> tuple[Any, dict[str, Any]]:
+    """Measure an in-process phase (e.g., fingerprinting) with visible failure if libproc missing."""
+    if _LIBPROC is None:
+        raise HarnessRejection("SETUP", "required libproc RSS measurement unavailable")
+    t0 = time.monotonic()
+    rss_before = pid_rss_bytes(os.getpid())
+    sc_before = dir_logical_bytes(scratch_dirs)
+    result = fn()
+    rss_after = pid_rss_bytes(os.getpid())
+    sc_after = dir_logical_bytes(scratch_dirs)
+    elapsed = round(time.monotonic() - t0, 4)
+    return result, {
+        "exit_code": 0,
+        "terminated_by_signal": False,
+        "breach_stage": None,
+        "breach_detail": "",
+        "peak_tree_rss_bytes": max(rss_before, rss_after),
+        "time_max_rss_bytes": max(rss_before, rss_after),
+        "peak_scratch_bytes": max(sc_before, sc_after),
+        "elapsed_s": elapsed,
+    }
+
+
+def _run_recipe_build_monitored(
+    repo_root: str,
+    recipe_name: str,
+    rec_dir: str,
+    scratch_root: str,
+    scratch_dirs: list[str],
+    memory_limit: int,
+    scratch_limit: int,
+    timeout_s: float = 300.0,
+) -> tuple[dict[str, str], dict[str, Any]]:
+    """Build a recipe in a supervised child session so limits and cleanup apply."""
+    recipes_py = os.path.join(repo_root, "tests", "harness", "recipes.py")
+    log_dir = tempfile.mkdtemp(prefix="rec-log-", dir=scratch_root)
+    stdout_path = os.path.join(log_dir, "stdout.json")
+    stderr_path = os.path.join(log_dir, "stderr.txt")
+    try:
+        stats = run_monitored_command(
+            [PYTHON_BIN, "-I", "-B", recipes_py, recipe_name, rec_dir],
+            stdout_path=stdout_path,
+            stderr_path=stderr_path,
+            scratch_dirs=scratch_dirs,
+            cleanup_on_breach=[rec_dir, log_dir],
+            memory_limit=memory_limit,
+            scratch_limit=scratch_limit,
+            timeout_s=timeout_s,
+        )
+        if stats["breach_stage"] is not None:
+            raise HarnessRejection(stats["breach_stage"], f"recipe_build: {stats['breach_detail']}")
+        if stats["terminated_by_signal"] or stats["exit_code"] != 0:
+            raise HarnessRejection("SETUP", f"recipe_build failed rc={stats['exit_code']}")
+        with open(stdout_path, "rb") as f:
+            built = compare.parse_strict_json(f.read())
+        return built, stats
+    finally:
+        shutil.rmtree(log_dir, ignore_errors=True)
+
+
+def _run_compare_monitored(
+    stdout_path: str,
+    expected_path: str | None,
+    expected_canonical: dict[str, Any] | None,
+    scratch_root: str,
+    scratch_dirs: list[str],
+    memory_limit: int,
+    scratch_limit: int,
+    timeout_s: float = 120.0,
+) -> tuple[str, str, dict[str, Any]]:
+    """Run strict JSON parsing and comparison in a supervised child session."""
+    cmp_dir = tempfile.mkdtemp(prefix="cmp-", dir=scratch_root)
+    out_p = os.path.join(cmp_dir, "verdict.json")
+    err_p = os.path.join(cmp_dir, "stderr.txt")
+    if expected_canonical is not None:
+        code = (
+            "import json, sys\n"
+            f"sys.path.insert(0, {HARNESS_DIR!r})\n"
+            "import compare\n"
+            f"v, d = compare.compare_result_canonical_file({stdout_path!r}, {expected_canonical['sha256']!r}, {int(expected_canonical['size'])})\n"
+            "print(json.dumps({'verdict': v, 'detail': d}))\n"
+        )
+    elif expected_path is not None:
+        code = (
+            "import json, sys\n"
+            f"sys.path.insert(0, {HARNESS_DIR!r})\n"
+            "import compare\n"
+            f"act = open({stdout_path!r}, 'rb').read()\n"
+            f"exp = open({expected_path!r}, 'rb').read()\n"
+            "v, d = compare.compare_result_bytes(act, exp)\n"
+            "print(json.dumps({'verdict': v, 'detail': d}))\n"
+        )
+    else:
+        shutil.rmtree(cmp_dir, ignore_errors=True)
+        return "rejected:SETUP", "no expected result supplied", {}
+    try:
+        stats = run_monitored_command(
+            [PYTHON_BIN, "-I", "-B", "-c", code],
+            stdout_path=out_p,
+            stderr_path=err_p,
+            scratch_dirs=scratch_dirs,
+            cleanup_on_breach=[cmp_dir],
+            memory_limit=memory_limit,
+            scratch_limit=scratch_limit,
+            timeout_s=timeout_s,
+        )
+        if stats["breach_stage"] is not None:
+            return f"rejected:{stats['breach_stage']}", f"compare: {stats['breach_detail']}", stats
+        if stats["terminated_by_signal"] or stats["exit_code"] != 0:
+            return "rejected:PROCESS", f"compare subprocess failed rc={stats['exit_code']}", stats
+        with open(out_p, "rb") as f:
+            payload = compare.parse_strict_json(f.read())
+        return payload["verdict"], payload["detail"], stats
+    finally:
+        shutil.rmtree(cmp_dir, ignore_errors=True)
+
+
 def _run_evaluator_check(
     eval_cmd: list[str],
     manifest_path: str,
@@ -818,6 +995,7 @@ def _run_evaluator_check(
             scratch_limit=scratch_limit,
             timeout_s=timeout_s,
         )
+        stats = dict(stats)
         if stats["breach_stage"] is not None:
             return f"rejected:{stats['breach_stage']}", stats["breach_detail"], stats
         if stats["terminated_by_signal"] or stats["exit_code"] == 101:
@@ -825,23 +1003,20 @@ def _run_evaluator_check(
         if stats["exit_code"] != expected_exit:
             return "rejected:PROCESS", f"exit {stats['exit_code']} != expected {expected_exit}", stats
 
-        if expected_canonical is not None:
-            verdict, detail = compare.compare_result_canonical_file(
-                stdout_path,
-                expected_canonical["sha256"],
-                expected_canonical["size"],
-            )
-        elif expected_path is not None:
-            with open(stdout_path, "rb") as f:
-                actual_raw = f.read()
-            with open(expected_path, "rb") as f:
-                expected_raw = f.read()
-            verdict, detail = compare.compare_result_bytes(actual_raw, expected_raw)
-        else:
-            return "rejected:SETUP", "no expected result supplied", stats
-
+        verdict, detail, cmp_stats = _run_compare_monitored(
+            stdout_path,
+            expected_path,
+            expected_canonical,
+            scratch_root,
+            scratch_dirs,
+            memory_limit,
+            scratch_limit,
+        )
+        stats["compare_stats"] = cmp_stats
         if verdict == "accepted":
             return "accepted", "", stats
+        if verdict.startswith("rejected:"):
+            return verdict, detail, stats
         return f"rejected:{verdict}", detail, stats
     finally:
         shutil.rmtree(run_dir, ignore_errors=True)
@@ -1011,6 +1186,9 @@ def run_case(
             "stats": None,
         }
 
+    scratch_dirs = _all_scratch_dirs(repo_root, scratch_root)
+    phase_stats: dict[str, dict[str, Any] | None] = {}
+
     if mode == "evaluator_result":
         recipe_name = case.get("recipe")
         if recipe_name:
@@ -1019,7 +1197,7 @@ def run_case(
             rec_dir = tempfile.mkdtemp(prefix=f"rec-{case_id}-", dir=scratch_root)
             try:
                 est_bytes = recipes_mod.estimated_bytes(recipe_name)
-                if dir_logical_bytes([scratch_root]) + est_bytes > scratch_limit:
+                if dir_logical_bytes(scratch_dirs) + est_bytes > scratch_limit:
                     return {
                         "id": case_id,
                         "mode": mode,
@@ -1027,9 +1205,18 @@ def run_case(
                         "test_passed": False,
                         "detail": f"estimated recipe size exceeds scratch budget ({est_bytes})",
                         "stats": None,
+                        "phase_stats": phase_stats,
+                        "aggregate_stats": _aggregate_phase_stats(phase_stats),
                     }
-                built = recipes_mod.build_recipe(recipe_name, rec_dir)
-                fp_entry = _verify_recipe_files(recipe_name, built, recipe_fps)
+                built, rb_stats = _run_recipe_build_monitored(
+                    repo_root, recipe_name, rec_dir, scratch_root, scratch_dirs, memory_limit, scratch_limit
+                )
+                phase_stats["recipe_build"] = rb_stats
+                fp_entry, fp_stats = _measure_in_process_phase(
+                    lambda: _verify_recipe_files(recipe_name, built, recipe_fps),
+                    scratch_dirs,
+                )
+                phase_stats["fingerprint"] = fp_stats
                 manifest_path = built["manifest"]
                 input_path = built["input"]
                 if case.get("namespace_check") == "required":
@@ -1044,10 +1231,13 @@ def run_case(
                     exp_path,
                     exp_canon,
                     scratch_root,
-                    [scratch_root],
+                    scratch_dirs,
                     memory_limit,
                     scratch_limit,
                 )
+                phase_stats["subject"] = stats
+                if isinstance(stats, dict) and stats.get("compare_stats"):
+                    phase_stats["compare"] = stats["compare_stats"]
             except HarnessRejection as rej:
                 return {
                     "id": case_id,
@@ -1056,6 +1246,8 @@ def run_case(
                     "test_passed": False,
                     "detail": rej.detail,
                     "stats": None,
+                    "phase_stats": phase_stats,
+                    "aggregate_stats": _aggregate_phase_stats(phase_stats),
                 }
             finally:
                 shutil.rmtree(rec_dir, ignore_errors=True)
@@ -1066,11 +1258,17 @@ def run_case(
                 "test_passed": outcome == "accepted",
                 "detail": detail,
                 "stats": stats,
+                "phase_stats": phase_stats,
+                "aggregate_stats": _aggregate_phase_stats(phase_stats),
             }
 
         # Committed fixture case
         try:
-            check_case_fingerprints(repo_root, case_dir, case, fp_table)
+            _, fp_stats = _measure_in_process_phase(
+                lambda: check_case_fingerprints(repo_root, case_dir, case, fp_table),
+                scratch_dirs,
+            )
+            phase_stats["fingerprint"] = fp_stats
             manifest_path = os.path.join(case_dir, case["files"]["manifest"])
             input_path = os.path.join(case_dir, case["files"]["input"])
             expected_path = os.path.join(case_dir, case["files"]["expected"])
@@ -1083,6 +1281,8 @@ def run_case(
                 "test_passed": False,
                 "detail": rej.detail,
                 "stats": None,
+                "phase_stats": phase_stats,
+                "aggregate_stats": _aggregate_phase_stats(phase_stats),
             }
         outcome, detail, stats = _run_evaluator_check(
             eval_cmd,
@@ -1092,10 +1292,13 @@ def run_case(
             expected_path,
             None,
             scratch_root,
-            [scratch_root],
+            scratch_dirs,
             memory_limit,
             scratch_limit,
         )
+        phase_stats["subject"] = stats
+        if isinstance(stats, dict) and stats.get("compare_stats"):
+            phase_stats["compare"] = stats["compare_stats"]
         return {
             "id": case_id,
             "mode": mode,
@@ -1103,6 +1306,8 @@ def run_case(
             "test_passed": outcome == "accepted",
             "detail": detail,
             "stats": stats,
+            "phase_stats": phase_stats,
+            "aggregate_stats": _aggregate_phase_stats(phase_stats),
         }
 
     if mode == "generator_output":
@@ -1183,8 +1388,15 @@ def run_case(
                         "detail": f"estimated recipe size exceeds scratch budget ({est})",
                         "stats": None,
                     }
-                built = recipes_mod.build_recipe(rec_name, rec_dir)
-                fp_entry = _verify_recipe_files(rec_name, built, recipe_fps)
+                built, rb_stats = _run_recipe_build_monitored(
+                    repo_root, rec_name, rec_dir, scratch_root, scratch_dirs, memory_limit, scratch_limit
+                )
+                phase_stats["recipe_build"] = rb_stats
+                fp_entry, fp_stats = _measure_in_process_phase(
+                    lambda: _verify_recipe_files(rec_name, built, recipe_fps),
+                    scratch_dirs,
+                )
+                phase_stats["fingerprint"] = fp_stats
                 replacements["{MANIFEST}"] = built["manifest"]
                 replacements["{INPUT}"] = built["input"]
                 if case.get("with_control"):
@@ -1196,10 +1408,13 @@ def run_case(
                         built.get("expected") if fp_entry.get("expected_canonical") is None else None,
                         fp_entry.get("expected_canonical"),
                         scratch_root,
-                        [scratch_root],
+                        scratch_dirs,
                         memory_limit,
                         scratch_limit,
                     )
+                    phase_stats["control"] = c_stats
+                    if isinstance(c_stats, dict) and c_stats.get("compare_stats"):
+                        phase_stats["control_compare"] = c_stats["compare_stats"]
                     control_result = {"outcome": c_out, "detail": c_det, "stats": c_stats}
             elif "files" in case:
                 check_case_fingerprints(repo_root, case_dir, case, fp_table)
@@ -1986,15 +2201,21 @@ def cmd_verify(args: argparse.Namespace, tier: str) -> int:
         return 4
     approved_root = os.environ.get("APPROVED_ROOT")
     try:
-        fp_table, recipe_fps, bindings = run_preflight(repo_root, approved_root)
+        (fp_table, recipe_fps, bindings), preflight_stats = _measure_in_process_phase(
+            lambda: run_preflight(repo_root, approved_root),
+            [os.path.join(repo_root, "build")],
+        )
     except HarnessRejection as rej:
         sys.stderr.write(f"rejected:{rej.stage} {rej.detail}\n")
         return 4 if rej.stage == "SETUP" else 1
 
     if tier == "large":
         avail = available_memory_bytes()
+        if avail is None:
+            sys.stderr.write("rejected:SETUP required available memory measurement unavailable\n")
+            return 4
         free_disk = free_disk_bytes(repo_root)
-        if avail is not None and avail < PREFLIGHT_MIN_AVAIL_MEM:
+        if avail < PREFLIGHT_MIN_AVAIL_MEM:
             sys.stderr.write(f"rejected:RESOURCE_BUDGET available memory {avail} < {PREFLIGHT_MIN_AVAIL_MEM}\n")
             return 1
         if free_disk < PREFLIGHT_MIN_FREE_DISK:
@@ -2006,6 +2227,7 @@ def cmd_verify(args: argparse.Namespace, tier: str) -> int:
     gen_cmd = default_gen_cmd(repo_root, args.gate)
     case_paths = discover_cases(repo_root, tier)
     results: list[dict[str, Any]] = []
+    all_phases: dict[str, dict[str, Any] | None] = {"preflight": preflight_stats}
     all_ok = True
     for cp in case_paths:
         res = run_case(
@@ -2020,6 +2242,10 @@ def cmd_verify(args: argparse.Namespace, tier: str) -> int:
             scratch_root,
         )
         results.append(res)
+        for pk, pv in (res.get("phase_stats") or {}).items():
+            all_phases[f"{res['id']}.{pk}"] = pv
+        if res.get("stats") and "subject" not in (res.get("phase_stats") or {}):
+            all_phases[f"{res['id']}.subject"] = res["stats"]
         if not res["test_passed"]:
             all_ok = False
     summary = {
@@ -2028,6 +2254,8 @@ def cmd_verify(args: argparse.Namespace, tier: str) -> int:
         "total": len(results),
         "passed": sum(1 for r in results if r["test_passed"]),
         "failed": sum(1 for r in results if not r["test_passed"]),
+        "preflight_stats": preflight_stats,
+        "aggregate_stats": _aggregate_phase_stats(all_phases),
         "results": results,
     }
     _print_result(summary)

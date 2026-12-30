@@ -653,5 +653,86 @@ print(json.dumps({{
         self.assertFalse(res["scratch_exists"], res)
 
 
+class TestGA04PhaseAccounting(unittest.TestCase):
+    """GA04 regression: recipe_build, compare, mutant_setup supervised and missing measurement fails visibly."""
+
+    def test_recipe_build_breach_stops_and_cleans_scratch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            rec_dir = os.path.join(tmp, "rec")
+            os.makedirs(rec_dir)
+            with self.assertRaises(harness_run.HarnessRejection) as ctx:
+                harness_run._run_recipe_build_monitored(
+                    REPO_ROOT, "v01-07-gen-node-10000", rec_dir, tmp, [tmp],
+                    harness_run.MEMORY_LIMIT_BYTES, scratch_limit=1024, timeout_s=10.0,
+                )
+            self.assertEqual(ctx.exception.stage, "RESOURCE_BUDGET")
+            self.assertFalse(os.path.exists(rec_dir))
+
+    def test_compare_phase_measured_and_aggregated(self) -> None:
+        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
+        gdir = os.path.join(REPO_ROOT, "tests", "fixtures", "golden")
+        with tempfile.TemporaryDirectory() as tmp:
+            out, det, stats = harness_run._run_evaluator_check(
+                [PY, "-I", "-B", oracle_py],
+                os.path.join(gdir, "golden-gen-v1.manifest.json"),
+                os.path.join(gdir, "golden-gen-v1.jsonl"),
+                0,
+                os.path.join(gdir, "golden-gen-v1.expected.json"),
+                None,
+                tmp, [tmp],
+                harness_run.MEMORY_LIMIT_BYTES,
+                harness_run.SCRATCH_LIMIT_BYTES,
+            )
+            self.assertEqual(out, "accepted", det)
+            cmp_stats = stats.get("compare_stats")
+            self.assertIsNotNone(cmp_stats)
+            self.assertGreater(cmp_stats["time_max_rss_bytes"], 0)
+            self.assertGreater(cmp_stats["peak_tree_rss_bytes"], 0)
+            agg = harness_run._aggregate_phase_stats({"subject": stats, "compare": cmp_stats})
+            self.assertGreaterEqual(agg["peak_time_rss_bytes"], max(stats["time_max_rss_bytes"], cmp_stats["time_max_rss_bytes"]))
+            self.assertGreaterEqual(agg["peak_tree_rss_bytes"], max(stats["peak_tree_rss_bytes"], cmp_stats["peak_tree_rss_bytes"]))
+
+    def test_mutant_setup_breach_cleans_scratch(self) -> None:
+        import mutants as mutants_mod
+
+        with open(os.path.join(REPO_ROOT, "tests", "mutants", "harness", "map.json"), "rb") as f:
+            entry = json.loads(f.read().decode("utf-8"))["mutants"][0]
+        with tempfile.TemporaryDirectory() as tmp:
+            res = mutants_mod.run_harness_mutant(
+                REPO_ROOT, entry, "0" * 64, tmp,
+                memory_limit=harness_run.MEMORY_LIMIT_BYTES,
+                scratch_limit=64 * 1024,
+            )
+            self.assertFalse(res["caught"])
+            self.assertIn("RESOURCE_BUDGET", res.get("error", ""), res)
+            self.assertEqual(os.listdir(tmp), [], "mutant scratch directory was not cleaned up")
+
+    def test_missing_measurement_fails_visibly(self) -> None:
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(harness_run, "_LIBPROC", None):
+                st = harness_run.run_monitored_command(
+                    [PY, "-I", "-B", "-c", "pass"],
+                    stdout_path=os.path.join(tmp, "o"),
+                    stderr_path=os.path.join(tmp, "e"),
+                    scratch_dirs=[tmp],
+                )
+                self.assertEqual(st["breach_stage"], "SETUP")
+                with self.assertRaises(harness_run.HarnessRejection) as ctx:
+                    harness_run._measure_in_process_phase(lambda: 1, [tmp])
+                self.assertEqual(ctx.exception.stage, "SETUP")
+
+            # Large-run preflight fails visibly if available_memory_bytes() returns None.
+            repo = os.path.join(tmp, "repo")
+            root = _make_scratch_approval_repo(repo)
+            ns = type("Args", (), {"repo_root": repo, "gate": "A"})()
+            with mock.patch.dict(os.environ, {"APPROVED_ROOT": root}), mock.patch.object(
+                harness_run, "available_memory_bytes", return_value=None
+            ):
+                rc = harness_run.cmd_verify(ns, "large")
+            self.assertEqual(rc, 4)
+
+
 if __name__ == "__main__":
     unittest.main()
