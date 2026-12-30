@@ -148,19 +148,27 @@ def pid_rss_bytes(pid: int) -> int | None:
 
 
 def pid_bsdinfo(pid: int) -> tuple[int, int, int, int] | None:
-    """Return (ppid, pgid, start_tvsec, start_tvusec) for pid, or None if unavailable."""
-    if _LIBPROC is None or pid <= 0:
-        return None
+    """Return (ppid, pgid, start_tvsec, start_tvusec) for pid, None if ESRCH (exited/zombie),
+    or raise MeasurementError when metadata lookup fails for a live process.
+    """
+    if _LIBPROC is None:
+        raise MeasurementError("required libproc metadata lookup unavailable")
+    if pid <= 0:
+        raise MeasurementError(f"invalid pid for metadata lookup: {pid}")
     buf = (ctypes.c_uint8 * _PROC_PIDTBSDINFO_SIZE)()
+    ctypes.set_errno(0)
     ret = _LIBPROC.proc_pidinfo(pid, _PROC_PIDTBSDINFO, 0, buf, _PROC_PIDTBSDINFO_SIZE)
-    if ret != _PROC_PIDTBSDINFO_SIZE:
+    if ret == _PROC_PIDTBSDINFO_SIZE:
+        raw = bytes(buf)
+        ppid = struct.unpack_from("<I", raw, _PBI_PPID_OFFSET)[0]
+        pgid = struct.unpack_from("<I", raw, _PBI_PGID_OFFSET)[0]
+        sec = struct.unpack_from("<Q", raw, _PBI_START_TVSEC_OFFSET)[0]
+        usec = struct.unpack_from("<Q", raw, _PBI_START_TVUSEC_OFFSET)[0]
+        return (int(ppid), int(pgid), int(sec), int(usec))
+    err = ctypes.get_errno()
+    if pid != os.getpid() and err == errno.ESRCH:
         return None
-    raw = bytes(buf)
-    ppid = struct.unpack_from("<I", raw, _PBI_PPID_OFFSET)[0]
-    pgid = struct.unpack_from("<I", raw, _PBI_PGID_OFFSET)[0]
-    sec = struct.unpack_from("<Q", raw, _PBI_START_TVSEC_OFFSET)[0]
-    usec = struct.unpack_from("<Q", raw, _PBI_START_TVUSEC_OFFSET)[0]
-    return (int(ppid), int(pgid), int(sec), int(usec))
+    raise MeasurementError(f"live process metadata lookup failed (pid={pid}, ret={ret}, errno={err})")
 
 
 def pid_start_time(pid: int) -> tuple[int, int] | None:
@@ -177,7 +185,10 @@ def _ancestor_and_self_pids() -> set[int]:
     for _ in range(64):
         if cur <= 1:
             break
-        info = pid_bsdinfo(cur)
+        try:
+            info = pid_bsdinfo(cur)
+        except MeasurementError:
+            break
         if info is None:
             break
         ppid = info[0]
@@ -192,9 +203,14 @@ def collect_owned_descendants(child_root_pid: int, owned_pgid: int) -> dict[int,
     """Collect ONLY the owned child session (started with start_new_session=True)
     and its verified recursive descendants, mapped to (start_tvsec, start_tvusec).
 
+    Confirmed exited/zombie PIDs (errno=ESRCH) are excluded cleanly. Live PIDs whose
+    metadata lookup fails raise MeasurementError (never silently dropped). Partial
+    verified siblings are attached to exc.verified_partial for safe termination.
     Never inspects or returns the caller's PID, parent, or caller's process group.
     """
-    if _LIBPROC is None or child_root_pid <= 0:
+    if _LIBPROC is None:
+        raise MeasurementError("required libproc process discovery unavailable")
+    if child_root_pid <= 0:
         return {}
     caller_pgrp = os.getpgrp()
     protected = _ancestor_and_self_pids()
@@ -206,22 +222,38 @@ def collect_owned_descendants(child_root_pid: int, owned_pgid: int) -> dict[int,
         if cur <= 0 or cur in seen or cur in protected:
             continue
         seen.add(cur)
-        # proc_listchildpids returns PID count (not byte count).
+        # proc_listchildpids returns PID count (not byte count); <0 indicates failure.
+        ctypes.set_errno(0)
         count = _LIBPROC.proc_listchildpids(cur, buf, ctypes.sizeof(buf))
-        for i in range(max(count, 0)):
+        if count < 0:
+            err = ctypes.get_errno()
+            if err != errno.ESRCH:
+                raise MeasurementError(f"proc_listchildpids failed (pid={cur}, errno={err})")
+            continue
+        for i in range(count):
             cp = int(buf[i])
             if cp > 0 and cp not in seen and cp not in protected:
                 stack.append(cp)
     if owned_pgid > 0 and owned_pgid != caller_pgrp and owned_pgid not in protected:
         # proc_listpids returns byte count; owned_pgid belongs solely to child session.
+        ctypes.set_errno(0)
         nbytes = _LIBPROC.proc_listpids(_PROC_PGRP_ONLY, owned_pgid, buf, ctypes.sizeof(buf))
-        for i in range(max(nbytes // ctypes.sizeof(ctypes.c_int), 0)):
-            cp = int(buf[i])
-            if cp > 0 and cp not in protected:
-                seen.add(cp)
+        if nbytes < 0:
+            err = ctypes.get_errno()
+            if err != errno.ESRCH:
+                raise MeasurementError(f"proc_listpids failed (pgid={owned_pgid}, errno={err})")
+        else:
+            for i in range(nbytes // ctypes.sizeof(ctypes.c_int)):
+                cp = int(buf[i])
+                if cp > 0 and cp not in protected:
+                    seen.add(cp)
     verified: dict[int, tuple[int, int]] = {}
     for p in seen:
-        st = pid_start_time(p)
+        try:
+            st = pid_start_time(p)
+        except MeasurementError as exc:
+            exc.verified_partial = verified  # type: ignore[attr-defined]
+            raise
         if st is not None:
             verified[p] = st
     return verified
@@ -332,7 +364,11 @@ def _kill_owned_tree(owned_pgid: int, owned_pid_starts: dict[int, tuple[int, int
         for p, start_ts in owned_pid_starts.items():
             if p <= 0 or p in protected:
                 continue
-            cur_ts = pid_start_time(p)
+            try:
+                cur_ts = pid_start_time(p)
+            except MeasurementError:
+                # Never send an individual signal to an unverified or potentially reused PID.
+                continue
             if cur_ts is not None and cur_ts == start_ts:
                 targets.append(p)
         return targets
@@ -488,6 +524,65 @@ def run_monitored_command(
     owned_pgid = 0
     proc: subprocess.Popen[bytes] | None = None
 
+    # GA04-R3a: enforce initial measurement availability and resource ceilings BEFORE spawning child.
+    init_err_stage: str | None = None
+    init_err_detail = ""
+    try:
+        init_rss = measure_rss_scope(set(), include_self_rss=include_self_rss)
+        peak_rss = init_rss
+    except MeasurementError as exc:
+        init_err_stage = "SETUP"
+        init_err_detail = f"initial RSS measurement failure: {exc}"
+    if init_err_stage is None and peak_rss is not None and peak_rss > memory_limit:
+        init_err_stage = "RESOURCE_BUDGET"
+        init_err_detail = f"initial memory {peak_rss} > limit {memory_limit}"
+    if init_err_stage is None and peak_scratch > scratch_limit:
+        init_err_stage = "RESOURCE_BUDGET"
+        init_err_detail = f"initial scratch {peak_scratch} > limit {scratch_limit}"
+    if init_err_stage is not None:
+        if r_fd is not None:
+            try:
+                os.close(r_fd)
+            except OSError:
+                pass
+        if w_fd is not None:
+            try:
+                os.close(w_fd)
+            except OSError:
+                pass
+        if stdout_file_obj is not None:
+            stdout_file_obj.close()
+        time_file_obj.close()
+        try:
+            os.unlink(time_path)
+        except OSError:
+            pass
+        cleanup_performed = False
+        if cleanup_on_breach:
+            _remove_scratch_paths(cleanup_on_breach)
+            cleanup_performed = True
+        return {
+            "exit_code": 4 if init_err_stage == "SETUP" else 1,
+            "terminated_by_signal": False,
+            "breach_stage": init_err_stage,
+            "breach_detail": init_err_detail,
+            "peak_tree_rss_bytes": peak_rss,
+            "time_max_rss_bytes": None,
+            "peak_scratch_bytes": peak_scratch,
+            "elapsed_s": round(time.monotonic() - t0, 4),
+            "midway_bytes_read": None,
+            "midway_prefix_bytes": None,
+            "monitored_scope": {
+                "mechanism": "run_monitored_command",
+                "child_pgid": 0,
+                "include_self_rss": include_self_rss,
+                "scratch_dirs": list(scratch_dirs),
+                "owned_pids_observed": 0,
+                "prelaunch_blocked": True,
+            },
+            "cleanup_performed": cleanup_performed,
+        }
+
     try:
         proc = subprocess.Popen(
             wrapped,
@@ -528,7 +623,16 @@ def run_monitored_command(
         assert owned_pgid != os.getpgrp(), "child must run in its own session"
         while True:
             # Termination scope: ONLY the owned child session and its verified descendants.
-            owned_now = collect_owned_descendants(proc.pid, owned_pgid)
+            try:
+                owned_now = collect_owned_descendants(proc.pid, owned_pgid)
+            except MeasurementError as exc:
+                partial = getattr(exc, "verified_partial", None)
+                if isinstance(partial, dict):
+                    discovered_owned.update(partial)
+                breach_stage = "SETUP"
+                breach_detail = f"process metadata failure: {exc}"
+                _kill_owned_tree(owned_pgid, discovered_owned)
+                break
             discovered_owned.update(owned_now)
             # Measurement scope: owned descendants plus self (never caller's process group).
             try:
@@ -932,6 +1036,102 @@ def _cleanup_new_scratch_entries(scratch_root: str | None, before: set[str], ext
     return cleaned
 
 
+def _run_fingerprint_phase_monitored(
+    spec: dict[str, Any],
+    scratch_dirs: list[str],
+    *,
+    scratch_root: str | None = None,
+    memory_limit: int = MEMORY_LIMIT_BYTES,
+    scratch_limit: int = SCRATCH_LIMIT_BYTES,
+    cleanup_on_breach: list[str] | None = None,
+    timeout_s: float = 120.0,
+    phase_stats_out: dict[str, dict[str, Any] | None] | None = None,
+    phase_name: str | None = None,
+) -> tuple[Any, dict[str, Any]]:
+    """Run fingerprint/namespace verification in a cancellable supervised child session (GA04-R3a).
+
+    Reuses run_monitored_command so initial over-budget conditions block entry,
+    sampled breaches kill the child session promptly, live measurement/metadata
+    failures yield SETUP, and structured semantic rejections preserve phase evidence.
+    """
+    before_entries = _snapshot_dir_entries(scratch_root)
+    ipc_dir = tempfile.mkdtemp(prefix="np-fp-ipc-")
+    spec_p = os.path.join(ipc_dir, "spec.json")
+    out_p = os.path.join(ipc_dir, "result.json")
+    err_p = os.path.join(ipc_dir, "stderr.txt")
+    with open(spec_p, "w", encoding="utf-8") as f:
+        json.dump(spec, f)
+    worker_code = (
+        "import json, os, sys\n"
+        f"sys.path.insert(0, {HARNESS_DIR!r})\n"
+        "import run\n"
+        f"with open({spec_p!r}, 'r', encoding='utf-8') as f:\n"
+        "    spec = json.load(f)\n"
+        "op = spec['op']\n"
+        "try:\n"
+        "    if op == 'verify_recipe':\n"
+        "        res = run._verify_recipe_files(spec['recipe_name'], spec['built'], spec['recipe_fps'])\n"
+        "        print(json.dumps({'ok': True, 'result': res}))\n"
+        "    elif op == 'check_case':\n"
+        "        run.check_case_fingerprints(spec['repo_root'], spec['case_dir'], spec['case'], spec['fp_table'])\n"
+        "        print(json.dumps({'ok': True, 'result': None}))\n"
+        "    elif op == 'harness_rejection_check':\n"
+        "        fp_cur = spec['fp_table']\n"
+        "        b_cur = spec['bindings']\n"
+        "        if spec.get('re_preflight'):\n"
+        "            fp_cur, _rf, b_cur = run.run_preflight(spec['repo_root'], spec['approved_root'])\n"
+        "        run.check_case_fingerprints(spec['repo_root'], spec['case_dir'], spec['case'], fp_cur)\n"
+        "        if 'manifest' in spec['case'].get('files', {}):\n"
+        "            mp = os.path.join(spec['case_dir'], spec['case']['files']['manifest'])\n"
+        "            run.check_namespace_binding(mp, spec['case'], b_cur)\n"
+        "        print(json.dumps({'ok': True, 'result': {'fp': fp_cur, 'bindings': b_cur}}))\n"
+        "    else:\n"
+        "        print(json.dumps({'ok': False, 'stage': 'SETUP', 'detail': f'unknown op: {op}'}))\n"
+        "        raise SystemExit(4)\n"
+        "except run.HarnessRejection as rej:\n"
+        "    print(json.dumps({'ok': False, 'stage': rej.stage, 'detail': rej.detail}))\n"
+        "    raise SystemExit(4 if rej.stage == 'SETUP' else 1)\n"
+    )
+    try:
+        stats = run_monitored_command(
+            [PYTHON_BIN, "-I", "-B", "-c", worker_code],
+            stdout_path=out_p,
+            stderr_path=err_p,
+            scratch_dirs=scratch_dirs,
+            cleanup_on_breach=cleanup_on_breach,
+            memory_limit=memory_limit,
+            scratch_limit=scratch_limit,
+            timeout_s=timeout_s,
+        )
+        if stats["breach_stage"] is not None:
+            cleaned_new = _cleanup_new_scratch_entries(scratch_root, before_entries, cleanup_on_breach)
+            stats["cleanup_performed"] = bool(stats.get("cleanup_performed") or cleaned_new)
+            stats["outcome"] = f"rejected:{stats['breach_stage']}"
+            if phase_stats_out is not None and phase_name is not None:
+                phase_stats_out[phase_name] = stats
+            raise HarnessRejection(stats["breach_stage"], f"fingerprint: {stats['breach_detail']}", phase_stats=stats)
+        if stats["terminated_by_signal"]:
+            stats["outcome"] = "rejected:PROCESS"
+            if phase_stats_out is not None and phase_name is not None:
+                phase_stats_out[phase_name] = stats
+            raise HarnessRejection("PROCESS", f"fingerprint killed by signal rc={stats['exit_code']}", phase_stats=stats)
+        with open(out_p, "rb") as f:
+            payload = compare.parse_strict_json(f.read())
+        if not payload.get("ok"):
+            stage = str(payload["stage"])
+            detail = str(payload["detail"])
+            stats["outcome"] = f"rejected:{stage}"
+            if phase_stats_out is not None and phase_name is not None:
+                phase_stats_out[phase_name] = stats
+            raise HarnessRejection(stage, detail, phase_stats=stats)
+        stats["outcome"] = "accepted"
+        if phase_stats_out is not None and phase_name is not None:
+            phase_stats_out[phase_name] = stats
+        return payload.get("result"), stats
+    finally:
+        shutil.rmtree(ipc_dir, ignore_errors=True)
+
+
 def _measure_in_process_phase(
     fn: Any,
     scratch_dirs: list[str],
@@ -944,114 +1144,47 @@ def _measure_in_process_phase(
     phase_stats_out: dict[str, dict[str, Any] | None] | None = None,
     phase_name: str | None = None,
 ) -> tuple[Any, dict[str, Any]]:
-    """Supervise an in-process phase (e.g., fingerprinting) with live RSS & scratch budget enforcement.
+    """Legacy helper (unused by acceptance paths; retained solely for direct unit tests).
 
-    Always finishes sampling, enforces measurement availability and resource ceilings,
-    records phase evidence (including on HarnessRejection paths), and gives
-    SETUP measurement errors and RESOURCE_BUDGET breaches precedence over semantic rejections.
+    All acceptance-critical preflight and fingerprint paths use _run_preflight_monitored
+    and _run_fingerprint_phase_monitored via run_monitored_command (GA04-R3a).
     """
     t0 = time.monotonic()
     before_entries = _snapshot_dir_entries(scratch_root)
-    monitored_scope = {
-        "mechanism": "in_process_self_monitored",
-        "pids": [os.getpid()],
-        "scratch_dirs": list(scratch_dirs),
-        "memory_limit": memory_limit,
-        "scratch_limit": scratch_limit,
-    }
-    lock = threading.Lock()
-    stop_evt = threading.Event()
-    peak_rss: int | None = None
-    peak_scratch = dir_logical_bytes(scratch_dirs)
-    measurement_err: list[str | None] = [None]
-
-    def _sample_once() -> None:
-        nonlocal peak_rss, peak_scratch
-        try:
-            cur_rss = measure_rss_scope(set(), include_self_rss=True)
-        except MeasurementError as exc:
-            with lock:
-                if measurement_err[0] is None:
-                    measurement_err[0] = str(exc)
-            return
-        cur_scratch = dir_logical_bytes(scratch_dirs)
-        with lock:
-            if peak_rss is None or cur_rss > peak_rss:
-                peak_rss = cur_rss
-            if cur_scratch > peak_scratch:
-                peak_scratch = cur_scratch
-
-    def _sampler() -> None:
-        while not stop_evt.wait(poll_interval_s):
-            _sample_once()
-
-    _sample_once()
-    result: Any = None
-    callback_exc: BaseException | None = None
-    if measurement_err[0] is None:
-        sampler = threading.Thread(target=_sampler, daemon=True)
-        sampler.start()
-        try:
-            result = fn()
-        except BaseException as exc:
-            callback_exc = exc
-        finally:
-            stop_evt.set()
-            sampler.join(timeout=2.0)
-            _sample_once()
-
-    elapsed = round(time.monotonic() - t0, 4)
-    breach_stage: str | None = None
-    breach_detail = ""
-    if measurement_err[0] is not None:
-        breach_stage = "SETUP"
-        breach_detail = f"RSS measurement failure: {measurement_err[0]}"
-    elif peak_rss is not None and peak_rss > memory_limit:
-        breach_stage = "RESOURCE_BUDGET"
-        breach_detail = f"memory {peak_rss} > limit {memory_limit}"
-    elif peak_scratch > scratch_limit:
-        breach_stage = "RESOURCE_BUDGET"
-        breach_detail = f"scratch {peak_scratch} > limit {scratch_limit}"
-
-    cleanup_performed = False
-    if breach_stage is not None:
-        cleanup_performed = _cleanup_new_scratch_entries(scratch_root, before_entries, cleanup_on_breach)
-
-    if breach_stage is not None:
-        outcome = f"rejected:{breach_stage}"
-        exit_code = 4 if breach_stage == "SETUP" else 1
-    elif isinstance(callback_exc, HarnessRejection):
-        outcome = f"rejected:{callback_exc.stage}"
-        exit_code = 4 if callback_exc.stage == "SETUP" else 1
-    elif callback_exc is not None:
-        outcome = "error"
-        exit_code = 1
-    else:
-        outcome = "accepted"
-        exit_code = 0
-
+    try:
+        rss_before = measure_rss_scope(set(), include_self_rss=True)
+    except MeasurementError as exc:
+        raise HarnessRejection("SETUP", f"RSS measurement failure: {exc}") from exc
+    sc_before = dir_logical_bytes(scratch_dirs)
+    if rss_before > memory_limit:
+        _cleanup_new_scratch_entries(scratch_root, before_entries, cleanup_on_breach)
+        raise HarnessRejection("RESOURCE_BUDGET", f"initial memory {rss_before} > limit {memory_limit}")
+    if sc_before > scratch_limit:
+        _cleanup_new_scratch_entries(scratch_root, before_entries, cleanup_on_breach)
+        raise HarnessRejection("RESOURCE_BUDGET", f"initial scratch {sc_before} > limit {scratch_limit}")
+    result = fn()
+    try:
+        rss_after = measure_rss_scope(set(), include_self_rss=True)
+    except MeasurementError as exc:
+        raise HarnessRejection("SETUP", f"RSS measurement failure: {exc}") from exc
+    sc_after = dir_logical_bytes(scratch_dirs)
+    peak_rss = max(rss_before, rss_after)
+    peak_scratch = max(sc_before, sc_after)
     stats: dict[str, Any] = {
-        "exit_code": exit_code,
+        "exit_code": 0,
         "terminated_by_signal": False,
-        "breach_stage": breach_stage,
-        "breach_detail": breach_detail,
-        "outcome": outcome,
+        "breach_stage": None,
+        "breach_detail": "",
+        "outcome": "accepted",
         "peak_tree_rss_bytes": peak_rss,
         "time_max_rss_bytes": peak_rss,
         "peak_scratch_bytes": peak_scratch,
-        "elapsed_s": elapsed,
-        "monitored_scope": monitored_scope,
-        "cleanup_performed": cleanup_performed,
+        "elapsed_s": round(time.monotonic() - t0, 4),
+        "monitored_scope": {"mechanism": "legacy_in_process", "pids": [os.getpid()], "scratch_dirs": list(scratch_dirs)},
+        "cleanup_performed": False,
     }
     if phase_stats_out is not None and phase_name is not None:
         phase_stats_out[phase_name] = stats
-
-    if breach_stage is not None:
-        raise HarnessRejection(breach_stage, breach_detail, phase_stats=stats)
-    if callback_exc is not None:
-        if isinstance(callback_exc, HarnessRejection):
-            callback_exc.phase_stats = stats
-        raise callback_exc
     return result, stats
 
 
@@ -1060,6 +1193,8 @@ def _run_preflight_monitored(
     approved_root: str | None,
     *,
     scratch_root: str | None = None,
+    extra_scratch_dirs: list[str] | None = None,
+    cleanup_on_breach: list[str] | None = None,
     memory_limit: int = MEMORY_LIMIT_BYTES,
     scratch_limit: int = SCRATCH_LIMIT_BYTES,
     timeout_s: float = 120.0,
@@ -1068,6 +1203,10 @@ def _run_preflight_monitored(
     active_scratch = scratch_root or os.path.join(repo_root, "build")
     os.makedirs(active_scratch, exist_ok=True)
     scratch_dirs = _all_scratch_dirs(repo_root, active_scratch)
+    for ep in extra_scratch_dirs or []:
+        ap = os.path.abspath(ep)
+        if ap not in scratch_dirs:
+            scratch_dirs.append(ap)
     log_dir = tempfile.mkdtemp(prefix="pre-", dir=active_scratch)
     out_p = os.path.join(log_dir, "result.json")
     err_p = os.path.join(log_dir, "stderr.txt")
@@ -1083,12 +1222,13 @@ def _run_preflight_monitored(
         "    raise SystemExit(4 if rej.stage == 'SETUP' else 1)\n"
     )
     try:
+        cleanup_paths = [log_dir, *(cleanup_on_breach or [])]
         stats = run_monitored_command(
             [PYTHON_BIN, "-I", "-B", "-c", code],
             stdout_path=out_p,
             stderr_path=err_p,
             scratch_dirs=scratch_dirs,
-            cleanup_on_breach=[log_dir],
+            cleanup_on_breach=cleanup_paths,
             memory_limit=memory_limit,
             scratch_limit=scratch_limit,
             timeout_s=timeout_s,
@@ -1556,12 +1696,12 @@ def run_case(
                     repo_root, recipe_name, rec_dir, scratch_root, scratch_dirs, memory_limit, scratch_limit
                 )
                 phase_stats["recipe_build"] = rb_stats
-                fp_entry, fp_stats = _measure_in_process_phase(
-                    lambda: _verify_recipe_files(recipe_name, built, recipe_fps),
+                fp_entry, fp_stats = _run_fingerprint_phase_monitored(
+                    {"op": "verify_recipe", "recipe_name": recipe_name, "built": built, "recipe_fps": recipe_fps},
                     scratch_dirs,
+                    scratch_root=scratch_root,
                     memory_limit=memory_limit,
                     scratch_limit=scratch_limit,
-                    scratch_root=scratch_root,
                     cleanup_on_breach=[rec_dir],
                     phase_stats_out=phase_stats,
                     phase_name="fingerprint",
@@ -1613,12 +1753,12 @@ def run_case(
 
         # Committed fixture case
         try:
-            _, fp_stats = _measure_in_process_phase(
-                lambda: check_case_fingerprints(repo_root, case_dir, case, fp_table),
+            _, fp_stats = _run_fingerprint_phase_monitored(
+                {"op": "check_case", "repo_root": repo_root, "case_dir": case_dir, "case": case, "fp_table": fp_table},
                 scratch_dirs,
+                scratch_root=scratch_root,
                 memory_limit=memory_limit,
                 scratch_limit=scratch_limit,
-                scratch_root=scratch_root,
                 phase_stats_out=phase_stats,
                 phase_name="fingerprint",
             )
@@ -1683,12 +1823,12 @@ def run_case(
             recipe_fp_entry = recipes_map[recipe_name]
         else:
             try:
-                _, fp_stats = _measure_in_process_phase(
-                    lambda: check_case_fingerprints(repo_root, case_dir, case, fp_table),
+                _, fp_stats = _run_fingerprint_phase_monitored(
+                    {"op": "check_case", "repo_root": repo_root, "case_dir": case_dir, "case": case, "fp_table": fp_table},
                     scratch_dirs,
+                    scratch_root=scratch_root,
                     memory_limit=memory_limit,
                     scratch_limit=scratch_limit,
-                    scratch_root=scratch_root,
                     phase_stats_out=phase_stats,
                     phase_name="fingerprint",
                 )
@@ -1762,12 +1902,12 @@ def run_case(
                     repo_root, rec_name, rec_dir, scratch_root, scratch_dirs, memory_limit, scratch_limit
                 )
                 phase_stats["recipe_build"] = rb_stats
-                fp_entry, fp_stats = _measure_in_process_phase(
-                    lambda: _verify_recipe_files(rec_name, built, recipe_fps),
+                fp_entry, fp_stats = _run_fingerprint_phase_monitored(
+                    {"op": "verify_recipe", "recipe_name": rec_name, "built": built, "recipe_fps": recipe_fps},
                     scratch_dirs,
+                    scratch_root=scratch_root,
                     memory_limit=memory_limit,
                     scratch_limit=scratch_limit,
-                    scratch_root=scratch_root,
                     cleanup_on_breach=[rec_dir],
                     phase_stats_out=phase_stats,
                     phase_name="fingerprint",
@@ -1792,12 +1932,12 @@ def run_case(
                         phase_stats["control_compare"] = c_stats["compare_stats"]
                     control_result = {"outcome": c_out, "detail": c_det, "stats": c_stats}
             elif "files" in case:
-                _, fp_stats = _measure_in_process_phase(
-                    lambda: check_case_fingerprints(repo_root, case_dir, case, fp_table),
+                _, fp_stats = _run_fingerprint_phase_monitored(
+                    {"op": "check_case", "repo_root": repo_root, "case_dir": case_dir, "case": case, "fp_table": fp_table},
                     scratch_dirs,
+                    scratch_root=scratch_root,
                     memory_limit=memory_limit,
                     scratch_limit=scratch_limit,
-                    scratch_root=scratch_root,
                     cleanup_on_breach=[run_dir_ctx],
                     phase_stats_out=phase_stats,
                     phase_name="fingerprint",
@@ -1940,38 +2080,43 @@ def run_case(
             finally:
                 shutil.rmtree(copy_log_dir, ignore_errors=True)
             active_repo = temp_repo
-            (active_fp, _rf, active_bindings), fp_stats = _measure_in_process_phase(
-                lambda: run_preflight(active_repo, approved_root),
-                scratch_dirs,
-                memory_limit=memory_limit,
-                scratch_limit=scratch_limit,
-                scratch_root=scratch_root,
-                cleanup_on_breach=[temp_repo],
-                phase_stats_out=phase_stats,
-                phase_name="fingerprint",
-            )
+            try:
+                (active_fp, _rf, active_bindings), fp_stats = _run_preflight_monitored(
+                    active_repo,
+                    approved_root,
+                    scratch_root=scratch_root,
+                    extra_scratch_dirs=scratch_dirs,
+                    cleanup_on_breach=[temp_repo],
+                    memory_limit=memory_limit,
+                    scratch_limit=scratch_limit,
+                )
+                phase_stats["fingerprint"] = fp_stats
+            except HarnessRejection as rej:
+                if rej.phase_stats is not None:
+                    phase_stats["fingerprint"] = rej.phase_stats
+                raise
             active_case_dir = os.path.join(active_repo, "tests", "fixtures", "golden")
         else:
-            def _check_rej_preflight() -> tuple[dict[str, str], dict[str, Any]]:
-                fp_cur = fp_table
-                b_cur = bindings
-                if raw_outcome_mode and rejection_kind == "approval_root_altered":
-                    fp_cur, _rf, b_cur = run_preflight(active_repo, approved_root)
-                check_case_fingerprints(active_repo, active_case_dir, case, fp_cur)
-                if "manifest" in case.get("files", {}):
-                    mp = os.path.join(active_case_dir, case["files"]["manifest"])
-                    check_namespace_binding(mp, case, b_cur)
-                return fp_cur, b_cur
-
-            (active_fp, active_bindings), fp_stats = _measure_in_process_phase(
-                _check_rej_preflight,
+            fp_res, fp_stats = _run_fingerprint_phase_monitored(
+                {
+                    "op": "harness_rejection_check",
+                    "repo_root": active_repo,
+                    "case_dir": active_case_dir,
+                    "case": case,
+                    "fp_table": fp_table,
+                    "bindings": bindings,
+                    "approved_root": approved_root,
+                    "re_preflight": bool(raw_outcome_mode and rejection_kind == "approval_root_altered"),
+                },
                 scratch_dirs,
+                scratch_root=scratch_root,
                 memory_limit=memory_limit,
                 scratch_limit=scratch_limit,
-                scratch_root=scratch_root,
                 phase_stats_out=phase_stats,
                 phase_name="fingerprint",
             )
+            active_fp = fp_res["fp"]
+            active_bindings = fp_res["bindings"]
         # If steps 1–3 passed (e.g. under a mutant skipping a check), run evaluator!
         manifest_path = os.path.join(active_case_dir, case["files"]["manifest"])
         input_path = os.path.join(active_case_dir, case["files"]["input"])
@@ -3098,7 +3243,7 @@ def cmd_run_case(args: argparse.Namespace) -> int:
     repo_root = os.path.abspath(args.repo_root)
     approved_root = os.environ.get("APPROVED_ROOT")
     try:
-        fp_table, recipe_fps, bindings = run_preflight(repo_root, approved_root)
+        (fp_table, recipe_fps, bindings), _pstats = _run_preflight_monitored(repo_root, approved_root)
     except HarnessRejection as rej:
         _print_result(
             {

@@ -31,10 +31,14 @@ verify-approved:
 		echo "rejected:APPROVAL_ROOT root digest mismatch" >&2; \
 		exit 1; \
 	fi
-	@$(PY) tests/harness/run.py guard -- shasum -a 256 -c tests/approved/FINGERPRINTS.sha256 || { \
+	@$(PY) tests/harness/run.py guard -- shasum -a 256 -c tests/approved/FINGERPRINTS.sha256; \
+	rc=$$?; \
+	if [ "$$rc" -eq 1 ]; then \
 		echo "rejected:FINGERPRINT shasum verification failed" >&2; \
 		exit 1; \
-	}
+	elif [ "$$rc" -ne 0 ]; then \
+		exit $$rc; \
+	fi
 	@APPROVED_ROOT="$$APPROVED_ROOT" $(PY) tests/harness/run.py preflight
 
 test-oracle:

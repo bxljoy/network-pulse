@@ -381,10 +381,7 @@ def main(argv: list[str] | None = None) -> int:
     approved_root = os.environ.get("APPROVED_ROOT")
     # Rule 1: full preflight on unmodified harness with original APPROVED_ROOT.
     try:
-        _pf, preflight_stats = harness_run._measure_in_process_phase(
-            lambda: harness_run.run_preflight(repo_root, approved_root),
-            [os.path.join(repo_root, "build")],
-        )
+        _pf, preflight_stats = harness_run._run_preflight_monitored(repo_root, approved_root)
     except harness_run.HarnessRejection as rej:
         sys.stderr.write(f"rejected:{rej.stage} {rej.detail}\n")
         return 4 if rej.stage == "SETUP" else 1

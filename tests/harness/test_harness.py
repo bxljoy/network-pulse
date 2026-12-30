@@ -975,27 +975,19 @@ class TestGA04R2BudgetEnforcement(unittest.TestCase):
         return _FailTaskInfoLibproc()
 
     def test_ga04_r2_t01_successful_fingerprint_exceeds_scratch_budget(self) -> None:
-        from unittest import mock
-
-        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
-        refgen_py = os.path.join(REPO_ROOT, "tests", "reference", "refgen.py")
         with tempfile.TemporaryDirectory() as tmp:
-            repo = os.path.join(tmp, "repo")
             scratch = os.path.join(tmp, "scratch")
             os.makedirs(scratch)
-            case_path, root, fp_table, recipe_fps, bindings = self._make_minimal_case_repo(repo, harness_rejection=False)
             bloat = os.path.join(scratch, "fp-bloat.bin")
-
-            def bloating_fp(*_a, **_kw):
-                with open(bloat, "wb") as f:
-                    f.write(b"x" * 4096)
-
-            with mock.patch.object(harness_run, "check_case_fingerprints", side_effect=bloating_fp):
-                res = harness_run.run_case(
-                    repo, case_path, root, fp_table, recipe_fps, bindings,
-                    [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
-                    scratch, scratch_limit=1024,
-                )
+            # Inject bloat inside the real supervised child worker (GA04-R3a migrated fingerprint out-of-process).
+            override = (
+                "def check_case_fingerprints(repo_root, case_dir, case, fp_table):\n"
+                f"    with open({bloat!r}, 'wb') as _f:\n"
+                "        _f.write(b'x' * 4096)\n"
+            )
+            helper = TestGA04R3aCancellableSupervision()
+            repo, case_path, root = helper._make_scratch_run_repo(tmp, harness_rejection=False, override_code=override)
+            res, _elapsed = helper._run_driver_in_scratch_repo(repo, case_path, root, scratch, scratch_limit=1024)
             self.assertEqual(res["outcome"], "rejected:RESOURCE_BUDGET", res)
             self.assertFalse(res["test_passed"], res)
             self.assertIn("fingerprint", res.get("phase_stats") or {}, res)
@@ -1003,28 +995,19 @@ class TestGA04R2BudgetEnforcement(unittest.TestCase):
             self.assertFalse(os.path.exists(bloat), "fingerprint scratch breach did not clean scratch")
 
     def test_ga04_r2_t02_expected_fingerprint_rejection_cannot_bypass_scratch_budget(self) -> None:
-        from unittest import mock
-
-        oracle_py = os.path.join(REPO_ROOT, "tests", "reference", "oracle.py")
-        refgen_py = os.path.join(REPO_ROOT, "tests", "reference", "refgen.py")
         with tempfile.TemporaryDirectory() as tmp:
-            repo = os.path.join(tmp, "repo")
             scratch = os.path.join(tmp, "scratch")
             os.makedirs(scratch)
-            case_path, root, fp_table, recipe_fps, bindings = self._make_minimal_case_repo(repo, harness_rejection=True)
             bloat = os.path.join(scratch, "fp-rej-bloat.bin")
-
-            def bloating_rej_fp(*_a, **_kw):
-                with open(bloat, "wb") as f:
-                    f.write(b"y" * 4096)
-                raise harness_run.HarnessRejection("FINGERPRINT", "simulated mismatch")
-
-            with mock.patch.object(harness_run, "check_case_fingerprints", side_effect=bloating_rej_fp):
-                res = harness_run.run_case(
-                    repo, case_path, root, fp_table, recipe_fps, bindings,
-                    [PY, "-I", "-B", oracle_py], [PY, "-I", "-B", refgen_py],
-                    scratch, scratch_limit=1024,
-                )
+            override = (
+                "def check_case_fingerprints(repo_root, case_dir, case, fp_table):\n"
+                f"    with open({bloat!r}, 'wb') as _f:\n"
+                "        _f.write(b'y' * 4096)\n"
+                "    raise HarnessRejection('FINGERPRINT', 'simulated mismatch')\n"
+            )
+            helper = TestGA04R3aCancellableSupervision()
+            repo, case_path, root = helper._make_scratch_run_repo(tmp, harness_rejection=True, override_code=override)
+            res, _elapsed = helper._run_driver_in_scratch_repo(repo, case_path, root, scratch, scratch_limit=1024)
             self.assertEqual(res["outcome"], "rejected:RESOURCE_BUDGET", res)
             self.assertFalse(res["test_passed"], res)
             self.assertIn("fingerprint", res.get("phase_stats") or {}, res)
@@ -1637,7 +1620,8 @@ class TestGA04R3bLiveOwnedAccounting(unittest.TestCase):
             # Also verify run_monitored_command treats live child metadata failure as SETUP breach & cleans scratch.
             with tempfile.TemporaryDirectory() as tmp:
                 scratch_file = os.path.join(tmp, "cleanup-target.bin")
-                open(scratch_file, "wb").write(b"x" * 64)
+                with open(scratch_file, "wb") as f:
+                    f.write(b"x" * 64)
                 out_p = os.path.join(tmp, "out")
                 err_p = os.path.join(tmp, "err")
 
