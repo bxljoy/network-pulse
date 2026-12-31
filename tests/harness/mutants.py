@@ -393,11 +393,17 @@ def _run_clean_rerun(repo_root: str, gate: str, approved_root: str, scratch_root
     return out
 
 
-def rerun_passed(phase: dict[str, Any]) -> bool:
-    """One part of the clean rerun. A missing count or verdict is a failure, not a zero."""
+def rerun_passed(phase: dict[str, Any], gate: str) -> bool:
+    """One part of the clean rerun. A missing count or verdict is a failure, not a zero.
+
+    A gate report must be for this gate, with nothing left out except the mutants.
+    """
     if phase["exit_code"] != 0 or phase["breach_stage"] is not None or phase["failed"] != 0:
         return False
-    return "report" not in phase or phase["report"].get("ok") is True
+    if "report" not in phase:
+        return True
+    report = phase["report"]
+    return report.get("ok") is True and report.get("gate") == gate and report.get("not_run") == ["mutants"]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -450,7 +456,7 @@ def main(argv: list[str] | None = None) -> int:
         clean_ok = bool(clean_rerun)
         for k, v in clean_rerun.items():
             all_phases[f"clean_rerun.{k}"] = v
-            clean_ok = clean_ok and rerun_passed(v)
+            clean_ok = clean_ok and rerun_passed(v, args.gate)
     finally:
         shutil.rmtree(base_scratch, ignore_errors=True)
 

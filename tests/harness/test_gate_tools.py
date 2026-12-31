@@ -1,4 +1,4 @@
-"""Self-tests for the gate tools outside the approval root (audit findings D-02 to D-05, R-01 to R-04).
+"""Self-tests for the gate tools outside the approval root (audit findings D-02 to D-05, R-01 to R-04, F-01, F-03).
 
 Each test feeds a tool a run that must not count as success.
 """
@@ -29,23 +29,24 @@ class FakeSession:
     """Returns prepared output instead of running a command."""
 
     def __init__(self, go: str = "", cargo: str = "", code: int = 0, err: str = "",
-                 results: list[dict[str, object]] | None = None) -> None:
+                 results: list[dict[str, object]] | None = None, gate: str = "D", tier: str = "large") -> None:
         self.repo_root = REPO_ROOT
         self.outputs = {"go_test": go, "cargo_test": cargo}
         self.code = code
         self.err = err
-        self.results = results
+        self.report = {"gate": gate, "tier": tier, "results": results}
 
     def run(self, phase: str, cmd: list[str], timeout_s: float = 0) -> tuple[int, str, str]:
         return self.code, self.outputs.get(phase, ""), self.err
 
     def harness(self, phase: str, *args: str) -> tuple[int, dict[str, object], str]:
-        return self.code, {"results": self.results}, ""
+        return self.code, self.report, ""
 
 
 class TestCaseInventory(unittest.TestCase):
-    def errors(self, results: list[dict[str, object]], code: int) -> int:
-        return len(gate_report.report_cases(FakeSession(code=code, results=results), "D", ["large"])["errors"])
+    def errors(self, results: list[dict[str, object]], code: int, **label: str) -> int:
+        session = FakeSession(code=code, results=results, **label)
+        return len(gate_report.report_cases(session, "D", ["large"])["errors"])
 
     def test_every_frozen_case_must_be_reported_once(self) -> None:
         paths = harness_run.discover_cases(REPO_ROOT, "large")
@@ -53,6 +54,8 @@ class TestCaseInventory(unittest.TestCase):
         self.assertEqual(self.errors(full, 0), 0)
         for wrong in ([], full[1:], full + full[:1]):
             self.assertEqual(self.errors(wrong, 0), 1)
+        self.assertEqual(self.errors(full, 0, gate="A"), 1)
+        self.assertEqual(self.errors(full, 0, tier="small"), 1)
 
     def test_exit_code_must_agree_with_the_results(self) -> None:
         paths = harness_run.discover_cases(REPO_ROOT, "large")
@@ -127,7 +130,8 @@ class TestMutantInventory(unittest.TestCase):
 
     def run_main(self, results: list[dict[str, object]]) -> tuple[int, dict[str, object]]:
         """`mutants.py --gate D` with every slow step replaced by a passing one."""
-        clean = {"gate_report": {"exit_code": 0, "breach_stage": None, "failed": 0, "report": {"ok": True}}}
+        clean = {"gate_report": {"exit_code": 0, "breach_stage": None, "failed": 0,
+                                 "report": {"ok": True, "gate": "D", "not_run": ["mutants"]}}}
         with tempfile.TemporaryDirectory() as tmp, \
                 mock.patch.dict(os.environ, {"APPROVED_ROOT": "x"}), \
                 mock.patch.object(harness_run, "_run_preflight_monitored", return_value=(None, None)), \
@@ -150,12 +154,14 @@ class TestMutantInventory(unittest.TestCase):
             self.assertEqual((code, summary["complete"]), (1, False))
 
     def test_clean_rerun_needs_a_count_and_a_verdict(self) -> None:
-        good = {"exit_code": 0, "breach_stage": None, "failed": 0, "report": {"ok": True}}
-        self.assertTrue(mutants.rerun_passed(good))
-        self.assertTrue(mutants.rerun_passed({k: v for k, v in good.items() if k != "report"}))
+        report = {"ok": True, "gate": "D", "not_run": ["mutants"]}
+        good = {"exit_code": 0, "breach_stage": None, "failed": 0, "report": report}
+        self.assertTrue(mutants.rerun_passed(good, "D"))
+        self.assertTrue(mutants.rerun_passed({k: v for k, v in good.items() if k != "report"}, "D"))
         for wrong in ({"exit_code": 1}, {"breach_stage": "PROCESS"}, {"failed": None}, {"failed": 1},
-                      {"report": {}}, {"report": {"ok": False}}):
-            self.assertFalse(mutants.rerun_passed({**good, **wrong}), wrong)
+                      {"report": {}}, {"report": {**report, "ok": False}}, {"report": {**report, "gate": "A"}},
+                      {"report": {**report, "not_run": ["mutants", "large cases"]}}):
+            self.assertFalse(mutants.rerun_passed({**good, **wrong}, "D"), wrong)
 
 
 class TestMutantCatch(unittest.TestCase):
@@ -248,7 +254,11 @@ esac"""
     def test_wrong_outcome_or_missing_peak_fails_the_target(self) -> None:
         self.stops_at_once(f'echo "outcome=accepted"\necho "{self.PEAK}"', "outcome=accepted")
         self.stops_at_once(self.GOOD, "memory peak")
-        self.stops_at_once(f'{self.GOOD}\necho "  0  maximum resident set size"', "memory peak")
+        for line in ("0  maximum resident set size", "123  maximum resident bogus",
+                     f"{4 * GIB + 1}  maximum resident set size"):
+            self.stops_at_once(f'{self.GOOD}\necho "  {line}"', "memory peak")
+        at_limit = self.profile(f'{self.GOOD}\necho "  {4 * GIB}  maximum resident set size"')
+        self.assertEqual(at_limit.returncode, 0, at_limit.stderr)
 
     def test_unfit_host_fails_the_target(self) -> None:
         bad = self.profile(f'{self.GOOD}\necho "{self.PEAK}"', host_exit=1)

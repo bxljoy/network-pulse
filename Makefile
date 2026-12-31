@@ -122,7 +122,7 @@ build:
 
 # One case at a time: write the file, measure the reader alone, delete the file.
 # Each entry is reader:scenario:expected output. A run without that output, or without a
-# memory peak, is a failure.
+# memory peak within the 4 GiB limit, is a failure.
 profile:
 	@$(GUARD) $(PY) tests/harness/host_check.py
 	@$(GUARD) cargo build --release --example parse_profile --locked --offline $(CRATE)
@@ -137,8 +137,9 @@ profile:
 		out="$$($(GUARD) /usr/bin/time -l build/cargo/release/examples/parse_profile "$$kind" "$$file" 2>&1)" \
 			|| { printf '%s\n' "$$out" >&2; exit 1; }; \
 		{ printf '%s\n' "$$out" | grep -qE "(^| )$$want\$$" && \
-			printf '%s\n' "$$out" | grep -qE '^ *[1-9][0-9]* +maximum resident'; } \
-			|| { printf '%s\n' "$$out" "expected '$$want' and a memory peak" >&2; exit 1; }; \
+			printf '%s\n' "$$out" | awk '/^ *[0-9]+ +maximum resident set size$$/ \
+				{ ok = $$1 > 0 && $$1 <= 4294967296 } END { exit !ok }'; } \
+			|| { printf '%s\n' "$$out" "expected '$$want' and a memory peak within 4 GiB" >&2; exit 1; }; \
 		printf '%s\n' "$$out" | grep -E 'outcome|records|real|maximum resident'; \
 		rm -f "$$file"; \
 	done

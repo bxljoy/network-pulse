@@ -94,6 +94,8 @@ def report_cases(session: Session, gate: str, tiers: list[str]) -> dict[str, Any
         if data is None:
             errors.append(f"{command} gave no report (exit {code}): {err.strip()[-400:]}")
             continue
+        if (data["gate"], data["tier"]) != (gate, tier):
+            errors.append(f"{command} reported gate {data['gate']} and tier {data['tier']}, not {gate} and {tier}")
         # The frozen fixtures say which cases must be there, and the exit code must agree.
         want = sorted(os.path.basename(os.path.dirname(p)) for p in harness_run.discover_cases(session.repo_root, tier))
         if not want or sorted(r["id"] for r in data["results"]) != want:
