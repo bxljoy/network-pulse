@@ -1,0 +1,140 @@
+# M1-B Evidence for Gate B (XIA-147)
+
+**Status: NOT APPROVED. One required step has not run.** The six large cases and the compliant run of mutant M12 need 8 GiB of available memory. The machine had 7.5 to 7.7 GiB on every attempt. The threshold was not lowered. Section 3 gives the command.
+
+Measured on commit `bb96966`, 2026-12-31. Later commits on the branch change only this record.
+
+## 1. Identity
+
+| Item | Value |
+|---|---|
+| Approval root | `48b9835a8132ef6fbacd2bcac98040ef00515dea130d28578e32b152d78e9db1`, 885 files, verified |
+| Gate A freeze | `36a96a3020ea04bcc86c73aed58a4d72847bc4ee`, an ancestor of every production commit |
+| Plan 0.2.1 | `d626dedb7bf93b1d5b0d42d16c71d4a51350cd3e1adc95ed0567080a91564b01`, matches |
+| 11 baseline fingerprints | 11 of 11 match |
+| Files under the approval root changed since the freeze | None |
+| Go, Python | 1.27.5 darwin/arm64, 3.14.11 |
+| Rust | rustc 1.101.0 (4fe83d837), host `aarch64-apple-darwin`; rustfmt 1.12.0, clippy 0.1.101 |
+| rustup | 1.25.1, not updated; global default unchanged (`stable-x86_64-apple-darwin`) |
+| `engine/Cargo.lock` | `3129eae3518de842bfb71af95cb44763acc8839c8246dccbf92691371b88ebf3`, 32 registry packages, all from crates.io with checksums |
+| Direct crates | sha2 0.11.3, serde 1.0.230, serde_json 1.0.157; proptest 1.12.0 (tests only); exact pins |
+| Licenses | Every crate offers MIT, Apache-2.0 or Unlicense. `unicode-ident` also requires Unicode-3.0. |
+| `build/np-eval` | `f80ff7a48201e51c74ef0d7e705520bc091ea87703cd625aa9fb9efc1eedf088`; the clean checkout gave the same bytes |
+
+| Commit | Tasks |
+|---|---|
+| `e8540b9` | B1: crate, Go module, lockfile |
+| `43b0c4d` | B2, B3: generator, CLI, publishing |
+| `b84c8d8` | B4 to B8: scanner, framing, records, manifest, `np-eval` |
+| `580c759` | B1, B10: Make targets, memory profile |
+| `2e46b56` | B9: mutants M05 to M17, per-gate report |
+| `11044c9` | B7: recipe-style limits in the no-open test |
+| `bb96966` | Learning notes; memory rule for large mutant detectors |
+
+## 2. Results
+
+| Check | Exit | Result |
+|---|---:|---|
+| `make versions`, `lint`, `build`, `verify-approved` | 0 | Pass |
+| `make test` | 0 | 15 reference, 64 harness, all Go packages, 48 Rust tests |
+| `make coverage-check GATE=B` | 0 | 402 IDs. Definitions only; see 4.2 |
+| Small cases due at Gate B | | **141 of 141 pass** |
+| Named Go and Rust tests, without mutants | | **34 of 34 pass** |
+| Mutants | 2 | **16 of 17 caught**; M12 not run under the memory rule |
+| `make verify GATE=B` | 2 | Expected; see 4.1 |
+| `make verify-limits GATE=B` | 2 | **NOT RUN**: 7,998,865,408 bytes available, 8,589,934,592 needed |
+| Clean clone with network blocked by `sandbox-exec` | 0 | `versions`, `verify-approved`, `lint`, `build`, `test-oracle`, `test-go`, `test-rust`. Run at `2e46b56`. |
+
+**Rows due later, checked early.** Rust tests also compare every row of every committed snapshot, including all V03 reasons, with the frozen digest, reason and event ID.
+
+**Property tests.** Fixed seed 20261231, 4,000 cases each. One extra run used 300,000 cases with seed 7. On a scratch copy with a planted number bug, seed 5 gave the same minimal failure (`-`) twice.
+
+**Mutants.** M01 to M04 are caught as at Gate A. For M05 to M17 the unmodified detector passed first, and the wrong value was recorded in `map.json` before the run.
+
+| ID | Correct | Observed wrong value |
+|---|---|---|
+| M05 | `10000000` in both files | `10000` in both files, exit 0 |
+| M06 | IDs in sorted order | IDs in generation order, exit 0 |
+| M07 | DATASET_MISMATCH | VALID |
+| M08 | DOMAIN_RANGE | IDENTITY_MISMATCH |
+| M09 | SCHEMA_VERSION | FIELD_SHAPE |
+| M10 | hash without CR | hash with CR |
+| M11 | MANIFEST_INVALID | accepted |
+| M12 | RESOURCE_LIMIT | MANIFEST_INVALID, **in an earlier run only** |
+| M13 | RESOURCE_LIMIT | MANIFEST_INVALID |
+| M14 | input hash null | full input hash |
+| M15 | 0 late reads | 1 |
+| M16 | 0 opens | 1 |
+| M17 | exit 4 | exit 2 |
+
+M12's detector is a large case. Two early runs started it below 8 GiB, because my runner did not check the memory rule. It passed before the patch, and the second run recorded the catch. I then added the check, so M12 is **not** counted as caught here.
+
+## 3. Not run
+
+| Item | Why | To close it |
+|---|---|---|
+| V16-07, V16-09 to V16-13 | Less than 8 GiB available | The command below |
+| M12 under the memory rule | Same | Same |
+| Mutant clean rerun, large part | Same | Same |
+
+Close some applications to free about 0.7 GiB, then run:
+
+```bash
+export APPROVED_ROOT=48b9835a8132ef6fbacd2bcac98040ef00515dea130d28578e32b152d78e9db1; make mutants GATE=B
+```
+
+It runs all 17 mutants, then every small and large case due at Gate B. Exit 0 closes this section.
+
+The two independent Gate A large-run checks stay **NOT RUN / OWNER RISK ACCEPTED**, as decided at Gate A. Deferred to Gate C or D: 94 small cases, the evaluator, aggregation, and output to a closed pipe.
+
+## 4. Conflicts for the owner to decide
+
+**4.1 `make verify GATE=B` cannot pass.** The frozen `run.py` runs all 235 small cases whatever their gate. 94 belong to Gate C, and two controls need the finished evaluator. Plan 10.1 says that only due cases run. The same applies to `verify-limits` and to the mutant clean rerun.
+
+**4.2 `coverage-check GATE=B` passes without looking for production tests.** It returned "ok" before any existed. Plan 9.1 says that a missing named test must fail.
+
+`run.py` is under the approval root, so I did not change it. `tests/harness/gate_report.py`, outside the root, runs the unmodified harness, sorts results by each case's frozen `gate`, and checks that every named test ran and passed. The two controls (`pair-replaced`, `binding-altered`) are rerun with the oracle, as plan 10.1 says for Gate B. **Decision needed:** accept this script for Gate B, or approve a new root with a corrected `run.py`.
+
+## 5. Resources
+
+Limits: 4 GiB memory, 2 GiB scratch. The review line for the parser is 2 GiB.
+
+| Parser scenario | File | Peak memory |
+|---|---:|---:|
+| Distinct short keys | 128 MiB | 246 MiB |
+| Repeated empty keys (most keys possible) | 128 MiB | **337 MiB** |
+| Largest legal manifest, 100,000 + 100,000 entries | 105 MiB | 162 MiB |
+| Small manifest padded to the limit | 128 MiB | 130 MiB |
+| Input with no line feed | 256 MiB | 2 MiB |
+
+| Verification | Peak memory, all processes | Peak scratch |
+|---|---:|---:|
+| Small cases and all tests | 389 MiB | 404 MiB |
+| Mutants, full 17-mutant run | 1.17 GiB | 639 MiB |
+
+Polling can miss short peaks. No performance claim is made.
+
+## 6. Deviations
+
+1. **PATH.** The installed `cargo` shim is an Intel binary, and linking through it fails. The Makefile puts the pinned toolchain's own folder first. Versions and arguments are unchanged.
+2. **Cargo output folder** is `build/cargo`, not `engine/target`, because the resource monitor measures only `build/`.
+3. **rustup printed "Signature verification failed"** for the channel manifest. This is a warning in 1.25.1. HTTPS and component hashes still applied, but the signature was **not verified**. Manifest SHA-256: `bf76cff7e729e65890b3f5a690aec1fcf39a663f1c24fdb79b8bde4a25ab40dc`.
+4. **Extra files** beyond plan 4.1: `engine/src/snapshot.rs`, `tests/harness/production_mutants.py`, `tests/harness/gate_report.py`.
+5. **V18-16** reads committed fixtures. Recipe-built manifests are covered by equivalents written in the test, not by the frozen bytes.
+
+## 7. Independence
+
+I did not open `oracle.py`, `refgen.py`, `recipes.py` or `tests/reference/test_*.py`. I ran them only through the harness and Make targets. I read `INTERFACE.md`, `HAND_CALCULATIONS.md`, the fixtures and expected results, `mutants.py`, the M1-A notes and records, and parts of `run.py` (monitor, guard, `verify` and case execution). `run.py` holds no evaluator logic, but this goes beyond `INTERFACE.md` alone. No approved file was changed. As at Gate A, this is separation by procedure, not by technical isolation.
+
+## 8. Effort
+
+| | M1-B | M1-C | M1-D | Total with M1-A |
+|---|---|---|---|---|
+| Plan, owner learning days | 2 to 2.5 | 1 to 1.5 | 1 to 1.5 | 5.5 to 7.5 |
+| Now | 2 to 2.5 | 1 to 1.5 | 1 to 1.5 | **6 to 7.5** |
+
+No owner hands-on hours are recorded yet, so this is still judgment. The Rust part is about 2,300 lines, and reading it is most of the M1-B time. Please log your hours for the notes and the exercise; they are the first real data for this estimate.
+
+## 9. Recommendation
+
+**Do not approve Gate B yet.** Everything that ran and was due passed. Two things remain: the run in section 3 must exit 0, and section 4 needs your decision. M1-C has not been started.
