@@ -1,0 +1,63 @@
+--- a/engine/src/framing.rs
++++ b/engine/src/framing.rs
+@@ -83,6 +83,7 @@
+             // There is at least one more byte. If 100,000 records are complete, it starts
+             // one too many, even if it is only a line feed.
+             if self.records == MAX_ATTEMPTS {
++                while self.fill()? {}
+                 return Err(FramingError::Limit);
+             }
+             let bytes = &self.buffer[self.unread.clone()];
+@@ -101,6 +102,10 @@
+         }
+     }
+ 
++    pub fn hash_so_far(&self) -> Hash32 {
++        self.file_hash.clone().finish()
++    }
++
+     /// Reads once. Returns false at end of file. After an error no caller reads again.
+     fn fill(&mut self) -> Result<bool, FramingError> {
+         // Ask for at most one byte past the cap: that byte is enough to prove the excess.
+--- a/engine/src/snapshot.rs
++++ b/engine/src/snapshot.rs
+@@ -32,12 +32,12 @@
+     let (manifest, manifest_sha256) = read_manifest(source)?;
+     // Only now may the input be opened.
+     read_input(source, &manifest, on_row)
+-        .map_err(|reason| {
++        .map_err(|(reason, input_sha256)| {
+             Box::new(RunError {
+                 reason,
+                 dataset_id: Some(manifest.dataset_id),
+                 manifest_sha256: Some(manifest_sha256),
+-                input_sha256: None,
++                input_sha256,
+             })
+         })
+         .map(|(input_sha256, records)| Snapshot {
+@@ -77,15 +77,18 @@
+     source: &mut S,
+     manifest: &Manifest,
+     mut on_row: impl FnMut(Row),
+-) -> Result<(Hash32, usize), RunErrorReason> {
+-    let reader = source.open_input().map_err(|_| RunErrorReason::InputIo)?;
++) -> Result<(Hash32, usize), (RunErrorReason, Option<Hash32>)> {
++    let reader = source.open_input().map_err(|_| (RunErrorReason::InputIo, None))?;
+     let mut framer = Framer::new(reader);
+     let mut scratch = KeyScratch::default();
+     loop {
+-        let step = framer.next_record().map_err(|e| match e {
+-            FramingError::Limit => RunErrorReason::ResourceLimit,
+-            FramingError::Io(_) => RunErrorReason::InputIo,
+-        })?;
++        let step = match framer.next_record() {
++            Ok(step) => step,
++            Err(FramingError::Io(_)) => return Err((RunErrorReason::InputIo, None)),
++            Err(FramingError::Limit) => {
++                return Err((RunErrorReason::ResourceLimit, Some(framer.hash_so_far())));
++            }
++        };
+         match step {
+             Step::Record(r) => on_row(Row {
+                 index: r.index,

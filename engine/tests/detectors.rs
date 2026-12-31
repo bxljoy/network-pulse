@@ -1,13 +1,12 @@
-//! One test per rule that a mutant breaks (plan 9.4).
+//! Row and manifest rules that a mutant breaks (plan 9.4). M15 and M16 use `runs.rs`.
 //!
 //! Each test prints the value it observed. `mutants.py` requires the recorded wrong value,
 //! so a test that fails for some other reason does not count as catching the mutant.
 
 mod common;
 
-use common::{Case, ExpectedRow, Fake, evaluate};
+use common::{Case, ExpectedRow};
 use np_engine::manifest::{self, ManifestFault};
-use std::io::Cursor;
 
 fn check_reason(case: &str, label: &str, want: &str) {
     let case = Case::open(case);
@@ -53,13 +52,4 @@ fn manifest_identity_is_recomputed() {
         println!("observed {got}");
         assert_eq!(got, "MANIFEST_INVALID", "{case}");
     }
-}
-
-#[test]
-fn rejected_manifest_means_no_open() {
-    let case = Case::open("v18-08-wrong-event-id");
-    let mut source = Fake::new(Cursor::new(case.manifest()), Cursor::new(case.input()));
-    evaluate(&mut source);
-    println!("observed {}", source.input_opens);
-    assert_eq!(source.input_opens, 0);
 }

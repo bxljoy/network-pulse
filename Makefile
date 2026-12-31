@@ -93,6 +93,10 @@ mutants: verify-approved
 	fi
 	@APPROVED_ROOT="$$APPROVED_ROOT" $(PY) tests/harness/mutants.py --gate "$(GATE)"
 
+# Runs the frozen harness and all tests, then judges only what is due at GATE.
+gate-b: verify-approved
+	@APPROVED_ROOT="$$APPROVED_ROOT" $(PY) tests/harness/gate_report.py --gate B
+
 lint:
 	@out="$$(gofmt -l simulator)"; test -z "$$out" || { echo "gofmt: $$out" >&2; exit 1; }
 	@$(GUARD) go -C simulator vet ./...

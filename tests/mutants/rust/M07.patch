@@ -1,0 +1,13 @@
+--- a/engine/src/record.rs
++++ b/engine/src/record.rs
+@@ -118,9 +118,7 @@
+     if shaped.event_id() != Some(event_id) {
+         return Err(RowReason::IdentityMismatch);
+     }
+-    if content.dataset_id != *manifest_dataset {
+-        return Err(RowReason::DatasetMismatch);
+-    }
++    let _ = manifest_dataset;
+     Ok(Observation { event_id, content })
+ }
+ 

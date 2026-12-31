@@ -12,6 +12,7 @@ import argparse
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 from typing import Any
@@ -21,6 +22,7 @@ if HARNESS_DIR not in sys.path:
     sys.path.insert(0, HARNESS_DIR)
 
 import run as harness_run  # noqa: E402
+import production_mutants  # noqa: E402
 
 PY = harness_run.PYTHON_BIN
 REPO_SUBDIRS = (
@@ -321,6 +323,18 @@ def _run_clean_rerun(repo_root: str, gate: str, approved_root: str, scratch_root
     out: dict[str, Any] = {}
     env = dict(os.environ)
     env["APPROVED_ROOT"] = approved_root
+    if gate != "A":
+        # From Gate B on, `verify` also runs cases of later gates and so cannot pass.
+        # gate_report.py runs the same commands and judges only what is due.
+        script = os.path.join(repo_root, "tests", "harness", "gate_report.py")
+        done = subprocess.run(
+            [PY, "-I", "-B", script, "--repo-root", repo_root, "--gate", gate],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, check=False,
+        )
+        report = json.loads(done.stdout) if done.stdout else {"stderr": done.stderr.decode("utf-8", "replace")[-500:]}
+        failed = None if "cases" not in report else len(report["cases"]["due_failed"])
+        return {"gate_report": {**report.get("resources", {}), "exit_code": done.returncode,
+                                "breach_stage": None, "failed": failed, "report": report}}
     for subcmd in ("verify", "verify-limits"):
         sub_dir = tempfile.mkdtemp(prefix=f"rerun-{subcmd}-", dir=scratch_root)
         stdout_path = os.path.join(sub_dir, "stdout.json")
@@ -387,8 +401,8 @@ def main(argv: list[str] | None = None) -> int:
         return 4 if rej.stage == "SETUP" else 1
     assert approved_root is not None
 
-    if args.gate != "A":
-        sys.stderr.write(f"mutants: gate {args.gate} requires production mutants (deferred)\n")
+    if args.gate not in ("A", "B"):
+        sys.stderr.write(f"mutants: gate {args.gate} mutants are not written yet (deferred)\n")
         return 4
 
     map_path = os.path.join(repo_root, "tests", "mutants", "harness", "map.json")
@@ -410,6 +424,14 @@ def main(argv: list[str] | None = None) -> int:
                 all_phases[f"{res['id']}.{pk}"] = pv
             if not res.get("caught"):
                 all_caught = False
+        if args.gate != "A":
+            due = lambda g: g != "A" and harness_run.GATE_ORDER[g] <= harness_run.GATE_ORDER[args.gate]
+            prod_results, prod_stats = production_mutants.run_production_mutants(
+                repo_root, due, approved_root, base_scratch
+            )
+            results.extend(prod_results)
+            all_phases.update(prod_stats)
+            all_caught = all_caught and all(r["caught"] for r in prod_results)
         clean_rerun = None
         clean_ok = True
         if not args.skip_clean_rerun:

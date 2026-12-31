@@ -1,0 +1,14 @@
+--- a/engine/src/manifest.rs
++++ b/engine/src/manifest.rs
+@@ -133,6 +133,11 @@
+     let shaped = Shaped::read(root).ok_or(ManifestFault::Invalid)?;
+     // Phases 4b and 4c.
+     if !shaped.windows.are_ordered_and_aligned() {
++        return Err(ManifestFault::Invalid);
++    }
++    if let Some(g) = &shaped.generator
++        && g.node_count.get() * g.observations_per_node.get() > MAX_ATTEMPTS as i64
++    {
+         return Err(ManifestFault::Invalid);
+     }
+     if shaped.windows.count() > MAX_WINDOWS {

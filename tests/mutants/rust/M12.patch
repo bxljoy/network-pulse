@@ -1,0 +1,16 @@
+--- a/engine/src/manifest.rs
++++ b/engine/src/manifest.rs
+@@ -126,11 +126,11 @@
+     let Value::Object(root) = document.root() else {
+         return Err(ManifestFault::Invalid);
+     };
++    // Phase 4a.
++    let shaped = Shaped::read(root).ok_or(ManifestFault::Invalid)?;
+     if has_oversized_list(root) {
+         return Err(ManifestFault::Limit);
+     }
+-    // Phase 4a.
+-    let shaped = Shaped::read(root).ok_or(ManifestFault::Invalid)?;
+     // Phases 4b and 4c.
+     if !shaped.windows.are_ordered_and_aligned() {
+         return Err(ManifestFault::Invalid);

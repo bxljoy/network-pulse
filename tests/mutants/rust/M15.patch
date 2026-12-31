@@ -1,0 +1,10 @@
+--- a/engine/src/framing.rs
++++ b/engine/src/framing.rs
+@@ -83,6 +83,7 @@
+             // There is at least one more byte. If 100,000 records are complete, it starts
+             // one too many, even if it is only a line feed.
+             if self.records == MAX_ATTEMPTS {
++                while self.fill()? {}
+                 return Err(FramingError::Limit);
+             }
+             let bytes = &self.buffer[self.unread.clone()];

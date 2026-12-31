@@ -1,0 +1,10 @@
+--- a/engine/src/snapshot.rs
++++ b/engine/src/snapshot.rs
+@@ -29,6 +29,7 @@
+ ///
+ /// An error means the rows seen so far are not a complete input and must be discarded.
+ pub fn read<S: Source>(source: &mut S, on_row: impl FnMut(Row)) -> Result<Snapshot, Box<RunError>> {
++    let _ = source.open_input();
+     let (manifest, manifest_sha256) = read_manifest(source)?;
+     // Only now may the input be opened.
+     read_input(source, &manifest, on_row)

@@ -1,0 +1,18 @@
+--- a/engine/src/record.rs
++++ b/engine/src/record.rs
+@@ -111,12 +111,12 @@
+     }
+     let shaped = fields.shaped().ok_or(RowReason::FieldShape)?;
+     let content = shaped.typed().ok_or(RowReason::DomainRange)?;
+-    if !content.is_consistent() {
+-        return Err(RowReason::DomainRange);
+-    }
+     let event_id = content.event_id();
+     if shaped.event_id() != Some(event_id) {
+         return Err(RowReason::IdentityMismatch);
++    }
++    if !content.is_consistent() {
++        return Err(RowReason::DomainRange);
+     }
+     if content.dataset_id != *manifest_dataset {
+         return Err(RowReason::DatasetMismatch);

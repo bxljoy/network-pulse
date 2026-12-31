@@ -1,0 +1,12 @@
+--- a/engine/src/manifest.rs
++++ b/engine/src/manifest.rs
+@@ -490,9 +490,6 @@
+             && content
+                 .interval_start()
+                 .is_some_and(|t| self.windows.contains(t))
+-            && entry.event_id == *event_id
+-            && content.event_id() == *event_id
+-            && digest::payload_hash(event_id, content) == entry.payload_hash
+     }
+ }
+ 

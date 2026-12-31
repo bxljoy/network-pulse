@@ -1,0 +1,45 @@
+{
+  "target": "go",
+  "mutants": [
+    {
+      "id": "M05",
+      "patch": "tests/mutants/go/M05.patch",
+      "description": "Write interval_us in milliseconds in both files",
+      "coverage_id": "V01-01",
+      "detector_kind": "case",
+      "program": "np-gen",
+      "detector": "tests/fixtures/curated/v01-01-gen-golden-v1/case.json",
+      "field": "interval_us",
+      "correct_value": {
+        "exit": 0,
+        "input": "10000000",
+        "manifest": "10000000"
+      },
+      "mutated_value": {
+        "exit": 0,
+        "input": "10000",
+        "manifest": "10000"
+      },
+      "gate": "B"
+    },
+    {
+      "id": "M06",
+      "patch": "tests/mutants/go/M06.patch",
+      "description": "Skip the expected_logical sort",
+      "coverage_id": "V01-02",
+      "detector_kind": "case",
+      "program": "np-gen",
+      "detector": "tests/fixtures/curated/v01-02-gen-golden-v2/case.json",
+      "field": "logical_order",
+      "correct_value": {
+        "exit": 0,
+        "sha256": "5c07b05a3f44b5e471b1a7e3d73e5c5a245aa0a23f08fba69a635393d8f5a3e2"
+      },
+      "mutated_value": {
+        "exit": 0,
+        "sha256": "1b3c780af5b92d41b77efde605fb46ebb703587d9693e28da9662d22cbaf7ba4"
+      },
+      "gate": "B"
+    }
+  ]
+}
