@@ -1,8 +1,8 @@
 # M1-B Evidence for Gate B (XIA-147)
 
-**Status: NOT APPROVED. One required step has not run.** The six large cases and the compliant run of mutant M12 need 8 GiB of available memory. The machine had less than that on every attempt, including a background wait that ended without running them. The threshold was not lowered. Section 3 gives the command.
+**Status: awaiting owner approval.** Every check due at Gate B has now run and passed, apart from the two frozen commands that cannot pass at this gate (section 4). The large cases first ran on 2026-12-31, once enough memory was free. The threshold was not lowered.
 
-Measured on commit `bb96966`, 2026-12-31. Later commits on the branch change only this record.
+First measured on commit `bb96966`; the full run in section 3 is on `147510b`. Commits after `bb96966` change only this record. Both were measured on 2026-12-31.
 
 ## 1. Identity
 
@@ -38,11 +38,12 @@ Measured on commit `bb96966`, 2026-12-31. Later commits on the branch change onl
 | `make versions`, `lint`, `build`, `verify-approved` | 0 | Pass |
 | `make test` | 0 | 15 reference, 64 harness, all Go packages, 48 Rust tests |
 | `make coverage-check GATE=B` | 0 | 402 IDs. Definitions only; see 4.2 |
-| Small cases due at Gate B | | **141 of 141 pass** |
+| Small cases due at Gate B | 0 | **141 of 141 pass** |
+| Large cases due at Gate B | 0 | **6 of 6 pass** (V16-07, V16-09 to V16-13) |
 | Named Go and Rust tests, without mutants | | **34 of 34 pass** |
-| Mutants | 2 | **16 of 17 caught**; M12 not run under the memory rule |
+| `make mutants GATE=B` | 0 | **17 of 17 caught**, then a clean rerun of every due case and named test |
 | `make verify GATE=B` | 2 | Expected; see 4.1 |
-| `make verify-limits GATE=B` | 2 | **NOT RUN**: 7,998,865,408 bytes available, 8,589,934,592 needed |
+| `make verify-limits GATE=B` | 2 | Rejected earlier for low memory. Not repeated by itself: it also runs Gate D cases (4.1). `gate_report.py` ran it and judged the six due cases. |
 | Clean clone with network blocked by `sandbox-exec` | 0 | `versions`, `verify-approved`, `lint`, `build`, `test-oracle`, `test-go`, `test-rust`. Run at `2e46b56`. |
 
 **Rows due later, checked early.** Rust tests also compare every row of every committed snapshot, including all V03 reasons, with the frozen digest, reason and event ID.
@@ -60,36 +61,32 @@ Measured on commit `bb96966`, 2026-12-31. Later commits on the branch change onl
 | M09 | SCHEMA_VERSION | FIELD_SHAPE |
 | M10 | hash without CR | hash with CR |
 | M11 | MANIFEST_INVALID | accepted |
-| M12 | RESOURCE_LIMIT | MANIFEST_INVALID, **in an earlier run only** |
+| M12 | RESOURCE_LIMIT | MANIFEST_INVALID |
 | M13 | RESOURCE_LIMIT | MANIFEST_INVALID |
 | M14 | input hash null | full input hash |
 | M15 | 0 late reads | 1 |
 | M16 | 0 opens | 1 |
 | M17 | exit 4 | exit 2 |
 
-M12's detector is a large case. Two early runs started it below 8 GiB, because my runner did not check the memory rule. It passed before the patch, and the second run recorded the catch. I then added the check, so M12 is **not** counted as caught here.
+M12's detector is a large case. Two early runs started it below 8 GiB, because my runner did not check the memory rule, so they were not counted. I then added the check. The catch above comes from the full run, which met the rule.
 
-## 3. Not run
+## 3. The full run
 
-| Item | Why | To close it |
-|---|---|---|
-| V16-07, V16-09 to V16-13 | Less than 8 GiB available | The command below |
-| M12 under the memory rule | Same | Same |
-| Mutant clean rerun, large part | Same | Same |
+`make mutants GATE=B` on `147510b`, 09:28 to 09:33 CET, **exit 0**. Available memory just before the start was 9,668,722,688 bytes; 8,589,934,592 are needed.
 
-Close some applications to free about 0.7 GiB, then run:
+| Part | Result |
+|---|---|
+| Mutants | 17 of 17 caught, 0 build or run errors |
+| Cases due at Gate B | 147 of 147 pass: 141 small, 6 large |
+| Named Go and Rust tests | 34 of 34 pass; the other 13 are the mutants M05 to M17 |
 
-```bash
-export APPROVED_ROOT=48b9835a8132ef6fbacd2bcac98040ef00515dea130d28578e32b152d78e9db1; make mutants GATE=B
-```
+The clean rerun lists "mutants" as not run because the same command had just run them.
 
-It runs all 17 mutants, then every small and large case due at Gate B. Exit 0 closes this section.
-
-The two independent Gate A large-run checks stay **NOT RUN / OWNER RISK ACCEPTED**, as decided at Gate A. Deferred to Gate C or D: 94 small cases, the evaluator, aggregation, and output to a closed pipe.
+**Still not run.** The two independent Gate A large-run checks stay **NOT RUN / OWNER RISK ACCEPTED**, as decided at Gate A. Deferred to later gates: 94 small cases (C), 6 large cases (D), the evaluator, aggregation, and output to a closed pipe.
 
 ## 4. Harness conflicts, decided by the owner
 
-**Decision, 2026-12-31:** the owner accepted `gate_report.py` as the Gate B check. `run.py` and the approval root stay unchanged. This settles the two conflicts below. It does not approve Gate B or waive the runs in section 3.
+**Decision, 2026-12-31:** the owner accepted `gate_report.py` as the Gate B check. `run.py` and the approval root stay unchanged. This settles the two conflicts below. It does not approve Gate B.
 
 **4.1 `make verify GATE=B` cannot pass.** The frozen `run.py` runs all 235 small cases whatever their gate. 94 belong to Gate C, and two controls need the finished evaluator. Plan 10.1 says that only due cases run. The same applies to `verify-limits` and to the mutant clean rerun.
 
@@ -112,7 +109,8 @@ Limits: 4 GiB memory, 2 GiB scratch. The review line for the parser is 2 GiB.
 | Verification | Peak memory, all processes | Peak scratch |
 |---|---:|---:|
 | Small cases and all tests | 389 MiB | 404 MiB |
-| Mutants, full 17-mutant run | 1.17 GiB | 639 MiB |
+| Mutants, full 17-mutant run | 1.17 GiB | 862 MiB |
+| Clean rerun with the large cases | 507 MiB | 862 MiB |
 
 Polling can miss short peaks. No performance claim is made.
 
@@ -139,4 +137,4 @@ No owner hands-on hours are recorded yet, so this is still judgment. The Rust pa
 
 ## 9. Recommendation
 
-**Do not approve Gate B yet.** Everything that ran and was due passed. One thing remains: the run in section 3 must exit 0. The section 4 conflicts are settled. M1-C has not been started.
+Gate B is ready for the owner's decision. Everything due has run and passed, and the section 4 conflicts are settled. Please read section 6 first, above all item 3: the toolchain manifest's signature was not verified. M1-C has not been started.
