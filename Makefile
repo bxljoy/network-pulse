@@ -1,4 +1,5 @@
-.PHONY: versions verify-approved test-oracle coverage-check verify verify-limits mutants
+.PHONY: versions verify-approved test-oracle coverage-check verify verify-limits mutants \
+	lint test-go test-rust test build profile gate-b
 
 export APPROVED_ROOT
 export GATE
@@ -7,6 +8,21 @@ PY := /opt/homebrew/bin/python3.14 -I -B
 GO := go
 EXPECTED_PY := Python 3.14.11
 EXPECTED_GO := go version go1.27.5 darwin/arm64
+EXPECTED_RUST := release: 1.101.0
+EXPECTED_HOST := host: aarch64-apple-darwin
+
+# Production builds and tests: pinned, offline and under the resource monitor.
+#
+# The toolchain's own bin folder comes first in PATH because the installed rustup shim is
+# an Intel binary, and an Intel cargo cannot link for arm64. Caches live in build/, the
+# folder whose size the monitor limits.
+RUST_TOOLCHAIN := 1.101.0-aarch64-apple-darwin
+OFFLINE := env RUSTUP_TOOLCHAIN=$(RUST_TOOLCHAIN) \
+	PATH="$(HOME)/.rustup/toolchains/$(RUST_TOOLCHAIN)/bin:$(PATH)" \
+	CARGO_TARGET_DIR="$(CURDIR)/build/cargo" CARGO_NET_OFFLINE=true \
+	GOCACHE="$(CURDIR)/build/gocache" GOTOOLCHAIN=local GOPROXY=off GOFLAGS=-mod=readonly
+GUARD := $(OFFLINE) $(PY) tests/harness/run.py guard --
+CRATE := --manifest-path engine/Cargo.toml
 
 versions:
 	@py_ver="$$( /opt/homebrew/bin/python3.14 --version 2>&1 )"; \
@@ -15,6 +31,10 @@ versions:
 	@go_ver="$$( $(GO) version 2>&1 )"; \
 	echo "$$go_ver"; \
 	test "$$go_ver" = "$(EXPECTED_GO)" || { echo "Go version mismatch: expected $(EXPECTED_GO)" >&2; exit 1; }
+	@rust_ver="$$( $(OFFLINE) rustc -vV 2>&1 )"; \
+	echo "$$rust_ver" | grep -E '^(rustc|host|release)'; \
+	echo "$$rust_ver" | grep -qx "$(EXPECTED_RUST)" && echo "$$rust_ver" | grep -qx "$(EXPECTED_HOST)" || \
+		{ echo "Rust version mismatch: expected $(EXPECTED_RUST), $(EXPECTED_HOST)" >&2; exit 1; }
 
 verify-approved:
 	@if [ -z "$${APPROVED_ROOT:-}" ]; then \
@@ -72,3 +92,36 @@ mutants: verify-approved
 		exit 4; \
 	fi
 	@APPROVED_ROOT="$$APPROVED_ROOT" $(PY) tests/harness/mutants.py --gate "$(GATE)"
+
+lint:
+	@out="$$(gofmt -l simulator)"; test -z "$$out" || { echo "gofmt: $$out" >&2; exit 1; }
+	@$(GUARD) go -C simulator vet ./...
+	@$(GUARD) cargo fmt $(CRATE) --check
+	@$(GUARD) cargo clippy --all-targets --locked --offline $(CRATE) -- -D warnings
+
+test-go:
+	@$(GUARD) go -C simulator test -count=1 ./...
+
+test-rust:
+	@$(GUARD) cargo test --locked --offline $(CRATE)
+
+test: test-oracle test-go test-rust
+
+build:
+	@$(GUARD) go -C simulator build -o ../build/np-gen ./cmd/np-gen
+	@$(GUARD) cargo build --release --locked --offline $(CRATE)
+	@cp build/cargo/release/np-eval build/np-eval
+	@file build/np-gen build/np-eval
+
+# One case at a time: write the file, measure the reader alone, delete the file.
+profile:
+	@$(GUARD) cargo build --release --example parse_profile --locked --offline $(CRATE)
+	@set -e; for c in manifest:distinct-keys manifest:repeated-keys manifest:largest-legal \
+			manifest:padded input:one-line; do \
+		kind="$${c%%:*}"; name="$${c##*:}"; file="build/profile-$$name"; rm -f "$$file"; \
+		echo "== $$name"; \
+		$(GUARD) build/cargo/release/examples/parse_profile generate "$$name" "$$file"; \
+		$(GUARD) /usr/bin/time -l build/cargo/release/examples/parse_profile "$$kind" "$$file" 2>&1 \
+			| grep -E 'outcome|records|real|maximum resident'; \
+		rm -f "$$file"; \
+	done
