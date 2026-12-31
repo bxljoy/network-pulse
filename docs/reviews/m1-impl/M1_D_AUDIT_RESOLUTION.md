@@ -1,6 +1,6 @@
 # M1-D Audit Resolution
 
-**Status: the re-audit closed every product finding except D-09, which the owner accepted. Its five findings, about the gate tools and one mutant, were fixed and checked by Codex again. Of the four findings from that check, two are fixed and two are accepted by the owner. Gate D is open.** Date: 2026-12-31.
+**Status: AUDIT CLOSED by the owner, 2026-12-31.** The re-audit closed every product finding except D-09, which the owner accepted. Its five findings, about the gate tools and one mutant, were fixed and checked by Codex again. Of the four findings from that check, two are fixed and two are accepted by the owner. Gate D is approved; see `M1_D_EVIDENCE.md` section 7. Date: 2026-12-31.
 
 **Audit:** Codex, `M1_D_AUDIT_Codex.md`, SHA-256 `086e0f89d9da328f1a11686200aaeeb4f84385cafbac2e85cb9b40311dbd72b0`, on production commit `7ec3e0e`. Verdict: CHANGES REQUIRED, with 1 P0, 7 P1, 3 P2 and 1 P3. The report is not in this repository yet.
 
@@ -101,11 +101,11 @@ The new checks in `test_gate_tools.py` fail on the old code.
 
 **Full run after these fixes:** a clean clone of `db19aa623e412c6608a14548dddc389c32d8a35d`, same rules, network denied. All ten commands of section 3 exited 0, and the clone had no changed files afterwards: 885 approved files; 15 reference, 84 harness and 58 Rust tests, and all Go packages; 235 of 235 small and 12 of 12 large cases; 31 of 31 mutants, inventory complete; clean rerun 247 of 247 cases and 40 of 40 named tests; all five profile outcomes, highest 337 MiB. Peaks: 1.11 GiB for all processes together and 889 MiB of scratch. `np-eval` is the same as in section 2.
 
-## 5. Open points
+## 5. Known limits and deferred items
 
 - **The fixes in section 4** were checked only by their author, by the owner's choice.
 - **D-09, accepted by the owner as a known limit, 2026-12-31.** If publishing the manifest fails, and another process replaces the input file between the check and the removal, that file is removed. Moving the file aside before checking it would avoid the deletion. It would also move another process's file for a moment and add more ways to fail, which is not worth it in a local tool with one user.
 - **No frozen case covers D-01.** The new tests are outside the approval root. Adding a frozen case would need a new root and owner approval.
 - `np-eval` alone was not profiled again; the figures in `M1_D_EVIDENCE.md` section 4 are for the old code.
 - The two independent Gate A large-run checks stay **NOT RUN / OWNER RISK ACCEPTED**.
-- The owner exercise, the review of the learning notes and the acceptance of M1 are still to come.
+- The owner deferred the exercise on 2026-12-31 (`M1_D_EVIDENCE.md` section 7). The review of the learning notes is deferred too. M1 is accepted.
