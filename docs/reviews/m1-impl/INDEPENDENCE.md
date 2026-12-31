@@ -36,6 +36,8 @@ No other project file was present at entry (only the expected owner tool-limit f
 
 ## 4. Two independent derivations and A6a/A5 ordering (§5.4, §5.5)
 
+*Added 2026-12-31 (audit finding D-12): the commit IDs in this record belong to the clean-room repository. `M1_GATE_A_INTEGRATION_EVIDENCE.md`, "Chronological commit map", gives the matching commits in this repository.*
+
 1. **A2 (`68a9eda`):** `tests/reference/HAND_CALCULATIONS.md` was derived with OpenSSL 4.1.1 and `bc` 7.0.3 and committed *before any Python file existed*.
 2. **A3/A4 (`fa0f1de`):** `refgen.py` reproduced golden v1 bytes, all four generator vectors, and golden v2 byte-for-byte against A2.
 3. **A6a (`31f677f`):** all 239 curated directories and 4 control directories (inputs, manifests, `expected.json`, `case.json`) were generated from the Spec and committed *before `oracle.py` existed*.
