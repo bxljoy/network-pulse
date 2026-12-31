@@ -7,7 +7,7 @@ use std::io::{self, Cursor, Read, Write};
 use common::{Case, Fake, Probe, evaluate, fails_after, json, sha256};
 use np_engine::cli::{self, UsageError};
 use np_engine::framing::{Framer, FramingError, Step};
-use np_engine::limits::{MAX_ATTEMPTS, MAX_INPUT_BYTES, MAX_MANIFEST_BYTES};
+use np_engine::limits::{MAX_ATTEMPTS, MAX_INPUT_BYTES, MAX_MANIFEST_BYTES, MAX_MANIFEST_ENTRIES};
 use np_engine::manifest::{self, ReadFault};
 use serde_json::{Value, json};
 
@@ -44,6 +44,31 @@ fn manifest_rejection_never_opens_input() {
         rejected > 50,
         "only {rejected} rejected manifests were checked"
     );
+
+    // The frozen set also has limits that are built from recipes. These have the same
+    // faults; the harness runs the frozen files themselves (V16-09 to V16-13).
+    let too_long = format!("[{}0]", "0,".repeat(MAX_MANIFEST_ENTRIES));
+    let limits: [Box<dyn Read>; 4] = [
+        Box::new(io::repeat(b' ').take(MAX_MANIFEST_BYTES + 1)),
+        Box::new(Cursor::new(format!("{{\"expected_attempts\":{too_long}}}"))),
+        Box::new(Cursor::new(format!(
+            "{{\"expected\\u005flogical\":{too_long}}}"
+        ))),
+        Box::new(Cursor::new(format!(
+            "{{\"expected_logical\":0,\"expected_attempts\":{too_long}}}"
+        ))),
+    ];
+    for (i, manifest) in limits.into_iter().enumerate() {
+        let mut source = Fake::new(manifest, io::empty());
+        let (code, out, _) = evaluate(&mut source);
+        println!("observed opens={}", source.input_opens);
+        assert_eq!((source.input_opens, code), (0, 4), "limit {i}");
+        assert_eq!(
+            json(&out)["run_error_reason"],
+            "RESOURCE_LIMIT",
+            "limit {i}"
+        );
+    }
 }
 
 #[test]
