@@ -106,5 +106,5 @@ This runs the preflight, all mutants, and then every case and named test. Take t
 1. The independent audit by Codex: code, coverage by ID, evidence rerun. The brief is `docs/plans/M1_D_AUDIT_BRIEF.md`.
    *Correction, 2026-12-31: this line first named Antigravity, following the plan's original role table. The owner's D1 amendment of 2026-12-30 (XIA-146) names Codex, because Antigravity wrote the oracle and harness.*
 2. The owner exercise: the auditor plants one defect; the owner reproduces, explains, fixes and tests it.
-3. The owner's review of the learning notes for M1-A, M1-B and M1-C, and any hours to log. The M1-D notes (property tests, mutation testing, reading a profile) are not written yet.
+3. The owner's review of the learning notes for M1-A, M1-B, M1-C and M1-D, and any hours to log. The M1-D notes are in `docs/learning/m1d-notes.md`.
 4. The owner's acceptance of M1.
