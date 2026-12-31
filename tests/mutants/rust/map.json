@@ -165,6 +165,486 @@
         "exit": 2
       },
       "gate": "B"
+    },
+    {
+      "id": "M18",
+      "patch": "tests/mutants/rust/M18.patch",
+      "description": "Last write wins",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "field": "status",
+      "gate": "C",
+      "coverage_id": "V06-04",
+      "detector": "tests/fixtures/curated/v06-xxy/case.json",
+      "observe": [
+        "status",
+        "reconciliation.attempts.*.actual.disposition"
+      ],
+      "correct_value": {
+        "exit": 2,
+        "status": "conflicted",
+        "reconciliation.attempts.*.actual.disposition": [
+          "CONFLICT",
+          "CONFLICT",
+          "CONFLICT"
+        ]
+      },
+      "mutated_value": {
+        "exit": 3,
+        "status": "incomplete",
+        "reconciliation.attempts.*.actual.disposition": [
+          "DUPLICATE",
+          "DUPLICATE",
+          "VALID"
+        ]
+      }
+    },
+    {
+      "id": "M19",
+      "patch": "tests/mutants/rust/M19.patch",
+      "description": "First write wins",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "field": "status",
+      "gate": "C",
+      "coverage_id": "V06-05",
+      "detector": "tests/fixtures/curated/v06-yxx/case.json",
+      "observe": [
+        "status",
+        "reconciliation.attempts.*.actual.disposition"
+      ],
+      "correct_value": {
+        "exit": 2,
+        "status": "conflicted",
+        "reconciliation.attempts.*.actual.disposition": [
+          "CONFLICT",
+          "CONFLICT",
+          "CONFLICT"
+        ]
+      },
+      "mutated_value": {
+        "exit": 3,
+        "status": "incomplete",
+        "reconciliation.attempts.*.actual.disposition": [
+          "VALID",
+          "DUPLICATE",
+          "DUPLICATE"
+        ]
+      }
+    },
+    {
+      "id": "M20",
+      "patch": "tests/mutants/rust/M20.patch",
+      "description": "Keep only the latest equivalent copy",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "field": "disposition",
+      "gate": "C",
+      "coverage_id": "V06-01",
+      "detector": "tests/fixtures/curated/v06-xx-equivalent/case.json",
+      "observe": [
+        "reconciliation.attempts.*.actual.disposition"
+      ],
+      "correct_value": {
+        "exit": 0,
+        "reconciliation.attempts.*.actual.disposition": [
+          "VALID",
+          "DUPLICATE"
+        ]
+      },
+      "mutated_value": {
+        "exit": 3,
+        "reconciliation.attempts.*.actual.disposition": [
+          "DUPLICATE",
+          "VALID"
+        ]
+      }
+    },
+    {
+      "id": "M21",
+      "patch": "tests/mutants/rust/M21.patch",
+      "description": "Compare logical sets by count only",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "field": "logical ID lists",
+      "gate": "C",
+      "coverage_id": "V07-07",
+      "detector": "tests/fixtures/curated/v07-equal-count-substitution/case.json",
+      "observe": [
+        "reconciliation.missing_logical_ids",
+        "reconciliation.unexpected_logical_ids"
+      ],
+      "correct_value": {
+        "exit": 3,
+        "reconciliation.missing_logical_ids": [
+          "829b2414913367d398e491f691951ffc696fa1271574f96d773de06a35070b6a"
+        ],
+        "reconciliation.unexpected_logical_ids": [
+          "0881c6cc78ba30b2f4ba95da806c2d1153e79461235887309c822f7640a06588"
+        ]
+      },
+      "mutated_value": {
+        "exit": 3,
+        "reconciliation.missing_logical_ids": [],
+        "reconciliation.unexpected_logical_ids": []
+      }
+    },
+    {
+      "id": "M22",
+      "patch": "tests/mutants/rust/M22.patch",
+      "description": "Compare logical IDs only",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "field": "status",
+      "gate": "C",
+      "coverage_id": "V07-02",
+      "detector": "tests/fixtures/curated/v07-logical-content-only/case.json",
+      "observe": [
+        "status"
+      ],
+      "correct_value": {
+        "exit": 3,
+        "status": "incomplete"
+      },
+      "mutated_value": {
+        "exit": 0,
+        "status": "complete"
+      }
+    },
+    {
+      "id": "M23",
+      "patch": "tests/mutants/rust/M23.patch",
+      "description": "Ignore invalid rows",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "field": "attempt_counts.invalid and rows",
+      "gate": "C",
+      "coverage_id": "V08-01",
+      "detector": "tests/fixtures/curated/v08-all-invalid-planned/case.json",
+      "observe": [
+        "reconciliation.attempt_counts.invalid",
+        "reconciliation.attempts.*.actual.disposition"
+      ],
+      "correct_value": {
+        "exit": 0,
+        "reconciliation.attempt_counts.invalid": "1",
+        "reconciliation.attempts.*.actual.disposition": [
+          "INVALID"
+        ]
+      },
+      "mutated_value": {
+        "exit": 3,
+        "reconciliation.attempt_counts.invalid": "0",
+        "reconciliation.attempts.*.actual.disposition": [
+          null
+        ]
+      },
+      "also": [
+        {
+          "coverage_id": "V07-01",
+          "detector": "tests/fixtures/curated/v07-reject-swapped-for-duplicate/case.json",
+          "observe": [
+            "reconciliation.attempt_counts.invalid",
+            "reconciliation.attempts.*.actual.disposition"
+          ],
+          "correct_value": {
+            "exit": 3,
+            "reconciliation.attempt_counts.invalid": "1",
+            "reconciliation.attempts.*.actual.disposition": [
+              "VALID",
+              "INVALID"
+            ]
+          },
+          "mutated_value": {
+            "exit": 3,
+            "reconciliation.attempt_counts.invalid": "0",
+            "reconciliation.attempts.*.actual.disposition": [
+              "VALID",
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "M24",
+      "patch": "tests/mutants/rust/M24.patch",
+      "description": "Use the interval end for the bucket (an end past the range stays in the last bucket)",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "field": "observation_count",
+      "gate": "C",
+      "coverage_id": "V09-02",
+      "detector": "tests/fixtures/curated/v09-worked-boundary/case.json",
+      "observe": [
+        "aggregates.*.observation_count"
+      ],
+      "correct_value": {
+        "exit": 0,
+        "aggregates.*.observation_count": [
+          "1",
+          "1"
+        ]
+      },
+      "mutated_value": {
+        "exit": 0,
+        "aggregates.*.observation_count": [
+          "0",
+          "2"
+        ]
+      }
+    },
+    {
+      "id": "M25",
+      "patch": "tests/mutants/rust/M25.patch",
+      "description": "Treat the bucket end as inclusive",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "field": "observation_count",
+      "gate": "C",
+      "coverage_id": "V09-01/on-boundary",
+      "detector": "tests/fixtures/curated/v09-start-on-boundary/case.json",
+      "observe": [
+        "aggregates.*.observation_count"
+      ],
+      "correct_value": {
+        "exit": 0,
+        "aggregates.*.observation_count": [
+          "0",
+          "1"
+        ]
+      },
+      "mutated_value": {
+        "exit": 0,
+        "aggregates.*.observation_count": [
+          "1",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "M26",
+      "patch": "tests/mutants/rust/M26.patch",
+      "description": "Average the loss rates",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "field": "packet_loss",
+      "gate": "C",
+      "coverage_id": "V10-03",
+      "detector": "tests/fixtures/curated/v10-weighted-loss/case.json",
+      "observe": [
+        "aggregates.*.packet_loss"
+      ],
+      "correct_value": {
+        "exit": 0,
+        "aggregates.*.packet_loss": [
+          {
+            "numerator": "1",
+            "denominator": "100"
+          }
+        ]
+      },
+      "mutated_value": {
+        "exit": 0,
+        "aggregates.*.packet_loss": [
+          {
+            "numerator": "90",
+            "denominator": "1800"
+          }
+        ]
+      },
+      "also": [
+        {
+          "coverage_id": "V14-03/coarse",
+          "detector": "tests/fixtures/curated/v14-nested-coarse/case.json",
+          "observe": [
+            "aggregates.*.packet_loss"
+          ],
+          "correct_value": {
+            "exit": 0,
+            "aggregates.*.packet_loss": [
+              {
+                "numerator": "1",
+                "denominator": "100"
+              }
+            ]
+          },
+          "mutated_value": {
+            "exit": 0,
+            "aggregates.*.packet_loss": [
+              {
+                "numerator": "27000",
+                "denominator": "1080000"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "M27",
+      "patch": "tests/mutants/rust/M27.patch",
+      "description": "Remove repeated samples",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "field": "latency_p95_us and sample_count",
+      "gate": "C",
+      "coverage_id": "V11-10",
+      "detector": "tests/fixtures/curated/v11-repeated-samples/case.json",
+      "observe": [
+        "aggregates.*.latency_p95_us",
+        "aggregates.*.sample_count"
+      ],
+      "correct_value": {
+        "exit": 0,
+        "aggregates.*.latency_p95_us": [
+          "1"
+        ],
+        "aggregates.*.sample_count": [
+          "20"
+        ]
+      },
+      "mutated_value": {
+        "exit": 0,
+        "aggregates.*.latency_p95_us": [
+          "100"
+        ],
+        "aggregates.*.sample_count": [
+          "2"
+        ]
+      }
+    },
+    {
+      "id": "M28",
+      "patch": "tests/mutants/rust/M28.patch",
+      "description": "Count null as a zero sample",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "field": "sample_count",
+      "gate": "C",
+      "coverage_id": "V11-09",
+      "detector": "tests/fixtures/curated/v11-null-vs-zero/case.json",
+      "observe": [
+        "aggregates.*.sample_count"
+      ],
+      "correct_value": {
+        "exit": 0,
+        "aggregates.*.sample_count": [
+          "1"
+        ]
+      },
+      "mutated_value": {
+        "exit": 0,
+        "aggregates.*.sample_count": [
+          "2"
+        ]
+      },
+      "also": [
+        {
+          "coverage_id": "V14-03/coarse",
+          "detector": "tests/fixtures/curated/v14-nested-coarse/case.json",
+          "observe": [
+            "aggregates.*.sample_count"
+          ],
+          "correct_value": {
+            "exit": 0,
+            "aggregates.*.sample_count": [
+              "5"
+            ]
+          },
+          "mutated_value": {
+            "exit": 0,
+            "aggregates.*.sample_count": [
+              "6"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "M29",
+      "patch": "tests/mutants/rust/M29.patch",
+      "description": "p95 rank plus one; p99 unchanged",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "field": "latency_p95_us",
+      "gate": "C",
+      "coverage_id": "V11-04",
+      "detector": "tests/fixtures/curated/v11-ranks-20/case.json",
+      "observe": [
+        "aggregates.*.latency_p95_us",
+        "aggregates.*.latency_p99_us"
+      ],
+      "correct_value": {
+        "exit": 0,
+        "aggregates.*.latency_p95_us": [
+          "19"
+        ],
+        "aggregates.*.latency_p99_us": [
+          "20"
+        ]
+      },
+      "mutated_value": {
+        "exit": 0,
+        "aggregates.*.latency_p95_us": [
+          "20"
+        ],
+        "aggregates.*.latency_p99_us": [
+          "20"
+        ]
+      }
+    },
+    {
+      "id": "M30",
+      "patch": "tests/mutants/rust/M30.patch",
+      "description": "Convert counts through f64",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "field": "bytes_sum",
+      "gate": "C",
+      "coverage_id": "V12-03",
+      "detector": "tests/fixtures/curated/v12-adjacent-2p53/case.json",
+      "observe": [
+        "aggregates.*.bytes_sum"
+      ],
+      "correct_value": {
+        "exit": 0,
+        "aggregates.*.bytes_sum": [
+          "36028797018963969"
+        ]
+      },
+      "mutated_value": {
+        "exit": 0,
+        "aggregates.*.bytes_sum": [
+          "36028797018963967"
+        ]
+      }
+    },
+    {
+      "id": "M31",
+      "patch": "tests/mutants/rust/M31.patch",
+      "description": "Sum with i64::wrapping_add",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "field": "bytes_sum",
+      "gate": "C",
+      "coverage_id": "V12-01",
+      "detector": "tests/fixtures/curated/v12-two-max/case.json",
+      "observe": [
+        "aggregates.*.bytes_sum"
+      ],
+      "correct_value": {
+        "exit": 0,
+        "aggregates.*.bytes_sum": [
+          "18446744073709551614"
+        ]
+      },
+      "mutated_value": {
+        "exit": 0,
+        "aggregates.*.bytes_sum": [
+          "-2"
+        ]
+      }
     }
   ]
 }

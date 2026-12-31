@@ -401,10 +401,6 @@ def main(argv: list[str] | None = None) -> int:
         return 4 if rej.stage == "SETUP" else 1
     assert approved_root is not None
 
-    if args.gate not in ("A", "B"):
-        sys.stderr.write(f"mutants: gate {args.gate} mutants are not written yet (deferred)\n")
-        return 4
-
     map_path = os.path.join(repo_root, "tests", "mutants", "harness", "map.json")
     with open(map_path, "rb") as f:
         m_map = json.loads(f.read().decode("utf-8"))

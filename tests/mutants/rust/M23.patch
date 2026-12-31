@@ -1,0 +1,10 @@
+--- a/engine/src/reconcile.rs
++++ b/engine/src/reconcile.rs
+@@ -139,6 +139,7 @@
+ impl Groups {
+     /// Groups the valid rows by event ID across the whole file and decides each outcome.
+     fn of(rows: &[Row]) -> Self {
++        let rows: Vec<Row> = rows.iter().copied().filter(|r| r.outcome.is_ok()).collect();
+         let mut attempts = Vec::with_capacity(rows.len());
+         let mut valid = Vec::new();
+         for (i, row) in rows.iter().enumerate() {

@@ -1,4 +1,4 @@
-"""Go and Rust mutants M05-M17 (plan 9.4, Gate B).
+"""Go and Rust mutants M05-M31 (plan 9.4, Gates B and C).
 
 Each mutant runs alone in a fresh copy of the source:
 
@@ -13,6 +13,8 @@ never a catch. There are two kinds of detector:
   the program and keeps its exit code and output, because the harness reports only the
   rejection stage, not the wrong value.
 - `cargo_test`: a library test that prints `observed <value>` before it asserts.
+
+An `also` list names further detectors for the same patch. Every one must catch the mutant.
 """
 
 from __future__ import annotations
@@ -64,10 +66,27 @@ def _read(path: str) -> bytes:
         return f.read()
 
 
-def _observe_case(record: str, field: str) -> dict[str, Any]:
-    """The recorded exit code plus the one field that the mutant should change."""
+def _pluck(value: Any, path: str) -> Any:
+    """Follows a dotted path. `*` collects from every item of a list."""
+    key, _, rest = path.partition(".")
+    if not key or value is None:
+        return value
+    if key == "*":
+        return [_pluck(item, rest) for item in value]
+    return _pluck(value[key], rest)
+
+
+def _observe_case(record: str, entry: dict[str, Any]) -> dict[str, Any]:
+    """The recorded exit code plus the values that the mutant should change."""
+    field = entry["field"]
     seen: dict[str, Any] = {"exit": json.loads(_read(os.path.join(record, "exit")))}
-    if field == "interval_us":
+    if "observe" in entry:
+        try:
+            result = json.loads(_read(os.path.join(record, "stdout")))
+        except ValueError:
+            return seen  # a crash leaves no result; the exit code shows it
+        seen.update({path: _pluck(result, path) for path in entry["observe"]})
+    elif field == "interval_us":
         first = json.loads(_read(os.path.join(record, "input")).split(b"\n")[0])
         manifest = json.loads(_read(os.path.join(record, "manifest")))
         seen["input"] = str(first["interval_us"])
@@ -148,6 +167,9 @@ class Runner:
             self._must(phase, ["go", "-C", os.path.join(copy, "simulator"), "build", "-o", real, "./cmd/np-gen"])
         else:
             self._must(phase, ["cargo", "build", "--release", *crate])
+            # A new file each time: macOS may kill a signed binary that was overwritten.
+            if os.path.exists(real):
+                os.remove(real)
             shutil.copy(os.path.join(self.scratch, "cargo", "release", program), real)
 
     def _detect(self, phase: str, copy: str, entry: dict[str, Any]) -> tuple[bool, Any]:
@@ -171,17 +193,18 @@ class Runner:
         shutil.rmtree(record, ignore_errors=True)
         code, out, err = self._run(phase, [
             PY, "-I", "-B", os.path.join(self.repo_root, "tests/harness/run.py"), "run-case",
-            "--repo-root", copy, "--case", os.path.join(copy, entry["detector"]), "--gate", "B",
+            "--repo-root", copy, "--case", os.path.join(copy, entry["detector"]), "--gate", entry["gate"],
         ])
         if not os.path.isdir(record):
             raise MutantError(f"{phase}: the program did not run: {(out + err).decode(errors='replace')[-600:]}")
-        seen = _observe_case(record, entry["field"])
+        seen = _observe_case(record, entry)
         if seen["exit"] < 0 or seen["exit"] == RUST_PANIC_EXIT:
             raise MutantError(f"{phase}: the program crashed")
         return json.loads(out)["test_passed"] and code == 0, seen
 
     def test(self, entry: dict[str, Any]) -> dict[str, Any]:
         mid = entry["id"]
+        checks = [entry, *({**entry, **more} for more in entry.get("also", []))]
         result = {key: entry[key] for key in ("id", "coverage_id", "description", "field", "correct_value", "mutated_value")}
         result["test_name"] = f"mutant_{mid}"
         copy = tempfile.mkdtemp(prefix=f"{mid}-", dir=self.scratch)
@@ -198,19 +221,27 @@ class Runner:
                 os.chmod(recorder, 0o755)
             # The shared target folder keeps the dependencies. The crate itself must go:
             # Cargo judges freshness by timestamps, which a copy preserves, so it would
-            # reuse the previous mutant's binary.
-            self._must(f"{mid}.clean", ["cargo", "clean", "-p", "np-engine", "--locked", "--offline",
-                                        "--manifest-path", os.path.join(copy, "engine/Cargo.toml")])
+            # reuse the previous mutant's binary. Each profile needs its own call: without
+            # --release, `clean -p` leaves the release build in place.
+            for profile in ("dev", "release"):
+                self._must(f"{mid}.clean_{profile}", [
+                    "cargo", "clean", "-p", "np-engine", "--profile", profile, "--locked", "--offline",
+                    "--manifest-path", os.path.join(copy, "engine/Cargo.toml")])
             self._build(f"{mid}.build", copy, entry)
-            passed, seen = self._detect(f"{mid}.unmodified", copy, entry)
-            result["unmodified"] = {"passed": passed, "observed": seen}
-            if not passed or seen != entry["correct_value"]:
-                raise MutantError("the unmodified detector is not correct")
+            result["unmodified"] = []
+            for i, check in enumerate(checks):
+                passed, seen = self._detect(f"{mid}.unmodified.{i}", copy, check)
+                result["unmodified"].append({"coverage_id": check["coverage_id"], "passed": passed, "observed": seen})
+                if not passed or seen != check["correct_value"]:
+                    raise MutantError(f"the unmodified detector {check['coverage_id']} is not correct")
             self._must(f"{mid}.patch", ["patch", "-p1", "--fuzz=0", "-d", copy, "-i", os.path.join(self.repo_root, entry["patch"])])
             self._build(f"{mid}.mutant_build", copy, entry)
-            passed, seen = self._detect(f"{mid}.mutant", copy, entry)
-            result["mutant"] = {"passed": passed, "observed": seen}
-            result["caught"] = not passed and seen == entry["mutated_value"]
+            result["mutant"], caught = [], []
+            for i, check in enumerate(checks):
+                passed, seen = self._detect(f"{mid}.mutant.{i}", copy, check)
+                result["mutant"].append({"coverage_id": check["coverage_id"], "passed": passed, "observed": seen})
+                caught.append(not passed and seen == check["mutated_value"])
+            result["caught"] = all(caught)
         except MutantError as error:
             result["caught"] = False
             result["error"] = str(error)

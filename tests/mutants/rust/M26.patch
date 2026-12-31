@@ -1,0 +1,36 @@
+--- a/engine/src/aggregate.rs
++++ b/engine/src/aggregate.rs
+@@ -102,6 +102,8 @@
+     lost: Total,
+     latency: Total,
+     samples: Vec<i64>,
++    /// Sum of the rates as one fraction, and how many there are.
++    rates: Option<(i128, i128, i128)>,
+ }
+ 
+ impl Sums {
+@@ -110,6 +112,12 @@
+         self.bytes.add(content.bytes_delta.get())?;
+         self.sent.add(content.packets_sent.get())?;
+         self.lost.add(content.packets_lost.get())?;
++        let (sent, lost) = (content.packets_sent.get(), content.packets_lost.get());
++        if sent > 0 {
++            let (n, d, count) = self.rates.unwrap_or((0, 1, 0));
++            let (sent, lost) = (i128::from(sent), i128::from(lost));
++            self.rates = Some((n * sent + lost * d, d * sent, count + 1));
++        }
+         if let Some(latency) = content.latency_us {
+             self.latency.add(latency.get())?;
+             self.samples.push(latency.get());
+@@ -127,7 +135,10 @@
+             bytes: self.bytes,
+             packets_sent: self.sent,
+             packets_lost: self.lost,
+-            packet_loss: Ratio::new(self.lost, self.sent),
++            packet_loss: self.rates.map(|(n, d, count)| Ratio {
++                numerator: n,
++                denominator: d * count,
++            }),
+             sample_count,
+             latency_sum: self.latency,
+             latency_mean: Ratio::new(self.latency, sample_count),

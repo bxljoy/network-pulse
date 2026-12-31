@@ -1,0 +1,15 @@
+--- a/engine/src/reconcile.rs
++++ b/engine/src/reconcile.rs
+@@ -80,6 +80,12 @@
+         }
+     }
+ 
++    let (missing, unexpected) = if canonical.len() == manifest.logical.len() {
++        (Vec::new(), Vec::new())
++    } else {
++        (missing, unexpected)
++    };
++
+     // Every valid version counts here, including those in conflict.
+     let mut out_of_range: Vec<Hash32> = rows
+         .iter()

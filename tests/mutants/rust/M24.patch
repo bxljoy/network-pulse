@@ -1,0 +1,15 @@
+--- a/engine/src/aggregate.rs
++++ b/engine/src/aggregate.rs
+@@ -76,9 +76,11 @@
+     sums.resize_with(windows.count() as usize, Sums::default);
+     for content in contents {
+         let bucket = content
+-            .interval_start()
++            .observed_at
++            .checked_sub(0)
+             .and_then(|start| start.micros().checked_sub(windows.start.micros()))
+             .and_then(|offset| usize::try_from(offset / width).ok())
++            .map(|i| i.min(sums.len() - 1))
+             .and_then(|i| sums.get_mut(i));
+         // An observation outside every window would make the totals wrong, so fail.
+         bucket.ok_or(Overflow)?.add(content)?;
