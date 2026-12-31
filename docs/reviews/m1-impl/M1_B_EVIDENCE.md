@@ -1,6 +1,6 @@
 # M1-B Evidence for Gate B (XIA-147)
 
-**Status: NOT APPROVED. One required step has not run.** The six large cases and the compliant run of mutant M12 need 8 GiB of available memory. The machine had 7.5 to 7.7 GiB on every attempt. The threshold was not lowered. Section 3 gives the command.
+**Status: NOT APPROVED. One required step has not run.** The six large cases and the compliant run of mutant M12 need 8 GiB of available memory. The machine had less than that on every attempt, including a background wait that ended without running them. The threshold was not lowered. Section 3 gives the command.
 
 Measured on commit `bb96966`, 2026-12-31. Later commits on the branch change only this record.
 
@@ -87,13 +87,15 @@ It runs all 17 mutants, then every small and large case due at Gate B. Exit 0 cl
 
 The two independent Gate A large-run checks stay **NOT RUN / OWNER RISK ACCEPTED**, as decided at Gate A. Deferred to Gate C or D: 94 small cases, the evaluator, aggregation, and output to a closed pipe.
 
-## 4. Conflicts for the owner to decide
+## 4. Harness conflicts, decided by the owner
+
+**Decision, 2026-12-31:** the owner accepted `gate_report.py` as the Gate B check. `run.py` and the approval root stay unchanged. This settles the two conflicts below. It does not approve Gate B or waive the runs in section 3.
 
 **4.1 `make verify GATE=B` cannot pass.** The frozen `run.py` runs all 235 small cases whatever their gate. 94 belong to Gate C, and two controls need the finished evaluator. Plan 10.1 says that only due cases run. The same applies to `verify-limits` and to the mutant clean rerun.
 
 **4.2 `coverage-check GATE=B` passes without looking for production tests.** It returned "ok" before any existed. Plan 9.1 says that a missing named test must fail.
 
-`run.py` is under the approval root, so I did not change it. `tests/harness/gate_report.py`, outside the root, runs the unmodified harness, sorts results by each case's frozen `gate`, and checks that every named test ran and passed. The two controls (`pair-replaced`, `binding-altered`) are rerun with the oracle, as plan 10.1 says for Gate B. **Decision needed:** accept this script for Gate B, or approve a new root with a corrected `run.py`.
+`run.py` is under the approval root, so I did not change it. `tests/harness/gate_report.py`, outside the root, runs the unmodified harness, sorts results by each case's frozen `gate`, and checks that every named test ran and passed. The two controls (`pair-replaced`, `binding-altered`) are rerun with the oracle, as plan 10.1 says for Gate B. The alternative, a new root with a corrected `run.py`, was not chosen.
 
 ## 5. Resources
 
@@ -137,4 +139,4 @@ No owner hands-on hours are recorded yet, so this is still judgment. The Rust pa
 
 ## 9. Recommendation
 
-**Do not approve Gate B yet.** Everything that ran and was due passed. Two things remain: the run in section 3 must exit 0, and section 4 needs your decision. M1-C has not been started.
+**Do not approve Gate B yet.** Everything that ran and was due passed. One thing remains: the run in section 3 must exit 0. The section 4 conflicts are settled. M1-C has not been started.
