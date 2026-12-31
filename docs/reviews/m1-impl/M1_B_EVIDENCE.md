@@ -72,6 +72,8 @@ First measured on commit `bb96966`; the full run in section 3 is on `147510b`. C
 
 M12's detector is a large case. Two early runs started it below 8 GiB, because my runner did not check the memory rule, so they were not counted. I then added the check. The catch above comes from the full run, which met the rule.
 
+**Correction, added during M1-C:** the baseline runs of M13, M14 and M17 may have used the previous mutant's binary. All were run again with a fixed runner and are still caught. See `M1_C_EVIDENCE.md`, section 4.
+
 ## 3. The full run
 
 `make mutants GATE=B` on `147510b`, 09:28 to 09:33 CET, **exit 0**. Available memory just before the start was 9,668,722,688 bytes; 8,589,934,592 are needed.
