@@ -1,6 +1,6 @@
 # M1-D Audit Resolution
 
-**Status: fixes made and verified by the production author; not yet re-audited. Gate D is open.** Date: 2026-12-31.
+**Status: the re-audit closed every product finding except D-09, which the owner accepted. Its five findings about the gate tools and one mutant are fixed by the production author, and those last fixes are not yet independently checked. Gate D is open.** Date: 2026-12-31.
 
 **Audit:** Codex, `M1_D_AUDIT_Codex.md`, SHA-256 `086e0f89d9da328f1a11686200aaeeb4f84385cafbac2e85cb9b40311dbd72b0`, on production commit `7ec3e0e`. Verdict: CHANGES REQUIRED, with 1 P0, 7 P1, 3 P2 and 1 P3. The report is not in this repository yet.
 
@@ -18,7 +18,7 @@
 | **D-06** P1 | Confirmed | `chunk_sizes` covers all 13 V04 cases | `chunk_sizes` |
 | **D-07** P1 | Confirmed | The test rebuilds the exact manifests of the six rejected recipe cases, and checks them against the frozen hashes | `manifest_rejection_never_opens_input` |
 | **D-08** P1 | Confirmed. Plan 7.5: exit 0 means both files are published. | `np-gen` follows a symlink before it applies `..`. A path that ends in a slash is refused; before, the slash was dropped. | `TestParentOfSymlink`, `TestPathWithoutFileName` |
-| **D-09** P2 | Partly. The code makes the check that plan 7.5 step 4 asks for. | No change in behavior. The limit is described in `publish.go` and in section 3. | None |
+| **D-09** P2 | Partly. The code makes the check that plan 7.5 step 4 asks for. | No change in behavior. **Accepted by the owner as a known limit, 2026-12-31.** See section 4. | None |
 | **D-10** P2 | Confirmed; earlier evidence disclosed it, without an owner decision | Property failures are saved in `engine/tests/*.regressions` and tried first | By hand, below |
 | **D-11** P2 | Confirmed (plan 7.6). No output was affected. | Bytes are hashed when a record uses them, not when they are read | `nothing_after_the_record_cap_is_hashed` |
 | **D-12** P3 | Not confirmed. The commit map is in `M1_GATE_A_INTEGRATION_EVIDENCE.md`. | A pointer was added to `INDEPENDENCE.md` | None |
@@ -29,7 +29,7 @@
 - **D-10:** in a scratch copy, mutant M25 produced a saved failure. It was replayed first under another seed, and passed after the mutant was removed.
 - **M14** was updated for the D-11 change. It still gives exactly its recorded wrong value.
 
-## 2. Verification
+## 2. Verification of the first fixes
 
 A clean clone of `1c01b394ae6701e4e6289608a6cd2f7ac71e1027`, network denied, under the same rules as `M1_D_EVIDENCE.md` section 1. The clone had no changed files afterwards.
 
@@ -49,10 +49,45 @@ A clean clone of `1c01b394ae6701e4e6289608a6cd2f7ac71e1027`, network denied, und
 - **Peaks:** 1.14 GiB for all processes together and 889 MiB of scratch, both during the mutants. Limits: 4 GiB and 2 GiB.
 - **Hashes:** `np-eval` `4a9818781eef94e57d42ba95547b30bca30f714f1a56936fd26933906602230e`; `np-gen` `484f603869b7de9c92dffad40e5766a9a4453f5f1c7fa5a28bed8dede1ac4da1`. `Cargo.lock` is unchanged. The binaries may contain build paths, so another checkout can give other hashes.
 
-## 3. Open points
+## 3. Re-audit
 
-- **Re-audit.** The production author made and checked these fixes. The gate tools have the same author, so their changes need independent eyes too.
-- **D-09 remains as a known limit.** If publishing the manifest fails, and another process replaces the input file between the check and the removal, that file is removed. The system has no call that does both steps at once.
+**Report:** Codex, `M1_D_REAUDIT_Codex.md`, SHA-256 `6dbb3f2cf9566fc1f3f1da25bec0af1910077c73c394cf490c0baf8a10b97cd1`, on `176f767`. Verdict: CHANGES REQUIRED, with 4 P1 and 1 P2. The report is not in this repository yet.
+
+It closed D-01, D-04 to D-08 and D-10 to D-12. D-02 and D-03 were partly closed, and D-09 stayed open. The reviewer's own full run passed with the same counts, and no finding shows a wrong result in it. The owner asked for the fixes below on 2026-12-31, after Claude Code had checked each finding. They are in `c381bf1`.
+
+| ID | Checked | What was done |
+|---|---|---|
+| **R-01** P1 | Confirmed: an empty case list gave no error | The gate report requires every frozen case exactly once, and an exit code that agrees with the results. The clean rerun after the mutants needs a failure count of 0 and `ok: true`. |
+| **R-02** P1 | Confirmed, but narrow: the wrong value was already required, but not the reason for the rejection | A case catches a mutant only by a wrong result or the recorded exit code. A Rust test must fail in one `assert_eq!` on the value it printed. A timeout or a resource limit is an error. |
+| **R-03** P1 | Half. `PROPTEST_CASES=0` did pass. An empty Python test run already failed, because Python 3.14 exits 5. | The gate report ignores `PROPTEST_*` variables, and the tests refuse zero cases. The number of Python tests is now checked too. |
+| **R-04** P1 | Partly: the plan does not ask for outcome checks, but without them a run could measure nothing | `make profile` checks memory and disk first, then each expected outcome and a non-zero peak |
+| **R-05** P2 | Confirmed; older than the first fixes | M14 changes only the result at the record cap. At the 256 MiB cap the hash stays null, checked by hand. V16-04 still sees exactly the recorded wrong value. |
+| **D-02**, rest | Confirmed: a mutant with another ID could be credited | `gate_report.py` no longer reads mutant reports. Only `mutants.py` judges mutants. |
+
+`test_gate_tools.py` covers R-01 to R-04, apart from the zero-case check in Rust, which was run by hand. Ten of its 20 tests fail on the old code.
+
+**New full run:** a clean clone of `c381bf11882498816784dcf359ee8f1982452f8d`, same rules, network denied. The clone had no changed files afterwards.
+
+| Command | Exit | Time | Result |
+|---|---:|---:|---|
+| `make versions` | 0 | under 1 s | All pins match |
+| `make verify-approved` | 0 | under 1 s | 885 files |
+| `make lint` | 0 | 6 s | No findings |
+| `make build` | 0 | 4 s | Both programs built |
+| `make test` | 0 | 37 s | 15 reference, 84 harness, all Go packages, 58 Rust tests |
+| `make coverage-check GATE=D` | 0 | under 1 s | Definitions only |
+| `make verify GATE=D` | 0 | 118 s | 235 of 235 small cases |
+| `make verify-limits GATE=D` | 0 | 37 s | 12 of 12 large cases |
+| `make mutants GATE=D` | 0 | 411 s | 31 of 31 caught, inventory complete; clean rerun 247 of 247 cases and 40 of 40 named tests |
+| `make profile` | 0 | 14 s | All five outcomes as expected; highest 337 MiB, repeated keys |
+
+- **Peaks:** 1.11 GiB for all processes together and 889 MiB of scratch. Limits: 4 GiB and 2 GiB.
+- **Hashes:** `np-eval` is the same as in section 2; its source did not change. `np-gen` is `de142894183f7610d62a316877944d26a190df3042f723e90a9f928e3ba63b68`. Its source did not change either; the clone is in another folder.
+
+## 4. Open points
+
+- **The fixes in section 3** were made and checked by their author. An independent check of `176f767..c381bf1` is the owner's decision.
+- **D-09, accepted by the owner as a known limit, 2026-12-31.** If publishing the manifest fails, and another process replaces the input file between the check and the removal, that file is removed. Moving the file aside before checking it would avoid the deletion. It would also move another process's file for a moment and add more ways to fail, which is not worth it in a local tool with one user.
 - **No frozen case covers D-01.** The new tests are outside the approval root. Adding a frozen case would need a new root and owner approval.
 - `np-eval` alone was not profiled again; the figures in `M1_D_EVIDENCE.md` section 4 are for the old code.
 - The two independent Gate A large-run checks stay **NOT RUN / OWNER RISK ACCEPTED**.
