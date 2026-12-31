@@ -17,8 +17,8 @@
          }
      }
  
-+    pub fn hash_so_far(&self) -> Hash32 {
-+        self.file_hash.clone().finish()
++    pub fn hash_so_far(&self) -> Option<Hash32> {
++        (self.records == MAX_ATTEMPTS).then(|| self.file_hash.clone().finish())
 +    }
 +
      /// Reads once. Returns false at end of file. After an error no caller reads again.
@@ -60,7 +60,7 @@
 +            Ok(step) => step,
 +            Err(FramingError::Io(_)) => return Err((RunErrorReason::InputIo, None)),
 +            Err(FramingError::Limit) => {
-+                return Err((RunErrorReason::ResourceLimit, Some(framer.hash_so_far())));
++                return Err((RunErrorReason::ResourceLimit, framer.hash_so_far()));
 +            }
 +        };
          match step {

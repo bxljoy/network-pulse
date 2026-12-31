@@ -36,8 +36,10 @@ class Session:
         self.phases: dict[str, dict[str, Any]] = {}
         self.breaches: list[str] = []
         build = os.path.join(repo_root, "build")
+        # Property tests must run with their own seed and number of cases.
+        outside = {k: v for k, v in os.environ.items() if not k.startswith("PROPTEST_")}
         self.env = dict(
-            os.environ,
+            outside,
             RUSTUP_TOOLCHAIN=TOOLCHAIN,
             PATH=f"{os.path.expanduser('~')}/.rustup/toolchains/{TOOLCHAIN}/bin:{os.environ['PATH']}",
             CARGO_TARGET_DIR=os.path.join(build, "cargo"), CARGO_NET_OFFLINE="true",
@@ -92,6 +94,12 @@ def report_cases(session: Session, gate: str, tiers: list[str]) -> dict[str, Any
         if data is None:
             errors.append(f"{command} gave no report (exit {code}): {err.strip()[-400:]}")
             continue
+        # The frozen fixtures say which cases must be there, and the exit code must agree.
+        want = sorted(os.path.basename(os.path.dirname(p)) for p in harness_run.discover_cases(session.repo_root, tier))
+        if not want or sorted(r["id"] for r in data["results"]) != want:
+            errors.append(f"{command} reported {len(data['results'])} cases, not the {len(want)} frozen ones")
+        if (code == 0) != all(r["test_passed"] for r in data["results"]):
+            errors.append(f"{command} exit {code} does not agree with its results")
         for result in data["results"]:
             path = case_file(session.repo_root, result["id"])
             with open(path, encoding="utf-8") as f:
@@ -144,23 +152,14 @@ def report_self_tests(session: Session) -> list[str]:
     for folder in ("reference", "harness"):
         code, out, err = session.run(f"{folder}_self_tests", [
             harness_run.PYTHON_BIN, "-I", "-B", "-m", "unittest", "discover", "-s", f"tests/{folder}"])
-        if code != 0 or "skipped=" in err:
+        if code != 0 or "skipped=" in err or not re.search(r"^Ran [1-9]\d* tests? in ", err, re.MULTILINE):
             errors.append(f"tests/{folder} exit {code}: {(out + err)[-400:]}")
     return errors
 
 
-def caught_mutants(report: dict[str, Any], gate: str) -> set[str]:
-    """The names of the production mutants that a `mutants.py` report shows as caught."""
-    if report.get("gate") != gate:
-        raise SystemExit(f"the mutant report is for gate {report.get('gate')}, not {gate}")
-    found = [(m["test_name"], str(m.get("caught"))) for m in report["mutants"] if "test_name" in m]
-    return passed_once(found, "True")
-
-
-def missing_tests(due: list[dict[str, Any]], passed: dict[str, set[str]], caught: set[str]) -> list[str]:
-    """Due names without a passing test of the right language, or without a caught mutant."""
-    return [e["test_name"] for e in due
-            if e["test_name"] not in (caught if e["test_name"].startswith("mutant_") else passed[e["kind"]])]
+def missing_tests(due: list[dict[str, Any]], passed: dict[str, set[str]]) -> list[str]:
+    """Due names without a passing test of the right language."""
+    return [e["test_name"] for e in due if e["test_name"] not in passed[e["kind"]]]
 
 
 def main() -> int:
@@ -168,7 +167,6 @@ def main() -> int:
     parser.add_argument("--repo-root", default=".")
     parser.add_argument("--gate", required=True, choices=sorted(harness_run.GATE_ORDER))
     parser.add_argument("--small-only", action="store_true", help="skip the large cases, and say so")
-    parser.add_argument("--mutants", help="JSON written by mutants.py; without it they count as not run")
     args = parser.parse_args()
     repo_root = os.path.abspath(args.repo_root)
     scratch = os.path.join(repo_root, "build", "gate-report")
@@ -179,21 +177,15 @@ def main() -> int:
     passed, errors = report_tests(session)
     errors += report_self_tests(session)
     errors += session.breaches
-    not_run = ["large cases"] if args.small_only else []
-    caught: set[str] = set()
-    if args.mutants:
-        with open(args.mutants, encoding="utf-8") as f:
-            caught = caught_mutants(json.load(f), args.gate)
-    else:
-        not_run.append("mutants")
+    # Only `mutants.py` can credit a mutant: it runs them and knows which are required.
+    not_run = ["mutants", "large cases"] if args.small_only else ["mutants"]
 
     with open(os.path.join(repo_root, "tests", "approved", "COVERAGE.json"), encoding="utf-8") as f:
         entries = json.load(f)["entries"]
     order = harness_run.GATE_ORDER
     due = [e for e in entries if "test_name" in e and e["production_gate"] in order and order[e["production_gate"]] <= order[args.gate]]
-    if not args.mutants:
-        due = [e for e in due if not e["test_name"].startswith("mutant_")]
-    missing = missing_tests(due, passed, caught)
+    due = [e for e in due if not e["test_name"].startswith("mutant_")]
+    missing = missing_tests(due, passed)
 
     ok = not (cases["due_failed"] or cases["errors"] or errors or missing)
     print(json.dumps({

@@ -393,6 +393,13 @@ def _run_clean_rerun(repo_root: str, gate: str, approved_root: str, scratch_root
     return out
 
 
+def rerun_passed(phase: dict[str, Any]) -> bool:
+    """One part of the clean rerun. A missing count or verdict is a failure, not a zero."""
+    if phase["exit_code"] != 0 or phase["breach_stage"] is not None or phase["failed"] != 0:
+        return False
+    return "report" not in phase or phase["report"].get("ok") is True
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="mutants.py", description="NetworkPulse M1 mutation runner")
     parser.add_argument("--repo-root", default=".")
@@ -439,12 +446,11 @@ def main(argv: list[str] | None = None) -> int:
             results.extend(prod_results)
             all_phases.update(prod_stats)
             all_caught = all_caught and all(r["caught"] for r in prod_results)
-        clean_ok = True
         clean_rerun = _run_clean_rerun(repo_root, args.gate, approved_root, base_scratch)
+        clean_ok = bool(clean_rerun)
         for k, v in clean_rerun.items():
             all_phases[f"clean_rerun.{k}"] = v
-            if v["exit_code"] != 0 or v["breach_stage"] is not None or (v["failed"] or 0) != 0:
-                clean_ok = False
+            clean_ok = clean_ok and rerun_passed(v)
     finally:
         shutil.rmtree(base_scratch, ignore_errors=True)
 

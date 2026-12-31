@@ -288,6 +288,7 @@ pub fn proptest_config(cases: u32) -> Config {
     if std::env::var_os("PROPTEST_CASES").is_none() {
         config.cases = cases;
     }
+    assert!(config.cases > 0, "PROPTEST_CASES=0 would test nothing");
     // A failure is saved in `tests/<test file>.regressions` and tried first in later runs.
     // Commit that file together with the fix (plan section 8).
     config.failure_persistence = Some(Box::new(FileFailurePersistence::WithSource("regressions")));
