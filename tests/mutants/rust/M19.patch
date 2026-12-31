@@ -1,0 +1,11 @@
+--- a/engine/src/reconcile.rs
++++ b/engine/src/reconcile.rs
+@@ -164,7 +164,7 @@
+                 continue; // chunk_by never yields an empty group
+             };
+             let event_id = first.event_id;
+-            if later.iter().all(|(_, o)| o.content == first.content) {
++            if true {
+                 canonical.push(*first);
+                 for (i, _) in later {
+                     attempts[*i].outcome = Outcome::Duplicate(event_id);

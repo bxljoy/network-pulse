@@ -1,0 +1,16 @@
+--- a/engine/src/reconcile.rs
++++ b/engine/src/reconcile.rs
+@@ -166,9 +166,12 @@
+             let event_id = first.event_id;
+             if later.iter().all(|(_, o)| o.content == first.content) {
+                 canonical.push(*first);
+-                for (i, _) in later {
++                for (i, _) in group {
+                     attempts[*i].outcome = Outcome::Duplicate(event_id);
+                 }
++                if let Some((i, _)) = group.last() {
++                    attempts[*i].outcome = Outcome::Valid(event_id);
++                }
+             } else {
+                 for (i, _) in group {
+                     attempts[*i].outcome = Outcome::Conflict(event_id);

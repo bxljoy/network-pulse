@@ -1,0 +1,11 @@
+--- a/engine/src/aggregate.rs
++++ b/engine/src/aggregate.rs
+@@ -141,7 +141,7 @@
+ /// `sorted` keeps repeated samples; `percent` is 1 to 100.
+ pub fn nearest_rank(sorted: &[i64], percent: i128) -> Result<Option<i64>, Overflow> {
+     let product = percent.checked_mul(sorted.len() as i128).ok_or(Overflow)?;
+-    let rank = product.checked_add(99).ok_or(Overflow)? / 100;
++    let rank = product.checked_add(99).ok_or(Overflow)? / 100 + i128::from(percent == 95);
+     let index = usize::try_from(rank).map_err(|_| Overflow)?.checked_sub(1);
+     Ok(index.and_then(|i| sorted.get(i)).copied())
+ }

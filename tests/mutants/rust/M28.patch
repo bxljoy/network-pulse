@@ -1,0 +1,11 @@
+--- a/engine/src/aggregate.rs
++++ b/engine/src/aggregate.rs
+@@ -113,6 +113,8 @@
+         if let Some(latency) = content.latency_us {
+             self.latency.add(latency.get())?;
+             self.samples.push(latency.get());
++        } else {
++            self.samples.push(0);
+         }
+         Ok(())
+     }

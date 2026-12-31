@@ -1,0 +1,19 @@
+--- a/engine/src/reconcile.rs
++++ b/engine/src/reconcile.rs
+@@ -164,11 +164,14 @@
+                 continue; // chunk_by never yields an empty group
+             };
+             let event_id = first.event_id;
+-            if later.iter().all(|(_, o)| o.content == first.content) {
+-                canonical.push(*first);
++            let last = later.last().unwrap_or(&group[0]);
++            if true {
++                canonical.push(last.1);
++                attempts[group[0].0].outcome = Outcome::Duplicate(event_id);
+                 for (i, _) in later {
+                     attempts[*i].outcome = Outcome::Duplicate(event_id);
+                 }
++                attempts[last.0].outcome = Outcome::Valid(event_id);
+             } else {
+                 for (i, _) in group {
+                     attempts[*i].outcome = Outcome::Conflict(event_id);

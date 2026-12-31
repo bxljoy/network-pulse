@@ -1,5 +1,5 @@
 .PHONY: versions verify-approved test-oracle coverage-check verify verify-limits mutants \
-	lint test-go test-rust test build profile gate-b
+	lint test-go test-rust test build profile gate-b gate-c
 
 export APPROVED_ROOT
 export GATE
@@ -96,6 +96,9 @@ mutants: verify-approved
 # Runs the frozen harness and all tests, then judges only what is due at GATE.
 gate-b: verify-approved
 	@APPROVED_ROOT="$$APPROVED_ROOT" $(PY) tests/harness/gate_report.py --gate B
+
+gate-c: verify-approved
+	@APPROVED_ROOT="$$APPROVED_ROOT" $(PY) tests/harness/gate_report.py --gate C
 
 lint:
 	@out="$$(gofmt -l simulator)"; test -z "$$out" || { echo "gofmt: $$out" >&2; exit 1; }

@@ -6,14 +6,13 @@ use crate::digest::Hash32;
 use crate::domain::Identifier;
 
 /// `run_error_reason` in the result.
-///
-/// ARITHMETIC_ERROR joins in M1-C, together with the first code that can cause it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RunErrorReason {
     ManifestIo,
     ManifestInvalid,
     InputIo,
     ResourceLimit,
+    ArithmeticError,
 }
 
 impl RunErrorReason {
@@ -23,6 +22,7 @@ impl RunErrorReason {
             RunErrorReason::ManifestInvalid => "MANIFEST_INVALID",
             RunErrorReason::InputIo => "INPUT_IO",
             RunErrorReason::ResourceLimit => "RESOURCE_LIMIT",
+            RunErrorReason::ArithmeticError => "ARITHMETIC_ERROR",
         }
     }
 }
@@ -35,7 +35,7 @@ pub struct RunError {
     pub dataset_id: Option<Identifier>,
     /// Set only if the whole manifest was read.
     pub manifest_sha256: Option<Hash32>,
-    /// Set only if the whole input was read. Nothing in M1-B fails after that point.
+    /// Set only if the whole input was read. Then only arithmetic can still fail.
     pub input_sha256: Option<Hash32>,
 }
 

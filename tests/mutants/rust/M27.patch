@@ -1,0 +1,10 @@
+--- a/engine/src/aggregate.rs
++++ b/engine/src/aggregate.rs
+@@ -119,6 +119,7 @@
+ 
+     fn finish(mut self, start: Timestamp, end: Timestamp) -> Result<Bucket, Overflow> {
+         self.samples.sort_unstable();
++        self.samples.dedup();
+         let sample_count = Total(self.samples.len() as i128);
+         Ok(Bucket {
+             start,
