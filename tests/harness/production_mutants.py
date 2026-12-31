@@ -127,6 +127,16 @@ class Runner:
         if code != 0:
             raise MutantError(f"{phase} failed ({code}): {(out + err).decode(errors='replace')[-600:]}")
 
+    def _require_memory(self, entry: dict[str, Any]) -> None:
+        """A large case needs 8 GiB available, as in `verify-limits` (plan 10.2)."""
+        if entry["detector_kind"] != "case":
+            return
+        if json.loads(_read(os.path.join(self.repo_root, entry["detector"])))["tier"] != "large":
+            return
+        available = harness_run.available_memory_bytes()
+        if available is None or available < harness_run.PREFLIGHT_MIN_AVAIL_MEM:
+            raise MutantError(f"RESOURCE_BUDGET available memory {available}; not run")
+
     def _build(self, phase: str, copy: str, entry: dict[str, Any]) -> None:
         crate = ["--locked", "--offline", "--manifest-path", os.path.join(copy, "engine/Cargo.toml")]
         if entry["detector_kind"] == "cargo_test":
@@ -176,6 +186,7 @@ class Runner:
         result["test_name"] = f"mutant_{mid}"
         copy = tempfile.mkdtemp(prefix=f"{mid}-", dir=self.scratch)
         try:
+            self._require_memory(entry)
             for folder in COPIED:
                 shutil.copytree(os.path.join(self.repo_root, folder), os.path.join(copy, folder),
                                 ignore=shutil.ignore_patterns("target"))
