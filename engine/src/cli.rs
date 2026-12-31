@@ -5,12 +5,15 @@ use std::fmt;
 use std::io::Write;
 use std::path::PathBuf;
 
+use crate::error::RunError;
+use crate::evaluation::{self, Evaluation, Verdict};
 use crate::result;
-use crate::snapshot;
 use crate::source::{FileSource, Source};
 
-/// A run error, a usage error, or output that could not be written. The other codes
-/// (0 complete, 2 conflicted, 3 incomplete) arrive with the evaluator in M1-C.
+pub const EXIT_COMPLETE: u8 = 0;
+pub const EXIT_CONFLICTED: u8 = 2;
+pub const EXIT_INCOMPLETE: u8 = 3;
+/// A run error, a usage error, or output that could not be written.
 pub const EXIT_ERROR: u8 = 4;
 
 /// Names a flag from the fixed list, never what the user typed.
@@ -83,20 +86,25 @@ pub fn evaluate<S: Source>(
     out: &mut impl Write,
     diagnostics: &mut impl Write,
 ) -> u8 {
-    match snapshot::read(source, |_row| {}) {
-        Ok(_snapshot) => {
-            // Until M1-C there is nothing true to say about a readable snapshot, so
-            // stdout stays empty (plan 7.1).
-            let _ = writeln!(
-                diagnostics,
-                "np-eval: evaluation is not implemented yet (M1-C)"
-            );
-        }
-        Err(error) => {
-            if result::write_run_error(out, &error).is_err() {
-                let _ = writeln!(diagnostics, "np-eval: cannot write the result");
-            }
-        }
+    let run = evaluation::evaluate(source);
+    report(run.as_ref().map_err(|error| &**error), out, diagnostics)
+}
+
+/// Writes the result and picks the exit code. A result that cannot be written is an
+/// error, whatever its status.
+pub fn report(
+    run: Result<&Evaluation, &RunError>,
+    out: &mut impl Write,
+    diagnostics: &mut impl Write,
+) -> u8 {
+    if result::write(out, run).is_err() {
+        let _ = writeln!(diagnostics, "np-eval: cannot write the result");
+        return EXIT_ERROR;
     }
-    EXIT_ERROR
+    match run.map(|evaluation| &evaluation.verdict) {
+        Ok(Verdict::Complete(_)) => EXIT_COMPLETE,
+        Ok(Verdict::Conflicted) => EXIT_CONFLICTED,
+        Ok(Verdict::Incomplete) => EXIT_INCOMPLETE,
+        Err(_) => EXIT_ERROR,
+    }
 }

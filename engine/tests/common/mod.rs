@@ -14,6 +14,7 @@ use np_engine::error::RunError;
 use np_engine::record::{Observation, RowReason};
 use np_engine::snapshot::{self, Row, Snapshot};
 use np_engine::source::{FileSource, Source};
+use proptest::test_runner::{Config, RngSeed};
 use serde_json::Value;
 
 pub fn curated() -> PathBuf {
@@ -259,4 +260,18 @@ pub fn fails_after(bytes: Vec<u8>) -> impl Read {
         }
     }
     Cursor::new(bytes).chain(Broken)
+}
+
+/// The seed is fixed, so a run is repeatable. To explore other inputs, or to replay a
+/// reported seed, set `PROPTEST_RNG_SEED`; `PROPTEST_CASES` sets the number of cases.
+pub fn proptest_config(cases: u32) -> Config {
+    let mut config = Config::default(); // reads the PROPTEST_* variables
+    if config.rng_seed == RngSeed::Random {
+        config.rng_seed = RngSeed::Fixed(20_261_231);
+    }
+    if std::env::var_os("PROPTEST_CASES").is_none() {
+        config.cases = cases;
+    }
+    config.failure_persistence = None; // the seed is enough to reproduce a failure
+    config
 }

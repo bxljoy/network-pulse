@@ -161,7 +161,7 @@ impl Windows {
 
     /// Exact once the range is ordered and aligned. Both ends are bounded timestamps, so
     /// the subtraction cannot overflow.
-    fn count(&self) -> i64 {
+    pub fn count(&self) -> i64 {
         (self.end.micros() - self.start.micros()) / self.width.get()
     }
 }

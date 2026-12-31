@@ -77,9 +77,8 @@ fn accepted_manifest_opens_input_once() {
     let mut source = Fake::new(Cursor::new(case.manifest()), Cursor::new(case.input()));
     let (code, out, err) = evaluate(&mut source);
     assert_eq!(source.input_opens, 1);
-    // Temporary until M1-C: an honest refusal, never a made-up result.
-    assert_eq!((code, out.len()), (4, 0));
-    assert!(String::from_utf8(err).unwrap().contains("not implemented"));
+    assert_eq!((code, json(&out)), (0, case.expected()));
+    assert!(err.is_empty());
 }
 
 #[test]

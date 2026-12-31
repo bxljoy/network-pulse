@@ -1,23 +1,11 @@
 //! Properties of the scanner on generated input.
 //!
-//! The seed is fixed, so a run is repeatable. To explore other inputs, or to replay a
-//! reported seed, set `PROPTEST_RNG_SEED`; `PROPTEST_CASES` sets the number of cases.
+//! `common::proptest_config` explains the seed.
+
+mod common;
 
 use np_engine::scan::{Document, DocumentFault, KeyScratch, ScanFault, Value};
 use proptest::prelude::*;
-use proptest::test_runner::RngSeed;
-
-fn config() -> ProptestConfig {
-    let mut config = ProptestConfig::default(); // reads the PROPTEST_* variables
-    if config.rng_seed == RngSeed::Random {
-        config.rng_seed = RngSeed::Fixed(20_261_231);
-    }
-    if std::env::var_os("PROPTEST_CASES").is_none() {
-        config.cases = 4_000;
-    }
-    config.failure_persistence = None; // the seed is enough to reproduce a failure
-    config
-}
 
 fn check(bytes: &[u8]) -> Result<(), DocumentFault> {
     Document::check(bytes, &mut KeyScratch::default()).map(|_| ())
@@ -115,7 +103,7 @@ fn rebuild(value: Value<'_>) -> serde_json::Value {
 }
 
 proptest! {
-    #![proptest_config(config())]
+    #![proptest_config(common::proptest_config(4_000))]
 
     #[test]
     fn random_bytes_never_panic(bytes in prop::collection::vec(any::<u8>(), 0..64)) {
