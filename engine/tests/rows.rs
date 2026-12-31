@@ -9,7 +9,8 @@ use np_engine::digest::{self, Hash32};
 use np_engine::domain::Identifier;
 use np_engine::framing::{Framer, FramingError, Step};
 use np_engine::limits::MAX_ATTEMPTS;
-use np_engine::record::RowReason;
+use np_engine::record::{self, RowReason};
+use np_engine::scan::KeyScratch;
 
 /// Every row of every committed snapshot, including all V03 reasons.
 #[test]
@@ -45,16 +46,21 @@ fn vectors_ds001() {
 
 // --- Framing -------------------------------------------------------------------------
 
-const FRAMING: [&str; 9] = [
+/// Every V04 case (V04-01 to V04-10).
+const FRAMING: [&str; 13] = [
     "v04-lf",
     "v04-crlf",
     "v04-no-final-lf",
+    "v04-empty-file",
+    "v04-blank-line",
     "v04-content-65536",
     "v04-65536-crlf",
     "v04-content-65537",
     "v04-65536-cr-eof",
     "v04-mid-line-cr",
     "v04-cr-cr-lf",
+    "v04-oversize-then-valid",
+    "v04-lf-to-crlf-old-manifest",
 ];
 
 /// Checks the frozen rows, then returns the reason and digest of the first one.
@@ -189,6 +195,29 @@ fn final_lf_is_not_a_record() {
         assert!(matches!(framer.next_record(), Ok(Step::Record(_))));
     }
     assert!(matches!(framer.next_record(), Err(FramingError::Limit)));
+}
+
+// --- Reason precedence -------------------------------------------------------------------
+
+/// Audit finding D-01. A root that is not an object is INVALID_JSON, which comes before
+/// DUPLICATE_KEY (Spec section 2). No frozen case has both faults in one row.
+#[test]
+fn root_type_comes_before_duplicate_keys() {
+    let dataset = Identifier::new(b"d").unwrap();
+    let reason = |line: &str| {
+        record::validate(Some(line.as_bytes()), &dataset, &mut KeyScratch::default()).unwrap_err()
+    };
+    for line in [
+        r#"[{"a":0,"a":1}]"#,
+        r#" [[{"a":0,"a":1}]]"#,
+        r#"[{"a":0,"\u0061":1}]"#,
+        r#"[{"b":{"a":0,"a":1}},1]"#,
+    ] {
+        assert_eq!(reason(line), RowReason::InvalidJson, "{line}");
+    }
+    for line in [r#"{"a":0,"a":1}"#, r#" {"b":[{"a":0,"a":1}]}"#] {
+        assert_eq!(reason(line), RowReason::DuplicateKey, "{line}");
+    }
 }
 
 // --- Numbers and timestamps ------------------------------------------------------------

@@ -11,7 +11,7 @@
 
 use crate::digest::{self, Hash32};
 use crate::domain::{Count, DurationUs, Identifier, is_canonical_uint};
-use crate::scan::{Document, DocumentFault, KeyScratch, RawStr, Value};
+use crate::scan::{self, Document, DocumentFault, KeyScratch, RawStr, Value};
 use crate::time::{self, Timestamp};
 
 /// Why a record is INVALID, in precedence order.
@@ -103,6 +103,8 @@ pub fn validate(
     let bytes = content.ok_or(RowReason::LineTooLarge)?;
     let document = Document::check(bytes, scratch).map_err(|fault| match fault {
         DocumentFault::Scan(_) => RowReason::InvalidJson,
+        // A root that is not an object is reason 2, so it wins over a duplicate key.
+        DocumentFault::DuplicateKey if !scan::root_is_object(bytes) => RowReason::InvalidJson,
         DocumentFault::DuplicateKey => RowReason::DuplicateKey,
     })?;
     let fields = RawFields::collect(document.root()).ok_or(RowReason::InvalidJson)?;

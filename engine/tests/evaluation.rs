@@ -34,6 +34,36 @@ fn every_committed_case_matches() {
     }
 }
 
+/// Audit finding D-01, end to end: only the reason the Spec gives may be certified.
+#[test]
+fn wrong_planned_reason_is_not_certified() {
+    let input = br#"[{"a":0,"a":1}]"#;
+    let run = |planned: &str| {
+        let manifest = json!({
+            "manifest_version": 1, "dataset_id": "d", "profile": "curated",
+            "generator_version": null, "seed": null, "base_time": null, "generator_config": null,
+            "input_sha256": sha256(input), "window_us": "1000000",
+            "window_start": "2026-01-01T00:00:00.000000Z",
+            "window_end": "2026-01-01T00:00:01.000000Z",
+            "expected_logical": [],
+            "expected_attempts": [{
+                "delivery_index": "0", "raw_line_sha256": sha256(input),
+                "expected_disposition": "INVALID", "expected_reason": planned, "event_id": null,
+            }],
+        });
+        let manifest = manifest.to_string().into_bytes();
+        let (code, out, _) = evaluate(&mut Fake::new(Cursor::new(manifest), &input[..]));
+        let result = json(&out);
+        (
+            code,
+            result["certified"].as_bool(),
+            result["aggregates"].is_null(),
+        )
+    };
+    assert_eq!(run("INVALID_JSON"), (0, Some(true), false));
+    assert_eq!(run("DUPLICATE_KEY"), (3, Some(false), true));
+}
+
 #[test]
 fn xxy_yxx_segments() {
     for id in ["v06-xxy", "v06-yxx"] {

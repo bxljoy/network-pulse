@@ -14,7 +14,7 @@ use np_engine::error::RunError;
 use np_engine::record::{Observation, RowReason};
 use np_engine::snapshot::{self, Row, Snapshot};
 use np_engine::source::{FileSource, Source};
-use proptest::test_runner::{Config, RngSeed};
+use proptest::test_runner::{Config, FileFailurePersistence, RngSeed};
 use serde_json::Value;
 
 pub fn curated() -> PathBuf {
@@ -37,6 +37,20 @@ impl Case {
             meta,
             dir,
         }
+    }
+
+    /// The IDs of the recipe cases that must end in a run error. Their files are built when
+    /// they are needed, so only their hashes are committed.
+    pub fn failing_recipes() -> Vec<String> {
+        let mut ids: Vec<String> = fs::read_dir(curated())
+            .unwrap()
+            .map(|e| Case::open(e.unwrap().file_name().to_str().unwrap()))
+            .filter(|c| c.meta["mode"] == "evaluator_result" && c.meta["recipe"].is_string())
+            .filter(|c| c.meta["expected_exit"] == 4)
+            .map(|c| c.id)
+            .collect();
+        ids.sort();
+        ids
     }
 
     /// Every committed `evaluator_result` case.
@@ -240,7 +254,9 @@ impl<M: Read, I: Read> Source for Fake<M, I> {
     type Input = I;
 
     fn open_manifest(&mut self) -> io::Result<(M, Option<u64>)> {
-        Ok((self.manifest.take().unwrap(), None))
+        // `None` stands for a file that is missing.
+        let manifest = self.manifest.take().ok_or(io::ErrorKind::NotFound)?;
+        Ok((manifest, None))
     }
 
     fn open_input(&mut self) -> io::Result<I> {
@@ -272,6 +288,8 @@ pub fn proptest_config(cases: u32) -> Config {
     if std::env::var_os("PROPTEST_CASES").is_none() {
         config.cases = cases;
     }
-    config.failure_persistence = None; // the seed is enough to reproduce a failure
+    // A failure is saved in `tests/<test file>.regressions` and tried first in later runs.
+    // Commit that file together with the fix (plan section 8).
+    config.failure_persistence = Some(Box::new(FileFailurePersistence::WithSource("regressions")));
     config
 }

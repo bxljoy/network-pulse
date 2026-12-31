@@ -133,6 +133,56 @@ func TestAliasesAreRejected(t *testing.T) {
 	expect(t, real, nil)
 }
 
+// Audit finding D-08. ".." after a symlink means the parent of the folder it points to,
+// as it does for the operating system, and not the folder that holds the symlink.
+func TestParentOfSymlink(t *testing.T) {
+	dir := t.TempDir()
+	here, there := filepath.Join(dir, "here"), filepath.Join(dir, "there")
+	if err := errors.Join(os.Mkdir(here, 0o700), os.MkdirAll(filepath.Join(there, "nest"), 0o700)); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(here, "link")
+	if err := os.Symlink(filepath.Join(there, "nest"), link); err != nil {
+		t.Fatal(err)
+	}
+	in, man := File{link + "/../in", []byte("input")}, File{link + "/../man", []byte("manifest")}
+	if err := Publish(in, man); err != nil {
+		t.Fatal(err)
+	}
+	if entries, err := os.ReadDir(here); err != nil || len(entries) != 1 {
+		t.Errorf("files beside the symlink: %v, %v", entries, err)
+	}
+	for _, f := range []File{in, man} {
+		if b, err := os.ReadFile(f.Path); err != nil || string(b) != string(f.Data) {
+			t.Errorf("%s: %q, %v", f.Path, b, err)
+		}
+	}
+	// Two spellings of one file.
+	if err := Publish(File{link + "/../x", nil}, File{filepath.Join(there, "x"), nil}); !errors.Is(err, ErrSamePath) {
+		t.Errorf("alias: got %v", err)
+	}
+	// The working folder itself was entered through the symlink.
+	t.Chdir(link)
+	if err := Publish(File{"../in2", []byte("input")}, File{"man2", []byte("manifest")}); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{filepath.Join(there, "in2"), filepath.Join(there, "nest", "man2")} {
+		if _, err := os.Stat(path); err != nil {
+			t.Error(err)
+		}
+	}
+}
+
+func TestPathWithoutFileName(t *testing.T) {
+	dir := t.TempDir()
+	for _, path := range []string{"", ".", "..", "/", dir + "/", dir + "/x/", dir + "/.."} {
+		if err := Publish(File{path, nil}, File{filepath.Join(dir, "man"), nil}); !errors.Is(err, ErrPrepare) {
+			t.Errorf("%q: got %v", path, err)
+		}
+	}
+	expect(t, dir, nil)
+}
+
 func TestMissingFolder(t *testing.T) {
 	dir := t.TempDir()
 	in, _ := files(dir)
