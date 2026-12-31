@@ -22,10 +22,12 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import tempfile
 from typing import Any, Callable
 
+import host_check
 import run as harness_run
 
 PY = harness_run.PYTHON_BIN
@@ -104,6 +106,23 @@ def _observe_case(record: str, entry: dict[str, Any]) -> dict[str, Any]:
     return seen
 
 
+def wrong_answer(report: dict[str, Any], exit_code: int) -> bool:
+    """Whether the harness rejected a case for its answer: a wrong result or a wrong exit code.
+
+    A timeout, a resource limit or a setup error also rejects a case, but proves nothing.
+    """
+    if report["outcome"] == "rejected:RESULT_MISMATCH":
+        return True
+    wrong_exit = rf"exit {exit_code} != expected \d+|expected exit \d+, got {exit_code}"
+    return report["outcome"] == "rejected:PROCESS" and re.fullmatch(wrong_exit, report["detail"]) is not None
+
+
+def failed_on(stderr: str, seen: str) -> bool:
+    """Whether a Rust test ended in one `assert_eq!` whose left side is the value it printed."""
+    left = re.findall(r"^ *left: (.*)$", stderr, re.MULTILINE)
+    return stderr.count("panicked at") == 1 and [v.strip('"') for v in left] == [seen.rpartition("=")[2]]
+
+
 class Runner:
     def __init__(self, repo_root: str, approved_root: str, scratch: str) -> None:
         self.repo_root = repo_root
@@ -146,15 +165,22 @@ class Runner:
         if code != 0:
             raise MutantError(f"{phase} failed ({code}): {(out + err).decode(errors='replace')[-600:]}")
 
-    def _require_memory(self, entry: dict[str, Any]) -> None:
-        """A large case needs 8 GiB available, as in `verify-limits` (plan 10.2)."""
+    def _require_host(self, entry: dict[str, Any]) -> None:
+        """A large case needs 8 GiB of memory and 5 GiB of disk, as in `verify-limits` (plan 10.2)."""
         if entry["detector_kind"] != "case":
             return
         if json.loads(_read(os.path.join(self.repo_root, entry["detector"])))["tier"] != "large":
             return
-        available = harness_run.available_memory_bytes()
-        if available is None or available < harness_run.PREFLIGHT_MIN_AVAIL_MEM:
-            raise MutantError(f"RESOURCE_BUDGET available memory {available}; not run")
+        problem = host_check.problem(self.repo_root)
+        if problem:
+            raise MutantError(f"{problem}; not run")
+
+    def _require_scratch(self) -> None:
+        """Checks before the source copy that it still fits (plan 10.2)."""
+        incoming = harness_run.dir_logical_bytes([os.path.join(self.repo_root, folder) for folder in COPIED])
+        used = harness_run.dir_logical_bytes(harness_run._all_scratch_dirs(self.repo_root, self.scratch))
+        if used + incoming > harness_run.SCRATCH_LIMIT_BYTES:
+            raise MutantError(f"RESOURCE_BUDGET scratch {used} plus copy {incoming}; not copied")
 
     def _build(self, phase: str, copy: str, entry: dict[str, Any]) -> None:
         crate = ["--locked", "--offline", "--manifest-path", os.path.join(copy, "engine/Cargo.toml")]
@@ -187,6 +213,8 @@ class Runner:
                 raise MutantError(f"{phase}: test did not run ({code}): {err.decode(errors='replace')[-600:]}")
             if code == 0 and set(seen) != {seen[-1]}:
                 raise MutantError(f"{phase}: a passing test saw different values {seen}")
+            if code != 0 and not failed_on(err.decode(errors="replace"), seen[-1]):
+                raise MutantError(f"{phase}: failed for another reason: {err.decode(errors='replace')[-600:]}")
             return code == 0, seen[-1]
 
         record = os.path.join(copy, "build", "record")
@@ -200,7 +228,12 @@ class Runner:
         seen = _observe_case(record, entry)
         if seen["exit"] < 0 or seen["exit"] == RUST_PANIC_EXIT:
             raise MutantError(f"{phase}: the program crashed")
-        return json.loads(out)["test_passed"] and code == 0, seen
+        report = json.loads(out)
+        if report["test_passed"] != (code == 0):
+            raise MutantError(f"{phase}: exit {code} does not agree with the report")
+        if code != 0 and not wrong_answer(report, seen["exit"]):
+            raise MutantError(f"{phase}: {report['outcome']} {report['detail']}")
+        return code == 0, seen
 
     def test(self, entry: dict[str, Any]) -> dict[str, Any]:
         mid = entry["id"]
@@ -209,7 +242,9 @@ class Runner:
         result["test_name"] = f"mutant_{mid}"
         copy = tempfile.mkdtemp(prefix=f"{mid}-", dir=self.scratch)
         try:
-            self._require_memory(entry)
+            for check in checks:
+                self._require_host(check)
+            self._require_scratch()
             for folder in COPIED:
                 shutil.copytree(os.path.join(self.repo_root, folder), os.path.join(copy, folder),
                                 ignore=shutil.ignore_patterns("target"))

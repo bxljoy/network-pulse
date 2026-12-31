@@ -51,6 +51,8 @@ It starts at 7 - 1 = 6, and the windows are 2 µs wide, so 6 is the first instan
 
 **The seed.** Ours is fixed (20261231), so a failure repeats exactly. The price is that every normal run tries the same inputs. Run other seeds now and then with `PROPTEST_RNG_SEED`. A pass means "no counterexample found", never "proved".
 
+**The saved failure.** When a property fails, `proptest` also writes `engine/tests/<test file>.regressions`. Later runs try the saved input first, whatever the seed. For a real bug, commit this file together with the fix.
+
 ## 2. Mutation testing
 
 **Files:** `tests/mutants/`, `tests/harness/production_mutants.py`
@@ -132,6 +134,8 @@ Work on a clean `main`.
    ```bash
    git checkout engine/src/aggregate.rs
    ```
+
+   The failing run also left `engine/tests/properties.regressions`. Look at it, then delete it: this bug was planted for practice.
 
 6. Run step 3 again. It must pass.
 

@@ -43,6 +43,7 @@ pub struct Framer<R> {
     /// The unread part of `buffer`.
     unread: std::ops::Range<usize>,
     total_bytes: u64,
+    /// Covers the bytes handed to records so far, not those still in `buffer`.
     file_hash: Hasher,
     records: usize,
     line: Line,
@@ -88,12 +89,14 @@ impl<R: Read> Framer<R> {
             let bytes = &self.buffer[self.unread.clone()];
             match bytes.iter().position(|&b| b == b'\n') {
                 Some(at) => {
+                    self.file_hash.update(&bytes[..=at]);
                     self.line.push(&bytes[..at]);
                     self.line.line_feed();
                     self.unread.start += at + 1;
                     return Ok(self.finish_record());
                 }
                 None => {
+                    self.file_hash.update(bytes);
                     self.line.push(bytes);
                     self.unread = 0..0;
                 }
@@ -116,7 +119,6 @@ impl<R: Read> Framer<R> {
         if self.total_bytes > MAX_INPUT_BYTES {
             return Err(FramingError::Limit);
         }
-        self.file_hash.update(&self.buffer[..n]);
         self.unread = 0..n;
         Ok(n > 0)
     }
@@ -199,6 +201,26 @@ impl Line {
         self.len += bytes.len();
         if self.len <= MAX_LINE_BYTES {
             self.stored.extend_from_slice(bytes);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Audit finding D-11. The bytes that prove an excess are never hashed (plan 7.6). No
+    /// output shows this, so the test looks inside.
+    #[test]
+    fn nothing_after_the_record_cap_is_hashed() {
+        let input = vec![b'\n'; MAX_ATTEMPTS + 10];
+        for read_size in [1, 65_536] {
+            let mut framer = Framer::with_read_size(input.as_slice(), read_size);
+            while let Ok(step) = framer.next_record() {
+                assert!(matches!(step, Step::Record(_)));
+            }
+            let hashed = framer.file_hash.clone().finish();
+            assert_eq!(hashed, Hash32::of(&input[..MAX_ATTEMPTS]), "{read_size}");
         }
     }
 }

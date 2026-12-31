@@ -121,14 +121,25 @@ build:
 	@file build/np-gen build/np-eval
 
 # One case at a time: write the file, measure the reader alone, delete the file.
+# Each entry is reader:scenario:expected output. A run without that output, or without a
+# memory peak within the 4 GiB limit, is a failure.
 profile:
+	@$(GUARD) $(PY) tests/harness/host_check.py
 	@$(GUARD) cargo build --release --example parse_profile --locked --offline $(CRATE)
-	@set -e; for c in manifest:distinct-keys manifest:repeated-keys manifest:largest-legal \
-			manifest:padded input:one-line; do \
-		kind="$${c%%:*}"; name="$${c##*:}"; file="build/profile-$$name"; rm -f "$$file"; \
+	@set -e; for c in manifest:distinct-keys:outcome=Invalid manifest:repeated-keys:outcome=Invalid \
+			'manifest:largest-legal:outcome=accepted logical=100000 attempts=100000' \
+			'manifest:padded:outcome=accepted logical=0 attempts=0' \
+			'input:one-line:records=1 oversized=1'; do \
+		kind="$${c%%:*}"; want="$${c#*:}"; name="$${want%%:*}"; want="$${want#*:}"; \
+		file="build/profile-$$name"; rm -f "$$file"; \
 		echo "== $$name"; \
 		$(GUARD) build/cargo/release/examples/parse_profile generate "$$name" "$$file"; \
-		$(GUARD) /usr/bin/time -l build/cargo/release/examples/parse_profile "$$kind" "$$file" 2>&1 \
-			| grep -E 'outcome|records|real|maximum resident'; \
+		out="$$($(GUARD) /usr/bin/time -l build/cargo/release/examples/parse_profile "$$kind" "$$file" 2>&1)" \
+			|| { printf '%s\n' "$$out" >&2; exit 1; }; \
+		{ printf '%s\n' "$$out" | grep -qE "(^| )$$want\$$" && \
+			printf '%s\n' "$$out" | awk '/^ *[0-9]+ +maximum resident set size$$/ \
+				{ ok = $$1 > 0 && $$1 <= 4294967296 } END { exit !ok }'; } \
+			|| { printf '%s\n' "$$out" "expected '$$want' and a memory peak within 4 GiB" >&2; exit 1; }; \
+		printf '%s\n' "$$out" | grep -E 'outcome|records|real|maximum resident'; \
 		rm -f "$$file"; \
 	done

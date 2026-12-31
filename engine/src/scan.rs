@@ -467,6 +467,12 @@ impl<'a> Document<'a> {
     }
 }
 
+/// Whether the first token opens an object. If the whole buffer is legal JSON, that token
+/// is the root.
+pub fn root_is_object(bytes: &[u8]) -> bool {
+    matches!(Scanner::new(bytes).next(), Ok(Some(t)) if t.kind == Kind::ObjectStart)
+}
+
 /// One value inside a checked document. Containers are spans too, and are walked on
 /// demand.
 #[derive(Debug, Clone, Copy)]

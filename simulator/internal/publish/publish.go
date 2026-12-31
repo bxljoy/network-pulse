@@ -80,16 +80,23 @@ func publish(input, manifest File, link func(oldname, newname string) error) (er
 // resolve returns the real parent folder plus the file name, so that relative,
 // absolute and symlinked spellings of one file compare equal. The target itself
 // is not followed: a symlink there is an existing file.
+//
+// The path must reach EvalSymlinks as it was typed. filepath.Abs, Dir and Join
+// first remove "link/.." as text, but the operating system follows the link and
+// then goes up, which can be a different folder.
 func resolve(path string) (string, error) {
-	name := filepath.Base(path)
-	if path == "" || name == "." || name == ".." || name == string(filepath.Separator) {
+	dir, name := filepath.Split(path)
+	if name == "" || name == "." || name == ".." {
 		return "", os.ErrInvalid
 	}
-	abs, err := filepath.Abs(path)
-	if err != nil {
-		return "", err
+	if !filepath.IsAbs(dir) {
+		wd, err := os.Getwd()
+		if err != nil {
+			return "", err
+		}
+		dir = wd + string(filepath.Separator) + dir
 	}
-	dir, err := filepath.EvalSymlinks(filepath.Dir(abs))
+	dir, err := filepath.EvalSymlinks(dir)
 	if err != nil {
 		return "", err
 	}
@@ -113,6 +120,9 @@ func writeTemp(target string, data []byte) (string, error) {
 
 // removeIfSame deletes target only while it is still the file we linked. If
 // another process has replaced it, that file is not ours to delete.
+//
+// Known limit: the check and the removal are two steps, and the system has no
+// call that does both. A file that takes the name between them is removed too.
 func removeIfSame(target, temp string) {
 	a, aerr := os.Lstat(target)
 	b, berr := os.Lstat(temp)

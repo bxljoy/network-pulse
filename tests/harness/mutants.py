@@ -319,6 +319,18 @@ def run_harness_mutant(
         shutil.rmtree(m_dir, ignore_errors=True)
 
 
+def required_mutants(repo_root: str, gate: str) -> list[str]:
+    """The mutant IDs that the approved coverage table requires by `gate`.
+
+    The Go and Rust maps are not approved files, so they cannot say what is complete.
+    """
+    with open(os.path.join(repo_root, "tests", "approved", "COVERAGE.json"), "rb") as f:
+        entries = json.load(f)["entries"]
+    order = harness_run.GATE_ORDER
+    return sorted(e["id"].removeprefix("V15/") for e in entries
+                  if e["id"].startswith("V15/") and order[e["production_gate"]] <= order[gate])
+
+
 def _run_clean_rerun(repo_root: str, gate: str, approved_root: str, scratch_root: str) -> dict[str, Any]:
     out: dict[str, Any] = {}
     env = dict(os.environ)
@@ -381,11 +393,23 @@ def _run_clean_rerun(repo_root: str, gate: str, approved_root: str, scratch_root
     return out
 
 
+def rerun_passed(phase: dict[str, Any], gate: str) -> bool:
+    """One part of the clean rerun. A missing count or verdict is a failure, not a zero.
+
+    A gate report must be for this gate, with nothing left out except the mutants.
+    """
+    if phase["exit_code"] != 0 or phase["breach_stage"] is not None or phase["failed"] != 0:
+        return False
+    if "report" not in phase:
+        return True
+    report = phase["report"]
+    return report.get("ok") is True and report.get("gate") == gate and report.get("not_run") == ["mutants"]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="mutants.py", description="NetworkPulse M1 mutation runner")
     parser.add_argument("--repo-root", default=".")
     parser.add_argument("--gate", required=True)
-    parser.add_argument("--skip-clean-rerun", action="store_true")
     args = parser.parse_args(argv)
 
     repo_root = os.path.abspath(args.repo_root)
@@ -428,19 +452,20 @@ def main(argv: list[str] | None = None) -> int:
             results.extend(prod_results)
             all_phases.update(prod_stats)
             all_caught = all_caught and all(r["caught"] for r in prod_results)
-        clean_rerun = None
-        clean_ok = True
-        if not args.skip_clean_rerun:
-            clean_rerun = _run_clean_rerun(repo_root, args.gate, approved_root, base_scratch)
-            for k, v in clean_rerun.items():
-                all_phases[f"clean_rerun.{k}"] = v
-                if v["exit_code"] != 0 or v["breach_stage"] is not None or (v["failed"] or 0) != 0:
-                    clean_ok = False
+        clean_rerun = _run_clean_rerun(repo_root, args.gate, approved_root, base_scratch)
+        clean_ok = bool(clean_rerun)
+        for k, v in clean_rerun.items():
+            all_phases[f"clean_rerun.{k}"] = v
+            clean_ok = clean_ok and rerun_passed(v, args.gate)
     finally:
         shutil.rmtree(base_scratch, ignore_errors=True)
 
+    required = required_mutants(repo_root, args.gate)
+    complete = sorted(r["id"] for r in results) == required
     summary = {
         "gate": args.gate,
+        "required_mutants": required,
+        "complete": complete,
         "total_mutants": len(results),
         "caught": sum(1 for r in results if r.get("caught")),
         "preflight_stats": preflight_stats,
@@ -449,7 +474,7 @@ def main(argv: list[str] | None = None) -> int:
         "clean_rerun": clean_rerun,
     }
     sys.stdout.write(json.dumps(summary, indent=2, sort_keys=True) + "\n")
-    return 0 if (all_caught and clean_ok) else 1
+    return 0 if (complete and all_caught and clean_ok) else 1
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 
 mod common;
 
+use std::fs;
 use std::io::{self, Cursor, Read, Write};
 
 use common::{Case, Fake, Probe, evaluate, fails_after, json, sha256};
@@ -45,30 +46,124 @@ fn manifest_rejection_never_opens_input() {
         "only {rejected} rejected manifests were checked"
     );
 
-    // The frozen set also has limits that are built from recipes. These have the same
-    // faults; the harness runs the frozen files themselves (V16-09 to V16-13).
-    let too_long = format!("[{}0]", "0,".repeat(MAX_MANIFEST_ENTRIES));
-    let limits: [Box<dyn Read>; 4] = [
-        Box::new(io::repeat(b' ').take(MAX_MANIFEST_BYTES + 1)),
-        Box::new(Cursor::new(format!("{{\"expected_attempts\":{too_long}}}"))),
-        Box::new(Cursor::new(format!(
-            "{{\"expected\\u005flogical\":{too_long}}}"
-        ))),
-        Box::new(Cursor::new(format!(
-            "{{\"expected_logical\":0,\"expected_attempts\":{too_long}}}"
-        ))),
-    ];
-    for (i, manifest) in limits.into_iter().enumerate() {
-        let mut source = Fake::new(manifest, io::empty());
+    // The frozen set also has manifests that are built from recipes.
+    let frozen = common::curated().join("../../approved/RECIPE_FINGERPRINTS.json");
+    let frozen = json(&fs::read(frozen).unwrap());
+    let mut from_recipes = 0;
+    for id in Case::failing_recipes() {
+        if ACCEPTED_RECIPES.contains(&id.as_str()) {
+            continue;
+        }
+        from_recipes += 1;
+        let recipe = &frozen["recipes"][&id];
+        let manifest = recipe_manifest(&id);
+        match &manifest {
+            Some(bytes) => assert_eq!(recipe["manifest"]["sha256"], sha256(bytes), "{id}"),
+            None => assert_eq!(recipe["manifest"]["absent"], true, "{id}"),
+        }
+        let mut source = Fake::new(Cursor::new(Vec::new()), io::empty());
+        source.manifest = manifest.map(Cursor::new);
         let (code, out, _) = evaluate(&mut source);
         println!("observed opens={}", source.input_opens);
-        assert_eq!((source.input_opens, code), (0, 4), "limit {i}");
+        assert_eq!((source.input_opens, code), (0, 4), "{id}");
+        // Only the hash of the expected result is frozen: sorted keys, no whitespace.
+        let result = json(&out).to_string();
         assert_eq!(
-            json(&out)["run_error_reason"],
-            "RESOURCE_LIMIT",
-            "limit {i}"
+            recipe["expected"]["sha256"],
+            sha256(result.as_bytes()),
+            "{id}"
         );
     }
+    assert_eq!(from_recipes, 6);
+}
+
+/// Recipe cases that fail only after their manifest was accepted.
+const ACCEPTED_RECIPES: [&str; 5] = [
+    "v08-08-cap-after-conflict",
+    "v16-04-100001-records",
+    "v16-05-extra-lf",
+    "v16-07-input-256mib-plus-1",
+    "v16-21-missing-input",
+];
+
+/// Rebuilds the manifest of a rejected recipe case, or `None` if the file must be missing.
+/// The caller compares it with the frozen hash, so these are the exact approved bytes.
+fn recipe_manifest(id: &str) -> Option<Vec<u8>> {
+    let nothing = sha256(b"");
+    let build = |dataset: &str, lists: String| {
+        format!(
+            "{{\"manifest_version\":1,\"dataset_id\":\"{dataset}\",\"generator_version\":null,\
+             \"seed\":null,\"base_time\":null,\"generator_config\":null,\"profile\":\"curated\",\
+             \"input_sha256\":\"{nothing}\",\"window_us\":\"60000000\",\
+             \"window_start\":\"2026-01-01T12:00:00.000000Z\",\
+             \"window_end\":\"2026-01-01T12:01:00.000000Z\",{lists}}}\n"
+        )
+        .into_bytes()
+    };
+    // One entry too many. The first attempt also lacks its digest.
+    let attempts = || {
+        let entry = |i: usize| {
+            let digest = match i {
+                0 => String::new(),
+                _ => format!("\"raw_line_sha256\":\"{nothing}\","),
+            };
+            format!(
+                "{{\"delivery_index\":\"{i}\",{digest}\"expected_disposition\":\"INVALID\",\
+                 \"expected_reason\":\"INVALID_JSON\",\"event_id\":null}}"
+            )
+        };
+        let entries: Vec<String> = (0..=MAX_MANIFEST_ENTRIES).map(entry).collect();
+        entries.join(",")
+    };
+    let logical = |i: usize| {
+        let zero = "0".repeat(64);
+        format!(
+            "{{\"event_id\":\"{zero}\",\"payload_hash\":\"{zero}\",\"business_content\":{{\
+             \"schema_version\":1,\"dataset_id\":\"v16-log100k-v1\",\"node_id\":\"node-0001\",\
+             \"stream_id\":\"interval-v1\",\"source_seq\":{i},\"event_id\":\"{zero}\",\
+             \"observed_at\":\"2026-01-01T12:00:10.000000Z\",\"interval_us\":10000000,\
+             \"region\":\"region-1\",\"network_domain\":\"core\",\"bytes_delta\":0,\
+             \"packets_sent\":0,\"packets_lost\":0,\"latency_us\":null}}}}"
+        )
+    };
+    let attempts_100k = "v16-att100k-v1";
+    Some(match id {
+        "v16-09-manifest-128mib-plus-1" => {
+            let lists = "\"expected_logical\":[],\"expected_attempts\":[]";
+            let mut bytes = build("v16-09-v1", lists.into());
+            bytes.pop();
+            bytes.resize(MAX_MANIFEST_BYTES as usize, b' ');
+            bytes.push(b'\n');
+            bytes
+        }
+        "v16-10-attempts-100001" => {
+            let lists = format!(
+                "\"expected_logical\":[],\"expected_attempts\":[{}]",
+                attempts()
+            );
+            build(attempts_100k, lists)
+        }
+        "v16-11-logical-100001" => {
+            let entries: Vec<String> = (0..=MAX_MANIFEST_ENTRIES).map(logical).collect();
+            let entries = entries.join(",");
+            let lists = format!("\"expected_logical\":[{entries}],\"expected_attempts\":[]");
+            build("v16-log100k-v1", lists)
+        }
+        "v16-12-escaped-attempts-100001" => {
+            let entries = attempts();
+            let lists = format!("\"expected_logical\":[],\"expected\\u005fattempts\":[{entries}]");
+            build(attempts_100k, lists)
+        }
+        "v16-13-logical-num-attempts-100001" => {
+            let lists = format!(
+                "\"expected_logical\":1,\"expected_attempts\":[{}]",
+                attempts()
+            );
+            build(attempts_100k, lists)
+        }
+        "v16-21-missing-manifest" => return None,
+        other => panic!("no builder for {other}"),
+    })
 }
 
 #[test]
