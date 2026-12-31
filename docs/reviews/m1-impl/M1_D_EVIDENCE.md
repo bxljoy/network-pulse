@@ -1,6 +1,8 @@
 # M1-D Verification Evidence (M1-D.1 and M1-D.2)
 
-**Status: verification done; Gate D is open.** Every automated check due at Gate D ran and passed on merged `main` `7ec3e0e`, 2026-12-31, from a clean clone without network. The owner exercise has not started.
+**Status: GATE D APPROVED and M1 ACCEPTED by the owner, 2026-12-31**, on merged `main` `e096fca`. Its last full run was on `db19aa6`; only documents changed after that. The approval does not start M2, which needs its own approval. Section 7 lists what is deferred or accepted as a limit.
+
+Every automated check due at Gate D first ran and passed on merged `main` `7ec3e0e`, 2026-12-31, from a clean clone without network.
 
 **Update, 2026-12-31:** the Codex audit of this code ended with CHANGES REQUIRED. `M1_D_AUDIT_RESOLUTION.md` lists the findings, the fixes, the two follow-up checks and the new full runs. The figures below are for `7ec3e0e`, before those fixes.
 
@@ -8,8 +10,9 @@
 |---|---|
 | M1-D.1 Full suite, clean and offline | Done, passed |
 | M1-D.2 Mutants, limits, profile | Done, passed |
-| M1-D.3 Independent audit | Audit and two follow-up checks done, each CHANGES REQUIRED; every finding is now fixed, accepted by the owner or not confirmed; the last two fixes were checked only by their author |
-| M1-D.4 Owner exercise and learning sign-off | **Not started** |
+| M1-D.3 Independent audit | Closed by the owner, 2026-12-31. Audit and two follow-up checks, each CHANGES REQUIRED; every finding is now fixed, accepted by the owner or not confirmed; the last two fixes were checked only by their author |
+| M1-D.4 Owner exercise | **NOT RUN / DEFERRED BY OWNER**, 2026-12-31 |
+| M1-D.4 Learning sign-off | **NOT DONE / DEFERRED BY OWNER**, 2026-12-31 |
 
 `M1_EVIDENCE.md`, the name given in plan 10.3, holds the Gate A record, so this file is separate. Read it with `M1_B_EVIDENCE.md` and `M1_C_EVIDENCE.md`.
 
@@ -103,10 +106,14 @@ export APPROVED_ROOT=48b9835a8132ef6fbacd2bcac98040ef00515dea130d28578e32b152d78
 
 This runs the preflight, all mutants, and then every case and named test. Take the root from the owner's Gate A approval on Linear, not from this file. The corrections in `M1_C_EVIDENCE.md` section 4 deserve a close look.
 
-## 7. What Gate D still needs
+## 7. Owner decisions at Gate D, 2026-12-31
 
-1. The owner's decision on whether `M1_D_AUDIT_RESOLUTION.md` closes the audit. The brief for the first audit is `docs/plans/M1_D_AUDIT_BRIEF.md`.
-   *Correction, 2026-12-31: this line first named Antigravity, following the plan's original role table. The owner's D1 amendment of 2026-12-30 (XIA-146) names Codex, because Antigravity wrote the oracle and harness.*
-2. The owner exercise: the auditor plants one defect; the owner reproduces, explains, fixes and tests it.
-3. The owner's review of the learning notes for M1-A, M1-B, M1-C and M1-D, and any hours to log. The M1-D notes are in `docs/learning/m1d-notes.md`.
-4. The owner's acceptance of M1.
+1. **Audit: closed.** The owner accepted `M1_D_AUDIT_RESOLUTION.md`. The brief for the first audit is `docs/plans/M1_D_AUDIT_BRIEF.md`.
+   *Correction, 2026-12-31: this line first named Antigravity as auditor, following the plan's original role table. The owner's D1 amendment of 2026-12-30 (XIA-146) names Codex, because Antigravity wrote the oracle and harness.*
+2. **Learning: deferred.** The owner wants to finish building the project first, and then learn it from scratch. The plan places these two items at Gate D; the owner has moved them, and they do not hold it up.
+   - **Owner exercise (V17-04): NOT RUN / DEFERRED BY OWNER.** A prepared exercise is ready for that time, under `docs/plans/M1_D_EXERCISE_BRIEF.md`.
+   - **Review of the M1-A to M1-D learning notes: NOT DONE / DEFERRED BY OWNER.** No owner hours are logged for now.
+3. **M1: accepted, and Gate D approved**, with these limits that the owner had already accepted:
+   - the two independent Gate A large-run checks, **NOT RUN / OWNER RISK ACCEPTED**;
+   - D-09, F-02 and F-04 in `M1_D_AUDIT_RESOLUTION.md`;
+   - the last two fixes, F-01 and F-03, were checked only by their author.
