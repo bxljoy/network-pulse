@@ -1,0 +1,29 @@
+# Dependabot opens pull requests only; the owner decides every merge.
+# The exact pins in engine/Cargo.toml come from the approved M1 plan (section 3.1), and
+# the Gate B evidence records the Cargo.lock hash. Merging an update during M1 changes both.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /engine
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      cargo-minor-patch:
+        update-types: [minor, patch]
+
+  # The simulator uses only the standard library today. This covers the first module added.
+  - package-ecosystem: gomod
+    directory: /simulator
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      go-minor-patch:
+        update-types: [minor, patch]
+
+# Add a github-actions entry when the first workflow lands in .github/workflows/.
