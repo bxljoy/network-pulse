@@ -2,13 +2,13 @@
 
 **Status: verification done; Gate D is open.** Every automated check due at Gate D ran and passed on merged `main` `7ec3e0e`, 2026-12-31, from a clean clone without network. The owner exercise has not started.
 
-**Update, 2026-12-31:** the Codex audit of this code ended with CHANGES REQUIRED. `M1_D_AUDIT_RESOLUTION.md` lists the findings, the fixes, the re-audit and the new full runs. The figures below are for `7ec3e0e`, before those fixes.
+**Update, 2026-12-31:** the Codex audit of this code ended with CHANGES REQUIRED. `M1_D_AUDIT_RESOLUTION.md` lists the findings, the fixes, the two follow-up checks and the new full runs. The figures below are for `7ec3e0e`, before those fixes.
 
 | Task | State |
 |---|---|
 | M1-D.1 Full suite, clean and offline | Done, passed |
 | M1-D.2 Mutants, limits, profile | Done, passed |
-| M1-D.3 Independent audit | Audit and re-audit done, both CHANGES REQUIRED; the last fixes await an independent check |
+| M1-D.3 Independent audit | Audit and two follow-up checks done, each CHANGES REQUIRED; every finding is now fixed, accepted by the owner or not confirmed; the last two fixes were checked only by their author |
 | M1-D.4 Owner exercise and learning sign-off | **Not started** |
 
 `M1_EVIDENCE.md`, the name given in plan 10.3, holds the Gate A record, so this file is separate. Read it with `M1_B_EVIDENCE.md` and `M1_C_EVIDENCE.md`.
@@ -105,7 +105,7 @@ This runs the preflight, all mutants, and then every case and named test. Take t
 
 ## 7. What Gate D still needs
 
-1. The owner's decision on an independent check of the last fixes, `M1_D_AUDIT_RESOLUTION.md` section 3. The brief for the first audit is `docs/plans/M1_D_AUDIT_BRIEF.md`.
+1. The owner's decision on whether `M1_D_AUDIT_RESOLUTION.md` closes the audit. The brief for the first audit is `docs/plans/M1_D_AUDIT_BRIEF.md`.
    *Correction, 2026-12-31: this line first named Antigravity, following the plan's original role table. The owner's D1 amendment of 2026-12-30 (XIA-146) names Codex, because Antigravity wrote the oracle and harness.*
 2. The owner exercise: the auditor plants one defect; the owner reproduces, explains, fixes and tests it.
 3. The owner's review of the learning notes for M1-A, M1-B, M1-C and M1-D, and any hours to log. The M1-D notes are in `docs/learning/m1d-notes.md`.

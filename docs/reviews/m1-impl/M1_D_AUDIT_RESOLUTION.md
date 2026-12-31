@@ -1,6 +1,6 @@
 # M1-D Audit Resolution
 
-**Status: the re-audit closed every product finding except D-09, which the owner accepted. Its five findings about the gate tools and one mutant are fixed by the production author, and those last fixes are not yet independently checked. Gate D is open.** Date: 2026-12-31.
+**Status: the re-audit closed every product finding except D-09, which the owner accepted. Its five findings, about the gate tools and one mutant, were fixed and checked by Codex again. Of the four findings from that check, two are fixed and two are accepted by the owner. Gate D is open.** Date: 2026-12-31.
 
 **Audit:** Codex, `M1_D_AUDIT_Codex.md`, SHA-256 `086e0f89d9da328f1a11686200aaeeb4f84385cafbac2e85cb9b40311dbd72b0`, on production commit `7ec3e0e`. Verdict: CHANGES REQUIRED, with 1 P0, 7 P1, 3 P2 and 1 P3. The report is not in this repository yet.
 
@@ -18,7 +18,7 @@
 | **D-06** P1 | Confirmed | `chunk_sizes` covers all 13 V04 cases | `chunk_sizes` |
 | **D-07** P1 | Confirmed | The test rebuilds the exact manifests of the six rejected recipe cases, and checks them against the frozen hashes | `manifest_rejection_never_opens_input` |
 | **D-08** P1 | Confirmed. Plan 7.5: exit 0 means both files are published. | `np-gen` follows a symlink before it applies `..`. A path that ends in a slash is refused; before, the slash was dropped. | `TestParentOfSymlink`, `TestPathWithoutFileName` |
-| **D-09** P2 | Partly. The code makes the check that plan 7.5 step 4 asks for. | No change in behavior. **Accepted by the owner as a known limit, 2026-12-31.** See section 4. | None |
+| **D-09** P2 | Partly. The code makes the check that plan 7.5 step 4 asks for. | No change in behavior. **Accepted by the owner as a known limit, 2026-12-31.** See section 5. | None |
 | **D-10** P2 | Confirmed; earlier evidence disclosed it, without an owner decision | Property failures are saved in `engine/tests/*.regressions` and tried first | By hand, below |
 | **D-11** P2 | Confirmed (plan 7.6). No output was affected. | Bytes are hashed when a record uses them, not when they are read | `nothing_after_the_record_cap_is_hashed` |
 | **D-12** P3 | Not confirmed. The commit map is in `M1_GATE_A_INTEGRATION_EVIDENCE.md`. | A pointer was added to `INDEPENDENCE.md` | None |
@@ -84,9 +84,26 @@ It closed D-01, D-04 to D-08 and D-10 to D-12. D-02 and D-03 were partly closed,
 - **Peaks:** 1.11 GiB for all processes together and 889 MiB of scratch. Limits: 4 GiB and 2 GiB.
 - **Hashes:** `np-eval` is the same as in section 2; its source did not change. `np-gen` is `de142894183f7610d62a316877944d26a190df3042f723e90a9f928e3ba63b68`. Its source did not change either; the clone is in another folder.
 
-## 4. Open points
+## 4. Codex check of those fixes
 
-- **The fixes in section 3** were made and checked by their author. An independent check of `176f767..c381bf1` is the owner's decision.
+**Report:** Codex, `M1_D_FIXCHECK_Codex.md`, SHA-256 `a26aaa8e0e91231f41737c02bb1ab2e723c9257ee53b991c3cb193d5d58463e1`, on `dd62878`. Verdict: CHANGES REQUIRED, with 3 P1 and 1 P2. The report is not in this repository yet.
+
+It closed R-03 and D-02, and called R-01, R-02, R-04, R-05 and D-03 partly closed because of the findings below. Its own full run passed with the same counts. Claude Code checked the findings: all four behaviors are real, but none showed a wrong result in a real run, and none is in the product. On 2026-12-31 the owner asked for F-01 and the limit check of F-03 to be fixed, accepted F-02 and F-04, and chose no further Codex check. The fixes are in `db19aa6`.
+
+| ID | Finding | Decision |
+|---|---|---|
+| **F-01** P1 | The tools accepted a made-up report with the wrong gate, or a clean rerun without the large cases | **Fixed.** The gate and tier must match. The clean rerun must be for the same gate, with only the mutants left out. Totals are not compared: the tool counts the cases itself. |
+| **F-02** P1 | A Rust test that fails in another assertion could count as a catch if the left values match. A value that contains `=` could be refused. | **Accepted by the owner as a known limit.** In all seven Rust detectors the intended assertion comes right after the printed value. A new detector must keep to that. |
+| **F-03** P1 | `make profile` passed with a measured peak over 4 GiB, or with a malformed line | **Fixed.** Both now fail. Exactly 4 GiB passes. |
+| **F-04** P2 | If an input breaks both caps, M14 prints the hash of the first 256 MiB | **Accepted by the owner as a known limit.** The product gives null, as Errata E01 asks. No frozen case has such an input. |
+
+The new checks in `test_gate_tools.py` fail on the old code.
+
+**Full run after these fixes:** a clean clone of `db19aa623e412c6608a14548dddc389c32d8a35d`, same rules, network denied. All ten commands of section 3 exited 0, and the clone had no changed files afterwards: 885 approved files; 15 reference, 84 harness and 58 Rust tests, and all Go packages; 235 of 235 small and 12 of 12 large cases; 31 of 31 mutants, inventory complete; clean rerun 247 of 247 cases and 40 of 40 named tests; all five profile outcomes, highest 337 MiB. Peaks: 1.11 GiB for all processes together and 889 MiB of scratch. `np-eval` is the same as in section 2.
+
+## 5. Open points
+
+- **The fixes in section 4** were checked only by their author, by the owner's choice.
 - **D-09, accepted by the owner as a known limit, 2026-12-31.** If publishing the manifest fails, and another process replaces the input file between the check and the removal, that file is removed. Moving the file aside before checking it would avoid the deletion. It would also move another process's file for a moment and add more ways to fail, which is not worth it in a local tool with one user.
 - **No frozen case covers D-01.** The new tests are outside the approval root. Adding a frozen case would need a new root and owner approval.
 - `np-eval` alone was not profiled again; the figures in `M1_D_EVIDENCE.md` section 4 are for the old code.
