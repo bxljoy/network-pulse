@@ -1,6 +1,8 @@
 # M1-C Evidence for Gate C
 
-**Status: awaiting owner approval.** Every check due at Gate C ran and passed on commit `a082dbe`, 2026-12-31. Later commits on the branch change only documents.
+**Status: GATE C APPROVED by the owner, 2026-12-31**, on the evidence at commit `cc31930`. The approval does not cover merging the pull request or starting M1-D; each needs its own go-ahead.
+
+Every check due at Gate C ran and passed on commit `a082dbe`, 2026-12-31. Later commits on the branch change only documents.
 
 M1-C has no Linear issue of its own. The authorization is recorded on XIA-147.
 
@@ -99,6 +101,8 @@ I did not open `oracle.py`, `refgen.py`, `recipes.py` or `tests/reference/test_*
 
 No owner hands-on hours are recorded, so the estimate stays at 6 to 7.5 learning days in total. M1-C adds about 700 lines of Rust to read in four files.
 
-## 9. Recommendation
+## 9. Recommendation and decision
+
+**Decision, 2026-12-31: approved by the owner.** The recommendation before the decision was:
 
 Everything due at Gate C has run and passed. Please read section 4 first, because it corrects a record you have already approved. Then Gate C is ready for your decision. M1-D has not been started.
