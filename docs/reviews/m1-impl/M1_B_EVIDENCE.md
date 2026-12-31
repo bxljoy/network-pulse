@@ -1,6 +1,8 @@
 # M1-B Evidence for Gate B (XIA-147)
 
-**Status: awaiting owner approval.** Every check due at Gate B has now run and passed, apart from the two frozen commands that cannot pass at this gate (section 4). The large cases first ran on 2026-12-31, once enough memory was free. The threshold was not lowered.
+**Status: GATE B APPROVED by the owner, 2026-12-31**, on the evidence at commit `9b60c70`. The approval does not cover merging the pull request or starting M1-C; each needs its own go-ahead.
+
+Every check due at Gate B has now run and passed, apart from the two frozen commands that cannot pass at this gate (section 4). The large cases first ran on 2026-12-31, once enough memory was free. The threshold was not lowered.
 
 First measured on commit `bb96966`; the full run in section 3 is on `147510b`. Commits after `bb96966` change only this record. Both were measured on 2026-12-31.
 
@@ -86,7 +88,7 @@ The clean rerun lists "mutants" as not run because the same command had just run
 
 ## 4. Harness conflicts, decided by the owner
 
-**Decision, 2026-12-31:** the owner accepted `gate_report.py` as the Gate B check. `run.py` and the approval root stay unchanged. This settles the two conflicts below. It does not approve Gate B.
+**Decision, 2026-12-31:** the owner accepted `gate_report.py` as the Gate B check. `run.py` and the approval root stay unchanged. This settles the two conflicts below. Gate B was approved separately, later the same day.
 
 **4.1 `make verify GATE=B` cannot pass.** The frozen `run.py` runs all 235 small cases whatever their gate. 94 belong to Gate C, and two controls need the finished evaluator. Plan 10.1 says that only due cases run. The same applies to `verify-limits` and to the mutant clean rerun.
 
@@ -135,6 +137,8 @@ I did not open `oracle.py`, `refgen.py`, `recipes.py` or `tests/reference/test_*
 
 No owner hands-on hours are recorded yet, so this is still judgment. The Rust part is about 2,300 lines, and reading it is most of the M1-B time. Please log your hours for the notes and the exercise; they are the first real data for this estimate.
 
-## 9. Recommendation
+## 9. Recommendation and decision
+
+**Decision, 2026-12-31: approved by the owner.** The recommendation before the decision was:
 
 Gate B is ready for the owner's decision. Everything due has run and passed, and the section 4 conflicts are settled. Please read section 6 first, above all item 3: the toolchain manifest's signature was not verified. M1-C has not been started.
