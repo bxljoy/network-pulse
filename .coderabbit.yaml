@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit is advisory. It does not replace independent review or owner sign-off.
+reviews:
+  profile: chill
+  # Approved data is guarded by fingerprints (make verify-approved), not by line review.
+  path_filters:
+    - "!tests/fixtures/**"
+    - "!tests/approved/**"
+  path_instructions:
+    - path: "engine/**"
+      instructions: >-
+        Synchronous, offline Rust core. Focus on correctness, checked arithmetic,
+        resource limits and typed errors. Do not suggest async, network access or
+        new dependencies; clap, chrono and thiserror are deliberately not used.
+        Dependency versions are exact pins from an approved plan.
+    - path: "simulator/**"
+      instructions: >-
+        Deterministic Go generator using only the standard library. Flag anything
+        that could make output differ between runs.
+    - path: "tests/reference/**"
+      instructions: >-
+        Independent oracle and harness. Never suggest deriving expected results
+        from production code or changing expectations to match it.
+    - path: "tests/harness/**"
+      instructions: >-
+        Independent oracle and harness. Never suggest deriving expected results
+        from production code or changing expectations to match it.
