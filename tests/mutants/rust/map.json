@@ -1,0 +1,170 @@
+{
+  "target": "rust",
+  "mutants": [
+    {
+      "id": "M07",
+      "patch": "tests/mutants/rust/M07.patch",
+      "description": "Skip the dataset check",
+      "coverage_id": "V03-42",
+      "detector_kind": "cargo_test",
+      "test_target": "detectors",
+      "test_name": "foreign_dataset_is_rejected",
+      "field": "reason",
+      "correct_value": "DATASET_MISMATCH",
+      "mutated_value": "VALID",
+      "gate": "B"
+    },
+    {
+      "id": "M08",
+      "patch": "tests/mutants/rust/M08.patch",
+      "description": "Swap DOMAIN_RANGE and IDENTITY_MISMATCH",
+      "coverage_id": "V03-62",
+      "detector_kind": "cargo_test",
+      "test_target": "detectors",
+      "test_name": "domain_comes_before_identity",
+      "field": "reason",
+      "correct_value": "DOMAIN_RANGE",
+      "mutated_value": "IDENTITY_MISMATCH",
+      "gate": "B"
+    },
+    {
+      "id": "M09",
+      "patch": "tests/mutants/rust/M09.patch",
+      "description": "Swap SCHEMA_VERSION and FIELD_SHAPE",
+      "coverage_id": "V03-55",
+      "detector_kind": "cargo_test",
+      "test_target": "detectors",
+      "test_name": "version_comes_before_shape",
+      "field": "reason",
+      "correct_value": "SCHEMA_VERSION",
+      "mutated_value": "FIELD_SHAPE",
+      "gate": "B"
+    },
+    {
+      "id": "M10",
+      "patch": "tests/mutants/rust/M10.patch",
+      "description": "Include the CR in the CRLF line hash",
+      "coverage_id": "V04-01/rust-crlf",
+      "detector_kind": "cargo_test",
+      "test_target": "detectors",
+      "test_name": "line_ending_is_not_hashed",
+      "field": "raw_line_sha256",
+      "correct_value": "f0a4468ca24ceb95d0deb8dba3df6d1cdcb962492c1cf4b45c8d889b3a98da1a",
+      "mutated_value": "5f7573b404a8862e6c85f221186866d83ef1c6492ce8edaa20cdd6f94a4eaf02",
+      "gate": "B"
+    },
+    {
+      "id": "M11",
+      "patch": "tests/mutants/rust/M11.patch",
+      "description": "Skip identity and hash checks in the manifest",
+      "coverage_id": "V18-08",
+      "detector_kind": "cargo_test",
+      "test_target": "detectors",
+      "test_name": "manifest_identity_is_recomputed",
+      "field": "manifest outcome",
+      "correct_value": "MANIFEST_INVALID",
+      "mutated_value": "accepted",
+      "gate": "B"
+    },
+    {
+      "id": "M12",
+      "patch": "tests/mutants/rust/M12.patch",
+      "description": "Check shape before list length",
+      "coverage_id": "V16-10",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "detector": "tests/fixtures/curated/v16-10-attempts-100001/case.json",
+      "field": "run_error_reason",
+      "correct_value": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT"
+      },
+      "mutated_value": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID"
+      },
+      "gate": "B"
+    },
+    {
+      "id": "M13",
+      "patch": "tests/mutants/rust/M13.patch",
+      "description": "Check the product before the window count",
+      "coverage_id": "E01-01",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "detector": "tests/fixtures/curated/e01-01-product-100k-win/case.json",
+      "field": "run_error_reason",
+      "correct_value": {
+        "exit": 4,
+        "run_error_reason": "RESOURCE_LIMIT"
+      },
+      "mutated_value": {
+        "exit": 4,
+        "run_error_reason": "MANIFEST_INVALID"
+      },
+      "gate": "B"
+    },
+    {
+      "id": "M14",
+      "patch": "tests/mutants/rust/M14.patch",
+      "description": "After the attempt cap, hash to the end and output the hash",
+      "coverage_id": "V16-04",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "detector": "tests/fixtures/curated/v16-04-100001-records/case.json",
+      "field": "input_sha256",
+      "correct_value": {
+        "exit": 4,
+        "input_sha256": null
+      },
+      "mutated_value": {
+        "exit": 4,
+        "input_sha256": "5c24c22ad1ebc9462a1e5952e5d6d6caf61138afab6f8cfe652a3b2fbebd257f"
+      },
+      "gate": "B"
+    },
+    {
+      "id": "M15",
+      "patch": "tests/mutants/rust/M15.patch",
+      "description": "After the attempt cap, read to the end but still output null",
+      "coverage_id": "V16-24",
+      "detector_kind": "cargo_test",
+      "test_target": "runs",
+      "test_name": "no_read_after_cap",
+      "field": "late_reads",
+      "correct_value": "late_reads=0",
+      "mutated_value": "late_reads=1",
+      "gate": "B"
+    },
+    {
+      "id": "M16",
+      "patch": "tests/mutants/rust/M16.patch",
+      "description": "Open the input before checking the manifest, and ignore the error",
+      "coverage_id": "V18-16",
+      "detector_kind": "cargo_test",
+      "test_target": "runs",
+      "test_name": "manifest_rejection_never_opens_input",
+      "field": "opens",
+      "correct_value": "opens=0",
+      "mutated_value": "opens=1",
+      "gate": "B"
+    },
+    {
+      "id": "M17",
+      "patch": "tests/mutants/rust/M17.patch",
+      "description": "A usage error exits 2",
+      "coverage_id": "E05-01/usage-none",
+      "detector_kind": "case",
+      "program": "np-eval",
+      "detector": "tests/fixtures/curated/e05-01-usage-none/case.json",
+      "field": "exit",
+      "correct_value": {
+        "exit": 4
+      },
+      "mutated_value": {
+        "exit": 2
+      },
+      "gate": "B"
+    }
+  ]
+}

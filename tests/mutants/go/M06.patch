@@ -1,0 +1,11 @@
+--- a/simulator/internal/gen/encode.go
++++ b/simulator/internal/gen/encode.go
+@@ -145,7 +145,7 @@
+ 	// expected_logical is a set, written in event_id order. Attempts stay in
+ 	// delivery order, so sort a copy.
+ 	logical := append([]attempt(nil), attempts...)
+-	sort.Slice(logical, func(i, j int) bool { return logical[i].eventID < logical[j].eventID })
++	sort.SliceStable(logical, func(i, j int) bool { return false })
+ 	b = append(b, `,"expected_logical":[`...)
+ 	for i, a := range logical {
+ 		if i > 0 {

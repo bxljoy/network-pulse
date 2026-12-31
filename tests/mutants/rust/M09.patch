@@ -1,0 +1,14 @@
+--- a/engine/src/record.rs
++++ b/engine/src/record.rs
+@@ -106,10 +106,10 @@
+         DocumentFault::DuplicateKey => RowReason::DuplicateKey,
+     })?;
+     let fields = RawFields::collect(document.root()).ok_or(RowReason::InvalidJson)?;
++    let shaped = fields.shaped().ok_or(RowReason::FieldShape)?;
+     if !fields.has_schema_version_1() {
+         return Err(RowReason::SchemaVersion);
+     }
+-    let shaped = fields.shaped().ok_or(RowReason::FieldShape)?;
+     let content = shaped.typed().ok_or(RowReason::DomainRange)?;
+     if !content.is_consistent() {
+         return Err(RowReason::DomainRange);

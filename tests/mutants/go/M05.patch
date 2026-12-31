@@ -1,0 +1,20 @@
+--- a/simulator/internal/gen/encode.go
++++ b/simulator/internal/gen/encode.go
+@@ -81,7 +81,7 @@
+ 	b = append(b, `","observed_at":"`...)
+ 	b = append(b, o.observed...)
+ 	b = append(b, `","interval_us":`...)
+-	b = strconv.AppendInt(b, c.IntervalUS, 10)
++	b = strconv.AppendInt(b, c.IntervalUS/1000, 10)
+ 	b = append(b, `,"region":"`...)
+ 	b = append(b, c.Region...)
+ 	b = append(b, `","network_domain":"`...)
+@@ -131,7 +131,7 @@
+ 	b = strconv.AppendInt(b, c.NodeCount, 10)
+ 	b = append(b, '"')
+ 	b = appendDecimal(b, "observations_per_node", c.ObservationsPerNode)
+-	b = appendDecimal(b, "interval_us", c.IntervalUS)
++	b = appendDecimal(b, "interval_us", c.IntervalUS/1000)
+ 	b = appendString(b, "region", c.Region)
+ 	b = appendString(b, "network_domain", c.NetworkDomain)
+ 	b = appendString(b, "mode", "fixed")

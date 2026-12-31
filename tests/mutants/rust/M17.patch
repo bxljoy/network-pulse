@@ -1,0 +1,11 @@
+--- a/engine/src/cli.rs
++++ b/engine/src/cli.rs
+@@ -73,7 +73,7 @@
+         Err(usage) => {
+             // If stderr itself fails there is nobody left to tell, so ignore that.
+             let _ = writeln!(diagnostics, "np-eval: usage error: {usage}");
+-            EXIT_ERROR
++            2
+         }
+     }
+ }
