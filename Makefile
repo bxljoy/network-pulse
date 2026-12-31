@@ -128,7 +128,8 @@ profile:
 		kind="$${c%%:*}"; name="$${c##*:}"; file="build/profile-$$name"; rm -f "$$file"; \
 		echo "== $$name"; \
 		$(GUARD) build/cargo/release/examples/parse_profile generate "$$name" "$$file"; \
-		$(GUARD) /usr/bin/time -l build/cargo/release/examples/parse_profile "$$kind" "$$file" 2>&1 \
-			| grep -E 'outcome|records|real|maximum resident'; \
+		out="$$($(GUARD) /usr/bin/time -l build/cargo/release/examples/parse_profile "$$kind" "$$file" 2>&1)" \
+			|| { printf '%s\n' "$$out" >&2; exit 1; }; \
+		printf '%s\n' "$$out" | grep -E 'outcome|records|real|maximum resident'; \
 		rm -f "$$file"; \
 	done

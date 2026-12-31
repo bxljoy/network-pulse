@@ -34,6 +34,7 @@ class Session:
         self.repo_root = repo_root
         self.scratch = scratch
         self.phases: dict[str, dict[str, Any]] = {}
+        self.breaches: list[str] = []
         build = os.path.join(repo_root, "build")
         self.env = dict(
             os.environ,
@@ -49,6 +50,7 @@ class Session:
         stats = harness_run.run_monitored_command(
             cmd, stdout_path=out, stderr_path=err, env=self.env, timeout_s=timeout_s,
             scratch_dirs=[os.path.join(self.repo_root, "build")], cleanup_on_breach=[],
+            cwd=self.repo_root,
         )
         self.phases[phase] = stats
         texts = []
@@ -58,7 +60,8 @@ class Session:
             os.remove(path)
         os.rmdir(logs)
         if stats["breach_stage"] is not None:
-            texts[1] += f"\n{stats['breach_stage']}: {stats['breach_detail']}"
+            # The command itself may have exited 0, so a breach is always an error of its own.
+            self.breaches.append(f"{phase}: {stats['breach_stage']} {stats['breach_detail']}")
         return stats["exit_code"], texts[0], texts[1]
 
     def harness(self, phase: str, *args: str) -> tuple[int, Any, str]:
@@ -109,19 +112,55 @@ def report_cases(session: Session, gate: str, tiers: list[str]) -> dict[str, Any
     return {"due_passed": due_passed, "due_failed": due_failed, "deferred_by_gate": deferred, "errors": errors}
 
 
-def report_tests(session: Session) -> tuple[set[str], list[str]]:
-    """The names of all Go and Rust tests that ran and passed."""
-    passed: set[str] = set()
+def passed_once(found: list[tuple[str, str]], ok: str) -> set[str]:
+    """Names that appear exactly once, with the status `ok`.
+
+    A frozen entry gives only a name. If two tests share it, or one copy is skipped, the
+    name does not say which test ran, so it is not credited.
+    """
+    names = [name for name, _ in found]
+    return {name for name, status in found if status == ok and names.count(name) == 1}
+
+
+def report_tests(session: Session) -> tuple[dict[str, set[str]], list[str]]:
+    """The tests that ran and passed, by frozen kind: `T` for Go and `R` for Rust."""
+    passed: dict[str, set[str]] = {}
     errors = []
     code, out, err = session.run("go_test", ["go", "-C", os.path.join(session.repo_root, "simulator"), "test", "-count=1", "-v", "./..."])
-    passed.update(re.findall(r"^--- PASS: (\w+) ", out, re.MULTILINE))
+    go = re.findall(r"^--- (PASS|FAIL|SKIP): (\w+) ", out, re.MULTILINE)
+    passed["T"] = passed_once([(name, status) for status, name in go], "PASS")
     if code != 0:
         errors.append(f"go test exit {code}: {(out + err)[-400:]}")
     code, out, err = session.run("cargo_test", ["cargo", "test", "--locked", "--offline", "--manifest-path", os.path.join(session.repo_root, "engine", "Cargo.toml")])
-    passed.update(re.findall(r"^test (\w+) \.\.\. ok$", out, re.MULTILINE))
+    passed["R"] = passed_once(re.findall(r"^test (\w+) \.\.\. (\w+)", out, re.MULTILINE), "ok")
     if code != 0:
         errors.append(f"cargo test exit {code}: {(out + err)[-400:]}")
     return passed, errors
+
+
+def report_self_tests(session: Session) -> list[str]:
+    """Runs the reference and harness self-tests, as `make test-oracle` does."""
+    errors = []
+    for folder in ("reference", "harness"):
+        code, out, err = session.run(f"{folder}_self_tests", [
+            harness_run.PYTHON_BIN, "-I", "-B", "-m", "unittest", "discover", "-s", f"tests/{folder}"])
+        if code != 0 or "skipped=" in err:
+            errors.append(f"tests/{folder} exit {code}: {(out + err)[-400:]}")
+    return errors
+
+
+def caught_mutants(report: dict[str, Any], gate: str) -> set[str]:
+    """The names of the production mutants that a `mutants.py` report shows as caught."""
+    if report.get("gate") != gate:
+        raise SystemExit(f"the mutant report is for gate {report.get('gate')}, not {gate}")
+    found = [(m["test_name"], str(m.get("caught"))) for m in report["mutants"] if "test_name" in m]
+    return passed_once(found, "True")
+
+
+def missing_tests(due: list[dict[str, Any]], passed: dict[str, set[str]], caught: set[str]) -> list[str]:
+    """Due names without a passing test of the right language, or without a caught mutant."""
+    return [e["test_name"] for e in due
+            if e["test_name"] not in (caught if e["test_name"].startswith("mutant_") else passed[e["kind"]])]
 
 
 def main() -> int:
@@ -137,11 +176,14 @@ def main() -> int:
     session = Session(repo_root, scratch)
 
     cases = report_cases(session, args.gate, ["small"] if args.small_only else ["small", "large"])
-    passed_tests, errors = report_tests(session)
+    passed, errors = report_tests(session)
+    errors += report_self_tests(session)
+    errors += session.breaches
     not_run = ["large cases"] if args.small_only else []
+    caught: set[str] = set()
     if args.mutants:
         with open(args.mutants, encoding="utf-8") as f:
-            passed_tests |= {m["test_name"] for m in json.load(f)["mutants"] if m.get("caught") and "test_name" in m}
+            caught = caught_mutants(json.load(f), args.gate)
     else:
         not_run.append("mutants")
 
@@ -151,7 +193,7 @@ def main() -> int:
     due = [e for e in entries if "test_name" in e and e["production_gate"] in order and order[e["production_gate"]] <= order[args.gate]]
     if not args.mutants:
         due = [e for e in due if not e["test_name"].startswith("mutant_")]
-    missing = [e["test_name"] for e in due if e["test_name"] not in passed_tests]
+    missing = missing_tests(due, passed, caught)
 
     ok = not (cases["due_failed"] or cases["errors"] or errors or missing)
     print(json.dumps({

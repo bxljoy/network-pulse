@@ -146,8 +146,8 @@ class Runner:
         if code != 0:
             raise MutantError(f"{phase} failed ({code}): {(out + err).decode(errors='replace')[-600:]}")
 
-    def _require_memory(self, entry: dict[str, Any]) -> None:
-        """A large case needs 8 GiB available, as in `verify-limits` (plan 10.2)."""
+    def _require_host(self, entry: dict[str, Any]) -> None:
+        """A large case needs 8 GiB of memory and 5 GiB of disk, as in `verify-limits` (plan 10.2)."""
         if entry["detector_kind"] != "case":
             return
         if json.loads(_read(os.path.join(self.repo_root, entry["detector"])))["tier"] != "large":
@@ -155,6 +155,16 @@ class Runner:
         available = harness_run.available_memory_bytes()
         if available is None or available < harness_run.PREFLIGHT_MIN_AVAIL_MEM:
             raise MutantError(f"RESOURCE_BUDGET available memory {available}; not run")
+        free = harness_run.free_disk_bytes(self.repo_root)
+        if free < harness_run.PREFLIGHT_MIN_FREE_DISK:
+            raise MutantError(f"RESOURCE_BUDGET free disk {free}; not run")
+
+    def _require_scratch(self) -> None:
+        """Checks before the source copy that it still fits (plan 10.2)."""
+        incoming = harness_run.dir_logical_bytes([os.path.join(self.repo_root, folder) for folder in COPIED])
+        used = harness_run.dir_logical_bytes(harness_run._all_scratch_dirs(self.repo_root, self.scratch))
+        if used + incoming > harness_run.SCRATCH_LIMIT_BYTES:
+            raise MutantError(f"RESOURCE_BUDGET scratch {used} plus copy {incoming}; not copied")
 
     def _build(self, phase: str, copy: str, entry: dict[str, Any]) -> None:
         crate = ["--locked", "--offline", "--manifest-path", os.path.join(copy, "engine/Cargo.toml")]
@@ -209,7 +219,9 @@ class Runner:
         result["test_name"] = f"mutant_{mid}"
         copy = tempfile.mkdtemp(prefix=f"{mid}-", dir=self.scratch)
         try:
-            self._require_memory(entry)
+            for check in checks:
+                self._require_host(check)
+            self._require_scratch()
             for folder in COPIED:
                 shutil.copytree(os.path.join(self.repo_root, folder), os.path.join(copy, folder),
                                 ignore=shutil.ignore_patterns("target"))
