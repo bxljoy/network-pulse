@@ -29,3 +29,8 @@ unsafe_code = "forbid"
 [profile.release]
 # Integer overflow must fail visibly in release builds too (plan section 8).
 overflow-checks = true
+
+# Tests push real 128 and 256 MiB limits through SHA-256, which is too slow without
+# optimization. Debug assertions and overflow checks stay on.
+[profile.dev]
+opt-level = 2
