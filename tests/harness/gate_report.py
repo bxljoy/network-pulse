@@ -96,9 +96,10 @@ def report_cases(session: Session, gate: str, tiers: list[str]) -> dict[str, Any
             if order[case_gate] > order[gate]:
                 deferred[case_gate] = deferred.get(case_gate, 0) + 1
                 continue
-            if case_gate == "A" and not result["test_passed"]:
+            if case_gate == "A" and order[gate] < order["C"] and not result["test_passed"]:
                 # Before Gate C the two evaluator-alone controls still use the oracle
-                # (plan 10.1), which the harness selects with --gate A.
+                # (plan 10.1), which the harness selects with --gate A. From Gate C on they
+                # must pass with np-eval, so there is no second try.
                 _, again, _ = session.harness(f"{result['id']}.gate_a", "run-case", "--gate", "A", "--case", path)
                 result = again or result
             if result["test_passed"]:
