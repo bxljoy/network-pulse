@@ -307,7 +307,9 @@ def e0(lab):
             lag_max=obs.value(f"max_over_time(np:lag_records:sum{window})"),
             insert_s={q: round(obs.value(f"histogram_quantile({q}, sum by (le) (rate(np_ingest_insert_seconds_bucket{window})))"), 4) for q in (0.5, 0.95, 0.99)},
             api_s={q: round(obs.value(f'histogram_quantile({q}, sum by (le) (rate(np_api_request_seconds_bucket{{route=~"GET /v1/.*"}}{window})))'), 4) for q in (0.5, 0.95, 0.99)},
-            availability=obs.value("np:api_availability:30m"), fast=obs.value("np:api_fast:30m"),
+            # Not the 30-minute rules: their window can still contain an earlier outage.
+            availability=1 - obs.value(f'sum(increase(np_api_requests_total{{route=~"GET /v1/.*",code=~"5.."}}{window})) / sum(increase(np_api_requests_total{{route=~"GET /v1/.*"}}{window}))'),
+            fast=obs.value(f'sum(increase(np_api_request_seconds_bucket{{route=~"GET /v1/.*",le="0.5"}}{window})) / sum(increase(np_api_request_seconds_count{{route=~"GET /v1/.*"}}{window}))'),
             fresh_share=round(obs.value(f"avg_over_time(np:fresh:bool{window})"), 4),
             alerts=sorted(obs.firing()))
         # AC10: every panel has data now. Only the list of firing alerts is empty, as it should be.

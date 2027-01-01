@@ -1,0 +1,90 @@
+{
+ "experiment": "E0",
+ "fault": "none: 5 minutes of sustained load",
+ "started": "2027-01-01T22:55:19Z",
+ "signals_s": {},
+ "values": {
+  "at the end": {
+   "lag": 0.0,
+   "age_s": 2.6779,
+   "fresh": 1.0,
+   "queue": 0.0,
+   "paused": 0.0,
+   "pauses": 0.0,
+   "stored": 60000.0,
+   "received": 60000.0,
+   "retries": 0.0,
+   "sink_retrying": 0.0,
+   "ingest_up": 1.0,
+   "api_up": 1.0,
+   "kafka": 1.0,
+   "clickhouse": 1.0,
+   "postgresql": 1.0,
+   "insert_p95_s": 0.0168,
+   "api_p95_s": 0.0484,
+   "errors_1m": 0.0,
+   "ingest_peak_mib": 9.6406,
+   "ingest_cores": 0.0046,
+   "api_cores": 0.0073
+  }
+ },
+ "behavior": {
+  "age_mean_s": 2.68,
+  "age_max_s": 2.68,
+  "lag_mean": 0,
+  "lag_max": 0.0,
+  "insert_s": {
+   "0.5": 0.0099,
+   "0.95": 0.0241,
+   "0.99": 0.0383
+  },
+  "api_s": {
+   "0.5": 0.0178,
+   "0.95": 0.0499,
+   "0.99": 0.0949
+  },
+  "availability": 1.0,
+  "fast": 1.0,
+  "fresh_share": 1.0,
+  "alerts": [],
+  "dashboard_queries": 49,
+  "empty_panels": [
+   [
+    "pipeline.json",
+    "Firing alerts (empty: none)"
+   ]
+  ],
+  "series": 257
+ },
+ "proof": {
+  "runs_equal_to_np_eval": 61,
+  "records": 61000,
+  "committed_without_a_gap": 61000
+ },
+ "failed_producer_runs": 0,
+ "resources": {
+  "networkpulse-obs-grafana-1": {
+   "mib": 246,
+   "cpu_percent": 10
+  },
+  "networkpulse-obs-prometheus-1": {
+   "mib": 43,
+   "cpu_percent": 5
+  },
+  "networkpulse-postgres-1": {
+   "mib": 32,
+   "cpu_percent": 11
+  },
+  "networkpulse-clickhouse-1": {
+   "mib": 511,
+   "cpu_percent": 54
+  },
+  "networkpulse-kafka-1": {
+   "mib": 562,
+   "cpu_percent": 200
+  }
+ },
+ "ingest_peak_footprint_mib": 6,
+ "api_peak_footprint_mib": 13,
+ "ended": "2027-01-01T23:00:37Z"
+}
