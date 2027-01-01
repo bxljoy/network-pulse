@@ -1,0 +1,27 @@
+[package]
+name = "np-ingest"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.101"
+description = "NetworkPulse M2 consumer: Kafka to ClickHouse (synthetic data, local only)"
+publish = false
+
+# Exact pins (M2 specification, section 4). serde and serde_json match the engine's.
+[dependencies]
+np-engine = { path = "../engine" }
+clickhouse = { version = "=0.15.3", default-features = false }
+rdkafka = { version = "=0.40.0", default-features = false, features = ["tokio"] }
+serde = { version = "=1.0.230", default-features = false, features = ["std", "derive"] }
+serde_json = { version = "=1.0.157", default-features = false, features = ["std"] }
+tokio = { version = "=1.55.1", default-features = false, features = ["rt", "time", "net"] }
+
+[features]
+# Test only: stops at a named point so that a script can send `kill -9` exactly there.
+crash-points = []
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+# A wrong offset must fail visibly in release builds too.
+overflow-checks = true
