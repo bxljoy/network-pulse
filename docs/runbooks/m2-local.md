@@ -11,7 +11,7 @@ Synthetic data only. Ports 9092 and 8123 are open on this machine only.
 | Memory and disk | `make m2-usage` (fails above 5 GiB) |
 | Stop, keep the data | `make m2-down` |
 | Start from zero | Stop the consumer, then `make m2-reset` and `build/np-ingest init-group` |
-| Test everything | `make m2-test` (about 14 minutes; **resets the topic and tables**) |
+| Test everything | `make m2-test` (about 17 minutes; **resets the topic and tables**) |
 
 The steps for a run are at the top of `docs/learning/m2-notes.md`. The consumer needs the password: `export CLICKHOUSE_PASSWORD=$(cut -d= -f2 .env)`.
 
@@ -43,5 +43,7 @@ Exit code 0: everything received is stored and committed. Exit code 4: read the 
 | `committed offset N, but Kafka has A to B` | Records were deleted before they were read | `make m2-reset`, `init-group`, send the files again |
 | `ClickHouse error` | For example a missing table | `make m2-up` creates missing tables; then start again |
 | `stopped before everything was stored` | Stopped during an outage | Start ClickHouse, then the consumer |
+| `Kafka did not answer in time` | Kafka was away during the stop | Start Kafka, then the consumer |
+| Exit code 4, and no line says why | The 10-second limit ended the process. Perhaps nobody read its log | Start the consumer again |
 
 After `kill -9`, the group waits up to 10 seconds before the next consumer gets the partitions.

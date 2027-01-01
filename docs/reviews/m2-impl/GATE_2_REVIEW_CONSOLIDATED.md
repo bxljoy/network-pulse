@@ -1,7 +1,9 @@
 # M2 Gate 2: Consolidated Code Review
 
 **Date:** 2027-01-01 | **Reviewer:** Codex (`gpt-6.3-astra`, high effort), one round, read-only | **Commit:** `21447a9` | **Brief:** `docs/plans/M2_GATE_2_REVIEW_BRIEF.md`
-**Codex verdict:** CHANGES REQUIRED. **Claude Code agrees.** No code has been changed since; the fixes need the owner's approval.
+**Codex verdict:** CHANGES REQUIRED. **Claude Code agreed.**
+
+**Status:** the owner approved fixes 1 to 4 and accepted I1 and I2 as known limits. The fixes are in `c118e0f`; see [Resolution](#resolution). The sections before it show the state at the time of the review.
 
 Claude Code, the author, checked every finding afterwards, on the real servers or in scratch copies.
 
@@ -38,3 +40,22 @@ Then run `make m2-test` once on the final code. A second review round is not nee
 ## Recommendation
 
 **Do not accept Gate 2 on `21447a9`.** Approve the fixes above, then accept if the full suite and the new tests pass.
+
+## Resolution
+
+Decided by the owner and done on 2027-01-01. Tested commit: `c118e0f`.
+
+| ID | Outcome |
+|---|---|
+| B1 | **Fixed, differently from the proposal.** The owner asked for the actual state instead of another look at the stop flag. The program remembers up to which offset it received records of a lost partition. Before it reports success, it asks Kafka whether the group has committed that far. No answer means exit code 4 |
+| B2 | **Fixed.** One thread waits for the signal, sleeps 10 seconds and ends the process with code 4. It writes no log line |
+| I1, I2 | **Accepted risks** for the pinned ClickHouse version. Not seen, but not proven absent |
+| I3 | **Fixed.** Any partition that cannot be paused or resumed stops the program |
+| I4 | **Fixed.** The same 10-second limit starts before the program waits for an open commit. The defect needs a stuck commit and a ClickHouse outage together. Checked once with an injected fault |
+| I5 | **Fixed.** The AC11 tests compare the exit code with Kafka and ClickHouse before the restart. Only the number of received records comes from the program, because nobody else knows it. The model is stricter, and AC10 counts from the moment of assignment |
+
+The new tests for B1 and B2 fail on the old program. Results: [GATE_2_EVIDENCE.md](GATE_2_EVIDENCE.md).
+
+**Not reviewed independently:** the fixes, by decision of the owner. The author ran all container tests; the reviewer ran none.
+
+**Recommendation now:** accept Gate 2 on `c118e0f`.

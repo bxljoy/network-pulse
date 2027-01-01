@@ -149,7 +149,9 @@ These cost the most time, and none was visible in the code.
 3. Commit, then leave the group, so that the next consumer starts at once.
 4. After 10 seconds, end anyway. That is safe, because it is the same as a crash.
 
-Exit code 0 means "everything received is stored and committed". Once it was wrong: Kafka went down during the shutdown, the partitions were taken away, and with no partitions left, "everything" was trivially complete.
+Exit code 0 means "everything received is stored and committed". It was wrong twice, for the same reason: the partitions were taken away, and with no partitions left, "everything" was trivially complete. The first fix only looked at partitions lost *after* the stop signal. The review found the case just before it. **The lesson:** an empty list of open work is not proof that the work is done. The program now remembers what it received from lost partitions and asks Kafka how far the group has committed.
+
+**Who ends a program that is stuck?** Not the stuck part. If nobody reads the log, writing a log line blocks, and a timer on the same thread never fires. So the 10-second limit has a thread of its own that only sleeps and then ends the process. It does not even log.
 
 ## 13. Lag and freshness belong together
 
