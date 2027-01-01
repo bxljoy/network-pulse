@@ -13,7 +13,7 @@ Synthetic data only. Ports 9092 and 8123 are open on this machine only.
 | Start from zero | Stop the consumer, then `make m2-reset` and `build/np-ingest init-group` |
 | Test everything | `make m2-test` (about 17 minutes; **resets the topic and tables**) |
 
-The steps for a run are at the top of `docs/learning/m2-notes.md`. The consumer needs the password: `export CLICKHOUSE_PASSWORD=$(cut -d= -f2 .env)`.
+The steps for a run are at the top of `docs/learning/m2-notes.md`. The consumer needs the password: `export CLICKHOUSE_PASSWORD=$(sed -n 's/^CLICKHOUSE_PASSWORD=//p' .env)`.
 
 ## Reading the log
 

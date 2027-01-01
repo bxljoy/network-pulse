@@ -1,0 +1,469 @@
+# The contract of np-api, written by hand. The tests check every answer against it, and
+# check that every path and status below really occurs.
+openapi: 3.0.3
+info:
+  title: NetworkPulse API
+  version: 1.0.0
+  description: |
+    Read-only answers about synthetic telemetry (ClickHouse) and a device registry
+    (PostgreSQL). It listens on this machine only.
+
+    Counts, sums and offsets are decimal strings, because they can be larger than a JSON
+    number can safely hold. A ratio is a pair of them and is not reduced. Times are UTC with
+    six fractional digits. `null` always means "not available", never zero.
+
+    Unknown paths give 404 `not_found`, and other methods than GET give 405
+    `method_not_allowed`, both with a `Problem` body. Without a valid token both give 401.
+
+    One error is not a `Problem`: above about 20 KiB of URL and headers together, the HTTP
+    server itself answers 431 in plain text.
+servers:
+  - url: http://127.0.0.1:8080
+security:
+  - token: []
+paths:
+  /healthz:
+    get:
+      summary: Is the process alive? Needs no token and asks no store.
+      operationId: getHealth
+      security: []
+      responses:
+        "200":
+          description: Alive
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [status]
+                properties:
+                  status: {type: string, enum: [ok]}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "414": {$ref: "#/components/responses/TooLong"}
+  /readyz:
+    get:
+      summary: Does each store answer?
+      operationId: getReadiness
+      responses:
+        "200":
+          description: ClickHouse and PostgreSQL answer. Kafka may be unavailable.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Readiness"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "414": {$ref: "#/components/responses/TooLong"}
+        "500": {$ref: "#/components/responses/Internal"}
+        "503":
+          description: ClickHouse or PostgreSQL does not answer
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Readiness"}
+            application/problem+json:
+              schema: {$ref: "#/components/schemas/Problem"}
+  /v1/devices:
+    get:
+      summary: Registered devices, in the order of their node_id
+      operationId: listDevices
+      parameters:
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/After"}
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [devices, next_after]
+                properties:
+                  devices:
+                    type: array
+                    maxItems: 200
+                    items: {$ref: "#/components/schemas/Device"}
+                  next_after: {$ref: "#/components/schemas/NextAfter"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "414": {$ref: "#/components/responses/TooLong"}
+        "500": {$ref: "#/components/responses/Internal"}
+        "503": {$ref: "#/components/responses/Unavailable"}
+  /v1/devices/{node_id}:
+    get:
+      summary: One registered device
+      operationId: getDevice
+      parameters:
+        - name: node_id
+          in: path
+          required: true
+          schema: {$ref: "#/components/schemas/Identifier"}
+      responses:
+        "200":
+          description: What the registry says now
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Device"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404":
+          description: The device is not registered
+          content:
+            application/problem+json:
+              schema: {$ref: "#/components/schemas/Problem"}
+        "414": {$ref: "#/components/responses/TooLong"}
+        "500": {$ref: "#/components/responses/Internal"}
+        "503": {$ref: "#/components/responses/Unavailable"}
+  /v1/datasets/{dataset_id}/metrics:
+    get:
+      summary: Metrics for each time window of a range
+      description: |
+        At most 1,000 windows. `start` and `end` are multiples of `window_us` since 1970, and
+        `start` is before `end`. The filters compare with what the telemetry says, never with
+        the registry.
+      operationId: getMetrics
+      parameters:
+        - {$ref: "#/components/parameters/DatasetId"}
+        - name: start
+          in: query
+          required: true
+          schema: {$ref: "#/components/schemas/Time"}
+        - name: end
+          in: query
+          required: true
+          description: The first moment that is not included
+          schema: {$ref: "#/components/schemas/Time"}
+        - name: window_us
+          in: query
+          required: true
+          schema: {type: integer, format: int64, minimum: 1, maximum: 86400000000}
+        - name: region
+          in: query
+          schema: {$ref: "#/components/schemas/Identifier"}
+        - name: network_domain
+          in: query
+          schema: {$ref: "#/components/schemas/Identifier"}
+        - name: node_id
+          in: query
+          schema: {$ref: "#/components/schemas/Identifier"}
+      responses:
+        "200":
+          description: One entry for each window, also for empty ones
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Metrics"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/DatasetNotFound"}
+        "409": {$ref: "#/components/responses/DatasetConflicted"}
+        "414": {$ref: "#/components/responses/TooLong"}
+        "422": {$ref: "#/components/responses/QueryTooLarge"}
+        "500": {$ref: "#/components/responses/Internal"}
+        "503": {$ref: "#/components/responses/Unavailable"}
+  /v1/datasets/{dataset_id}/nodes:
+    get:
+      summary: The nodes of a dataset, as observed and as registered
+      operationId: listNodes
+      parameters:
+        - {$ref: "#/components/parameters/DatasetId"}
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/After"}
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Nodes"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/DatasetNotFound"}
+        "409": {$ref: "#/components/responses/DatasetConflicted"}
+        "414": {$ref: "#/components/responses/TooLong"}
+        "422": {$ref: "#/components/responses/QueryTooLarge"}
+        "500": {$ref: "#/components/responses/Internal"}
+        "503": {$ref: "#/components/responses/Unavailable"}
+components:
+  securitySchemes:
+    token: {type: http, scheme: bearer}
+  parameters:
+    DatasetId:
+      name: dataset_id
+      in: path
+      required: true
+      schema: {$ref: "#/components/schemas/Identifier"}
+    Limit:
+      name: limit
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 200, default: 50}
+    After:
+      name: after
+      in: query
+      description: Continue after this node_id. Use next_after of the page before.
+      schema: {$ref: "#/components/schemas/Identifier"}
+  responses:
+    BadRequest:
+      description: "`invalid_parameter` or `body_not_allowed`"
+      content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}
+    Unauthorized:
+      description: "`unauthorized`: the token is missing or wrong"
+      content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}
+    TooLong:
+      description: "`uri_too_long`: more than 8 KiB"
+      content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}
+    QueryTooLarge:
+      description: "`query_too_large`: ClickHouse reached a limit on rows or memory"
+      content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}
+    Internal:
+      description: "`internal_error`: a bug in np-api"
+      content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}
+    Unavailable:
+      description: "`store_unavailable`, or `busy` with a Retry-After header"
+      content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}
+    DatasetNotFound:
+      description: "`dataset_not_found`: nothing is stored, or not yet; see catch_up"
+      content: {application/problem+json: {schema: {$ref: "#/components/schemas/DatasetNotFoundProblem"}}}
+    DatasetConflicted:
+      description: "`dataset_conflicted`: an event has two contents, so there are no metrics"
+      content: {application/problem+json: {schema: {$ref: "#/components/schemas/ConflictProblem"}}}
+  schemas:
+    Identifier: {type: string, pattern: "^[A-Za-z0-9_-]{1,64}$"}
+    NextAfter: {type: string, nullable: true, pattern: "^[A-Za-z0-9_-]{1,64}$", description: null on the last page}
+    Time: {type: string, pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$', example: "2026-01-01T00:00:00.000000Z"}
+    NullableTime: {type: string, nullable: true, pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$'}
+    Count: {type: string, pattern: "^(0|[1-9][0-9]*)$", example: "1200"}
+    NullableCount: {type: string, nullable: true, pattern: "^(0|[1-9][0-9]*)$"}
+    Ratio:
+      type: object
+      nullable: true
+      description: null if the denominator would be 0
+      additionalProperties: false
+      required: [numerator, denominator]
+      properties:
+        numerator: {$ref: "#/components/schemas/Count"}
+        denominator: {$ref: "#/components/schemas/Count"}
+    Status: {type: string, enum: [active, maintenance, retired]}
+    Readiness:
+      type: object
+      additionalProperties: false
+      required: [clickhouse, postgresql, kafka]
+      properties:
+        clickhouse: {type: string, enum: [ok, unavailable]}
+        postgresql: {type: string, enum: [ok, unavailable]}
+        kafka: {type: string, enum: [ok, unavailable]}
+    Device:
+      type: object
+      additionalProperties: false
+      required: [node_id, display_name, region, network_domain, status, created_at, updated_at]
+      properties:
+        node_id: {$ref: "#/components/schemas/Identifier"}
+        display_name: {type: string, minLength: 1, maxLength: 100}
+        region: {$ref: "#/components/schemas/Identifier"}
+        network_domain: {$ref: "#/components/schemas/Identifier"}
+        status: {$ref: "#/components/schemas/Status"}
+        created_at: {$ref: "#/components/schemas/Time"}
+        updated_at: {$ref: "#/components/schemas/Time"}
+    Metrics:
+      type: object
+      additionalProperties: false
+      required: [dataset_id, observed_filters, dataset_observations, outside_range, windows, data_status]
+      properties:
+        dataset_id: {$ref: "#/components/schemas/Identifier"}
+        observed_filters:
+          type: object
+          description: The filters that were applied; null where there was none
+          additionalProperties: false
+          required: [region, network_domain, node_id]
+          properties:
+            region: {type: string, nullable: true}
+            network_domain: {type: string, nullable: true}
+            node_id: {type: string, nullable: true}
+        dataset_observations:
+          description: Events of the whole dataset, without filters and range
+          allOf: [{$ref: "#/components/schemas/Count"}]
+        outside_range:
+          description: Events that fit the filters but not the range
+          allOf: [{$ref: "#/components/schemas/Count"}]
+        windows:
+          type: array
+          minItems: 1
+          maxItems: 1000
+          items: {$ref: "#/components/schemas/Window"}
+        data_status: {$ref: "#/components/schemas/DataStatus"}
+    Window:
+      type: object
+      additionalProperties: false
+      required: [window_start, window_end, coverage, observation_count, bytes_sum, packets_sent_sum,
+                 packets_lost_sum, packet_loss, sample_count, latency_sum_us, latency_mean_us,
+                 latency_p95_us, latency_p99_us]
+      properties:
+        window_start: {$ref: "#/components/schemas/Time"}
+        window_end: {$ref: "#/components/schemas/Time"}
+        coverage:
+          type: string
+          enum: [unknown]
+          description: The API has no manifest, so it cannot know what is missing
+        observation_count: {$ref: "#/components/schemas/Count"}
+        bytes_sum: {$ref: "#/components/schemas/Count"}
+        packets_sent_sum: {$ref: "#/components/schemas/Count"}
+        packets_lost_sum: {$ref: "#/components/schemas/Count"}
+        packet_loss: {$ref: "#/components/schemas/Ratio"}
+        sample_count:
+          description: Observations that have a latency
+          allOf: [{$ref: "#/components/schemas/Count"}]
+        latency_sum_us: {$ref: "#/components/schemas/Count"}
+        latency_mean_us: {$ref: "#/components/schemas/Ratio"}
+        latency_p95_us: {$ref: "#/components/schemas/NullableCount"}
+        latency_p99_us: {$ref: "#/components/schemas/NullableCount"}
+    Nodes:
+      type: object
+      additionalProperties: false
+      required: [dataset_id, dataset_observations, nodes, next_after, data_status]
+      properties:
+        dataset_id: {$ref: "#/components/schemas/Identifier"}
+        dataset_observations: {$ref: "#/components/schemas/Count"}
+        nodes:
+          type: array
+          maxItems: 200
+          items: {$ref: "#/components/schemas/Node"}
+        next_after: {$ref: "#/components/schemas/NextAfter"}
+        data_status: {$ref: "#/components/schemas/DataStatus"}
+    Node:
+      type: object
+      additionalProperties: false
+      required: [node_id, observed, registry]
+      properties:
+        node_id: {$ref: "#/components/schemas/Identifier"}
+        observed:
+          type: object
+          description: History, from the telemetry. A change in the registry never alters it.
+          additionalProperties: false
+          required: [observation_count, first_interval_start, last_interval_start, labels, labels_truncated]
+          properties:
+            observation_count: {$ref: "#/components/schemas/Count"}
+            first_interval_start: {$ref: "#/components/schemas/Time"}
+            last_interval_start: {$ref: "#/components/schemas/Time"}
+            labels:
+              type: array
+              description: Regions and domains that the node had, the oldest first
+              minItems: 1
+              maxItems: 10
+              items:
+                type: object
+                additionalProperties: false
+                required: [region, network_domain, first_interval_start, last_interval_start]
+                properties:
+                  region: {$ref: "#/components/schemas/Identifier"}
+                  network_domain: {$ref: "#/components/schemas/Identifier"}
+                  first_interval_start: {$ref: "#/components/schemas/Time"}
+                  last_interval_start: {$ref: "#/components/schemas/Time"}
+            labels_truncated: {type: boolean, description: There are more than 10}
+        registry:
+          type: object
+          nullable: true
+          description: The present, from the registry. null means that the device is not registered.
+          additionalProperties: false
+          required: [display_name, region, network_domain, status, updated_at]
+          properties:
+            display_name: {type: string, minLength: 1, maxLength: 100}
+            region: {$ref: "#/components/schemas/Identifier"}
+            network_domain: {$ref: "#/components/schemas/Identifier"}
+            status: {$ref: "#/components/schemas/Status"}
+            updated_at: {$ref: "#/components/schemas/Time"}
+    DataStatus:
+      type: object
+      description: Three separate questions. No answer implies another.
+      additionalProperties: false
+      required: [catch_up, event_freshness, completeness]
+      properties:
+        catch_up:
+          type: object
+          description: |
+            Has the consumer stored what Kafka has? `caught_up` promises only that everything
+            Kafka had at `sampled_from` is included. The offsets are not one snapshot, and
+            the lag belongs to the whole topic, not to this dataset.
+          additionalProperties: false
+          required: [status, sampled_from, sampled_to, consumer_group, partitions]
+          properties:
+            status: {type: string, enum: [caught_up, behind, gap, unknown]}
+            sampled_from: {$ref: "#/components/schemas/Time"}
+            sampled_to: {$ref: "#/components/schemas/Time"}
+            consumer_group: {type: string, nullable: true, description: Kafka's state of the group, example: Stable}
+            partitions:
+              type: array
+              minItems: 3
+              maxItems: 3
+              items:
+                type: object
+                additionalProperties: false
+                required: [partition, state, log_start, committed, log_end, lag]
+                properties:
+                  partition: {type: integer, minimum: 0, maximum: 2}
+                  state: {type: string, enum: [caught_up, behind, gap, no_offset, invalid_offset, unavailable]}
+                  log_start: {$ref: "#/components/schemas/NullableCount"}
+                  committed: {$ref: "#/components/schemas/NullableCount"}
+                  log_end: {$ref: "#/components/schemas/NullableCount"}
+                  lag: {$ref: "#/components/schemas/NullableCount"}
+        event_freshness:
+          type: object
+          description: The newest times in the dataset, without a judgement. null without observations.
+          additionalProperties: false
+          required: [newest_observed_at, newest_broker_time]
+          properties:
+            newest_observed_at: {$ref: "#/components/schemas/NullableTime"}
+            newest_broker_time:
+              type: string
+              nullable: true
+              description: Kafka's own clock, which has milliseconds
+              pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$'
+        completeness:
+          type: object
+          additionalProperties: false
+          required: [status, rejected_records]
+          properties:
+            status: {type: string, enum: [unknown], description: Only a manifest could tell}
+            rejected_records: {$ref: "#/components/schemas/Count"}
+    Problem:
+      type: object
+      description: An error (RFC 9457). Decide by `code`; the texts may change.
+      additionalProperties: false
+      required: [type, title, status, code, request_id]
+      properties:
+        type: {type: string, enum: ["about:blank"]}
+        title: {type: string}
+        status: {type: integer}
+        code:
+          type: string
+          enum: [invalid_parameter, body_not_allowed, unauthorized, not_found, device_not_found,
+                 method_not_allowed, uri_too_long, query_too_large, internal_error, store_unavailable, busy]
+        detail: {type: string}
+        request_id: {type: string}
+    DatasetNotFoundProblem:
+      type: object
+      additionalProperties: false
+      required: [type, title, status, code, request_id, data_status]
+      properties:
+        type: {type: string, enum: ["about:blank"]}
+        title: {type: string}
+        status: {type: integer, enum: [404]}
+        code: {type: string, enum: [dataset_not_found]}
+        detail: {type: string}
+        request_id: {type: string}
+        data_status: {$ref: "#/components/schemas/DataStatus"}
+    ConflictProblem:
+      type: object
+      additionalProperties: false
+      required: [type, title, status, code, request_id, data_status, conflicting_events, event_ids]
+      properties:
+        type: {type: string, enum: ["about:blank"]}
+        title: {type: string}
+        status: {type: integer, enum: [409]}
+        code: {type: string, enum: [dataset_conflicted]}
+        detail: {type: string}
+        request_id: {type: string}
+        data_status: {$ref: "#/components/schemas/DataStatus"}
+        conflicting_events: {$ref: "#/components/schemas/Count"}
+        event_ids:
+          type: array
+          description: The first 100, in ascending order
+          minItems: 1
+          maxItems: 100
+          items: {type: string}
