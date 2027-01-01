@@ -31,6 +31,7 @@ RECORD = BUILD / f"m3-responses-{pathlib.Path(sys.argv[0]).stem}.jsonl"
 RECORD.unlink(missing_ok=True)
 SECRETS = dict(line.split("=", 1) for line in (ROOT / ".env").read_text().splitlines() if "=" in line)
 logs = []           # everything the programs wrote
+record_lock = threading.Lock()   # the load test asks from several threads
 MAX_WINDOWS = 1000
 
 
@@ -77,7 +78,7 @@ class Api:
         text = response.read().decode()
         connection.close()
         answer = Answer(response.status, response.headers, text, time.monotonic() - started)
-        with RECORD.open("a") as file:
+        with record_lock, RECORD.open("a") as file:
             file.write(json.dumps({"method": method, "target": target, "status": response.status,
                                    "type": response.headers["Content-Type"], "body": text}) + "\n")
         return answer
@@ -121,10 +122,10 @@ class Api:
         return float(number) * {"KB": 1 / 1024, "MB": 1, "GB": 1024}[unit]
 
 
-def registry(*args, ok=True):
+def registry(*args, ok=True, password=SECRETS["POSTGRES_OWNER_PASSWORD"]):
     """Runs np-registry."""
     done = subprocess.run([BUILD / "np-registry", *args], capture_output=True, text=True,
-                          env={"POSTGRES_OWNER_PASSWORD": SECRETS["POSTGRES_OWNER_PASSWORD"]})
+                          env={"POSTGRES_OWNER_PASSWORD": password})
     logs.append(done.stdout + done.stderr)
     if ok and done.returncode != 0:
         raise AssertionError(done.stderr)

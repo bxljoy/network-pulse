@@ -53,6 +53,9 @@ func parse(data []byte) ([]Device, error) {
 	if err := json.Unmarshal(data, &entries, json.RejectUnknownMembers(true)); err != nil {
 		return nil, invalid("the device file is not a JSON list of devices with the known fields")
 	}
+	if entries == nil { // the text was null; an empty list is not nil
+		return nil, invalid("the device file is not a JSON list")
+	}
 	if len(entries) > maxDevices {
 		return nil, invalid("the device file has more than %d devices", maxDevices)
 	}

@@ -19,6 +19,7 @@ func TestParse(t *testing.T) {
 	}
 	for name, file := range map[string]string{
 		"not JSON":        `[`,
+		"null":            `null`,
 		"not a list":      good,
 		"text at the end": "[" + good + "] x",
 		"unknown field":   `[` + strings.Replace(good, `"region"`, `"colour":"red","region"`, 1) + `]`,

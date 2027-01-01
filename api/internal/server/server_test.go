@@ -355,6 +355,8 @@ func TestParameters(t *testing.T) {
 		"/v1/devices?offset=1":          false,
 		"/v1/devices/a.b":               false,
 		"/v1/devices/node-000?x=1":      false,
+		"/healthz?x=1":                  false,
+		"/readyz?x=1":                   false,
 	} {
 		t.Run(fmt.Sprintf("%.150s", target), func(t *testing.T) {
 			st := &stores{nodeCount: 1}

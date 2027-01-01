@@ -183,6 +183,13 @@ class Ranges(unittest.TestCase):
             self.assertEqual([w["observation_count"] for w in answer.body["windows"]], ["1", "0"])
             self.assertEqual(answer.body["outside_range"], "1")
 
+    def test_more_than_100_conflicts(self):
+        rows = [event(i, START) for i in range(120)]
+        store(rows + [{**r, "payload_hash": "f" * 64, "kafka_offset": 1000 + i} for i, r in enumerate(rows)])
+        answer = server.nodes("hand")
+        self.assertEqual((answer.status, answer.body["conflicting_events"]), (409, "120"))
+        self.assertEqual(answer.body["event_ids"], [r["event_id"] for r in rows[:100]])
+
     def test_a_dataset_with_only_rejects(self):
         store([], [{"kafka_topic": "t", "kafka_partition": 0, "kafka_offset": o, "reason": "INVALID_JSON",
                     "dataset_id": "hand", "run_id": "r", "delivery_index": o, "raw_line_sha256": "0" * 64,

@@ -360,7 +360,7 @@ components:
           additionalProperties: false
           required: [display_name, region, network_domain, status, updated_at]
           properties:
-            display_name: {type: string}
+            display_name: {type: string, minLength: 1, maxLength: 100}
             region: {$ref: "#/components/schemas/Identifier"}
             network_domain: {$ref: "#/components/schemas/Identifier"}
             status: {$ref: "#/components/schemas/Status"}

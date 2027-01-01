@@ -4,6 +4,7 @@ It resets the topic and the tables first.
 """
 
 import subprocess
+import tempfile
 import threading
 import time
 import unittest
@@ -94,6 +95,19 @@ class Answers(unittest.TestCase):
             self.assertNotIn(name, answer.headers)
 
 
+class RegistryProgram(unittest.TestCase):
+    def test_ac17_failures_say_nothing_secret(self):
+        """check_leaks() also reads what these runs have written."""
+        with tempfile.NamedTemporaryFile("w", suffix=".json") as file:
+            file.write('[{"node_id": "bad name"}]')
+            file.flush()
+            self.assertNotEqual(api.registry("import", "--file", file.name, ok=False).returncode, 0)
+        wrong = api.registry("migrate", ok=False, password="not-the-password")
+        self.assertNotEqual(wrong.returncode, 0)
+        self.assertNotIn("not-the-password", wrong.stdout + wrong.stderr)
+        self.assertNotEqual(api.registry("migrate", "--postgres", "127.0.0.1:1", ok=False).returncode, 0)
+
+
 class StartAndStop(unittest.TestCase):
     """AC20."""
 
@@ -114,18 +128,18 @@ class StartAndStop(unittest.TestCase):
 
     def test_sigterm_lets_a_request_finish(self):
         """ClickHouse is frozen for a moment, so the request is surely running."""
-        answers = []
+        results = {}
         with api.Paused("clickhouse"):
-            request = threading.Thread(target=lambda: answers.append(server.nodes(data.dataset)))
+            request = threading.Thread(target=lambda: results.update(answer=server.nodes(data.dataset)))
             request.start()
             time.sleep(1)
-            stopping = threading.Thread(target=lambda: answers.append(server.stop()))
+            stopping = threading.Thread(target=lambda: results.update(stop=server.stop()))
             stopping.start()
             time.sleep(1)
-            self.assertEqual(answers, [])
+            self.assertEqual(results, {})
         request.join()
         stopping.join()
-        answer, (code, seconds) = answers
+        answer, (code, seconds) = results["answer"], results["stop"]
         self.assertEqual((answer.status, code), (200, 0))
         self.assertLess(seconds, 10)
         api.start_all()

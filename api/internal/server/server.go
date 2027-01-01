@@ -160,10 +160,18 @@ func (a *API) route(mux *http.ServeMux) http.Handler {
 }
 
 func (a *API) health(w http.ResponseWriter, r *http.Request) {
+	if _, problem := parameters(r); problem != "" {
+		fail(w, r, http.StatusBadRequest, "invalid_parameter", string(problem))
+		return
+	}
 	write(w, http.StatusOK, "application/json", map[string]string{"status": "ok"})
 }
 
 func (a *API) ready(w http.ResponseWriter, r *http.Request) {
+	if _, problem := parameters(r); problem != "" {
+		fail(w, r, http.StatusBadRequest, "invalid_parameter", string(problem))
+		return
+	}
 	word := func(err error) string {
 		if err != nil {
 			return "unavailable"

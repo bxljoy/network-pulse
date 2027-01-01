@@ -44,7 +44,7 @@ func loadContract(t *testing.T) *contract {
 func (c *contract) check(method, target string, status int, header http.Header, body []byte) error {
 	request := httptest.NewRequest(method, "http://127.0.0.1:8080"+target, nil)
 	route, path, err := c.router.FindRoute(request)
-	if err != nil || (strings.HasSuffix(target, "/") && route.Path != target) { // this router forgives a last slash
+	if err != nil || strings.HasSuffix(request.URL.Path, "/") { // this router forgives a last slash
 		// The contract describes unknown paths and methods only in words.
 		if status != 401 && status != 404 && status != 405 {
 			return fmt.Errorf("%s %s is not in the contract but gave %d", method, target, status)

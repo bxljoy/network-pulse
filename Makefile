@@ -268,10 +268,12 @@ m3-test-load: build m2-build m3-build
 
 # Every answer that the Python tests have written down must fit the contract.
 m3-check-responses:
-	@set -e; for file in build/m3-responses-*.jsonl; do \
-		M3_RESPONSES="$(CURDIR)/$$file" $(M3_GO) -C api test -count=1 -v -run TestRecordedResponses ./internal/server \
-			| grep -v -e '^=== RUN' -e '^PASS'; \
-		done
+	@for file in build/m3-responses-*.jsonl; do \
+		test -f "$$file" || { echo "no answers were recorded" >&2; exit 1; }; \
+		out="$$(M3_RESPONSES="$(CURDIR)/$$file" $(M3_GO) -C api test -count=1 -v -run TestRecordedResponses ./internal/server 2>&1)" \
+			|| { printf '%s\n' "$$out" >&2; exit 1; }; \
+		printf '%s\n' "$$out" | grep 'recorded answers' || exit 1; \
+	done
 
 # Everything for M3. It resets the local topic, tables and devices.
 m3-test: m3-lint m3-test-unit m3-up m3-test-registry m3-test-api m3-test-faults m3-test-load

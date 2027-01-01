@@ -129,7 +129,7 @@ def postgres_volume_kib():
     """Asks Docker and not the container, because M2 works without a running PostgreSQL."""
     done = subprocess.run(["docker", "system", "df", "-v", "--format", "{{json .Volumes}}"],
                           check=True, text=True, stdout=subprocess.PIPE)
-    sizes = {volume["Name"]: volume["Size"] for volume in json.loads(done.stdout)}
+    sizes = {volume["Name"]: volume["Size"] for volume in json.loads(done.stdout) or []}
     return to_kib(sizes.get(POSTGRES_VOLUME, "0B"))
 
 

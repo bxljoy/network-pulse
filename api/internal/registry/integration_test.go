@@ -223,6 +223,23 @@ func TestPages(t *testing.T) { // AC16, devices
 	}
 }
 
+// AC10 on the real database, whose rights come from infra/postgres/init.sh. The other tests
+// set the rights of their own databases and would not notice a mistake in that file.
+func TestRealDatabaseRights(t *testing.T) {
+	conn := connect(t, "networkpulse", "np_api", "POSTGRES_API_PASSWORD")
+	run(t, conn, "SET default_transaction_read_only = off")
+	for _, sql := range []string{"CREATE TABLE t (x int)", "CREATE TEMPORARY TABLE t (x int)", "CREATE SCHEMA s"} {
+		_, err := conn.Exec(t.Context(), sql)
+		var problem *pgconn.PgError
+		if !errors.As(err, &problem) || problem.Code != "42501" {
+			t.Errorf("%s: %v", sql, err)
+		}
+	}
+	if _, err := List(t.Context(), conn, "", 1); err != nil {
+		t.Error(err)
+	}
+}
+
 func TestAPIRoleCannotWrite(t *testing.T) { // AC10
 	database, _ := migrated(t)
 	conn := connect(t, database, "np_api", "POSTGRES_API_PASSWORD")

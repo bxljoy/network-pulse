@@ -31,20 +31,21 @@ class Volume(unittest.TestCase):
         consumer = Consumer()
         self.addCleanup(consumer.kill)
         consumer.wait_for_line('"assigned"')
-        api.import_devices(*[(f"device-{i}", "r", "d") for i in range(200)])
+        api.import_devices(*[(f"node-{i:04}", "r", "d") for i in range(1, 101)])
 
         p.wait(p.produce(data.input, data.dataset))
         self.compare(server, data)
 
         # Three copies of every record, and requests while the consumer is inserting.
         reports = [p.produce(data.input, data.dataset) for _ in range(2)]
-        statuses, running = {}, True
+        statuses, running, lock = {}, True, threading.Lock()
 
         def ask(path):
             while running:
                 answer = server.nodes(data.dataset) if path == "nodes" else server.all_windows(data)[0]
                 key = (answer.status, answer.code)
-                statuses[key] = statuses.get(key, 0) + 1
+                with lock:
+                    statuses[key] = statuses.get(key, 0) + 1
                 time.sleep(0.05)   # each request needs a new local port
 
         threads = [threading.Thread(target=ask, args=(name,)) for name in ("nodes", "metrics", "nodes", "metrics")]
@@ -60,6 +61,7 @@ class Volume(unittest.TestCase):
         seconds = self.compare(server, data)
         nodes = server.nodes(data.dataset, limit=200)
         self.assertEqual(sum(int(n["observed"]["observation_count"]) for n in nodes.body["nodes"]), 100_000)
+        self.assertEqual(sum(n["registry"] is not None for n in nodes.body["nodes"]), 100)
         print(f"\nAC3: 100000 records equal np-eval. Rows stored at the end: {p.count('observations')}. "
               f"Metrics {seconds * 1000:.0f} ms, nodes {nodes.seconds * 1000:.0f} ms. Answers under load: {statuses}")
 
@@ -83,7 +85,8 @@ class Volume(unittest.TestCase):
     def queries(self, db, began):
         """What ClickHouse wrote down about our queries, by a name that only one file has."""
         return db.rows("""SELECT multiIf(position(query, 'AS window_start_us') > 0, 'metrics',
-                position(query, 'AS first_labels') > 0, 'nodes', position(query, 'AS rejected') > 0, 'rejects', 'other') AS name, count() AS n, max(read_rows) AS most_rows,
+                position(query, 'AS first_labels') > 0, 'nodes', position(query, 'AS rejected') > 0, 'rejects',
+                'other') AS name, count() AS n, max(read_rows) AS most_rows,
                 round(max(memory_usage) / 1048576) AS most_mib, max(query_duration_ms) AS most_ms,
                 countIf(exception_code != 0) AS failed
             FROM system.query_log WHERE user = 'np_api' AND type != 'QueryStart'
