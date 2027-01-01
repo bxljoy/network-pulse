@@ -61,7 +61,7 @@ CREATE STATISTICS windows ON region, (date_bin(...)) FROM observations;
 ANALYZE observations;
 ```
 
-In a side check, Q3 then took 45 instead of 133 ms and was level with ClickHouse. So "ClickHouse is 3 times faster at Q3" is true for the tested configuration, and is **not** a law about row stores and column stores. Q4 did not change: `percentile_disc` cannot be split between workers.
+In a side check, Q3 then took 45 instead of 133 ms and was level with ClickHouse. It did so with 3.7 CPUs; ClickHouse needed 1.7, and half of the CPU time. Equal waiting time is not equal work. So "ClickHouse is 3 times faster at Q3" is true for the tested configuration, and is **not** a law about row stores and column stores. Q4 did not change: `percentile_disc` cannot be split between workers.
 
 The lesson is the method. The times alone looked convincing. Only the question "why one CPU?" and the plan showed what had really been measured. Always compare estimated and actual rows.
 
@@ -93,7 +93,9 @@ And what is a duplicate? `UNIQUE (event_id)` with `DO NOTHING` would silently ke
 
 ## 6. The columnstore inside PostgreSQL
 
-Converted chunks need 75 instead of 280 MiB. Without the two hash columns, which nobody can compress, it is 13 bytes per row instead of 227. ClickHouse also reaches 13.
+Converted chunks need 75 instead of 280 MiB. Without the two hash columns, which nobody can compress, it is 13 bytes per row instead of 227. ClickHouse reaches 10.
+
+A trap here: ClickHouse's own statistics say 58.6 MiB for the two hash columns, but 1,000,000 × 64 bytes are 61.0. Small parts are stored in a compact format, with all columns in one file, and report 0 for each column. The first version of the report believed the number and printed 13. Check a measured value against what you can calculate.
 
 The price shows when old data changes (E2, 100,000 rows):
 

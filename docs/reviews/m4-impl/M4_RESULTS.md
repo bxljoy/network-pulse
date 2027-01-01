@@ -56,13 +56,13 @@ The factor is stated only if the round medians do not overlap and it is at least
 
 ### Loading, track A, class F (flush requested), batches of 10,000
 
-| Configuration | Thousand rows per second, acknowledged | … and settled | Batch, median | Batch, p95 | CPU, s | Disk written, MiB | Flushes while loading |
-|---|---|---|---|---|---|---|---|
-| PostgreSQL | 384 (369–387) | 258 (248–258) | 26.5 | 28.1 | 0.26 (0.25–0.27) | 56.4 (40.9–57.4) | 13 (12–13) |
-| TimescaleDB rowstore | 390 (382–398) | 124 (123–126) | 25.5 | 27.3 | 0.24 (0.24–0.25) | 45.2 (34.6–51.3) | 13 (13–15) |
-| ClickHouse | 522 (470–525) | 516 (465–518) | 19.8 | 25.2 | 0.16 (0.16–0.17) | 11.9 (11.9–11.9) | 153 (153–153) |
+| Configuration | Thousand rows per second, acknowledged | … and settled | Batch, median | Batch, p95 | CPU, s | Disk written, MiB | WAL, MiB | Flushes while loading |
+|---|---|---|---|---|---|---|---|---|
+| PostgreSQL | 384 (369–387) | 258 (248–258) | 26.5 | 28.1 | 0.26 (0.25–0.27) | 56.4 (40.9–57.4) | 35.9 (35.9–35.9) | 13 (12–13) |
+| TimescaleDB rowstore | 390 (382–398) | 124 (123–126) | 25.5 | 27.3 | 0.24 (0.24–0.25) | 45.2 (34.6–51.3) | 35.8 (35.8–35.8) | 13 (13–15) |
+| ClickHouse | 522 (470–525) | 516 (465–518) | 19.8 | 25.2 | 0.16 (0.16–0.17) | 11.9 (11.9–11.9) | – | 153 (153–153) |
 
-"Settled" includes `VACUUM (ANALYZE)` and `CHECKPOINT`, or the end of ClickHouse's merges. Flushes are WAL flushes, or flushed files and folders.
+"Settled" includes `VACUUM (ANALYZE)` and `CHECKPOINT`, or the end of ClickHouse's merges. Flushes are WAL flushes, or flushed files and folders. "Disk written" counts what the container sent to the disk device; the WAL is part of it once it is flushed. ClickHouse has no WAL.
 
 The columnstore starts as a rowstore. This is the additional cost of converting it:
 
@@ -74,21 +74,21 @@ The columnstore starts as a rowstore. This is the additional cost of converting 
 
 ### Loading, track A, class F, batches of 1,000
 
-| Configuration | Thousand rows per second, acknowledged | … and settled | Batch, median | Batch, p95 | CPU, s | Disk written, MiB | Flushes while loading |
-|---|---|---|---|---|---|---|---|
-| PostgreSQL | 222 (220–228) | 167 (167–169) | 4.56 | 5.46 | 0.33 (0.33–0.33) | 70.8 (69.6–71.3) | 102 (102–104) |
-| TimescaleDB rowstore | 283 (263–284) | 110 (108–110) | 3.63 | 4.72 | 0.25 (0.25–0.26) | 68.1 (62.8–69.6) | 103 (103–105) |
-| ClickHouse | 138 (75–142) | 138 (75–141) | 7.73 | 19.7 | 0.60 (0.60–0.65) | 40.3 (39.9–41.1) | 1634 (1634–1634) |
+| Configuration | Thousand rows per second, acknowledged | … and settled | Batch, median | Batch, p95 | CPU, s | Disk written, MiB | WAL, MiB | Flushes while loading |
+|---|---|---|---|---|---|---|---|---|
+| PostgreSQL | 222 (220–228) | 167 (167–169) | 4.56 | 5.46 | 0.33 (0.33–0.33) | 70.8 (69.6–71.3) | 35.8 (35.8–35.9) | 102 (102–104) |
+| TimescaleDB rowstore | 283 (263–284) | 110 (108–110) | 3.63 | 4.72 | 0.25 (0.25–0.26) | 68.1 (62.8–69.6) | 35.6 (35.5–35.7) | 103 (103–105) |
+| ClickHouse | 138 (75–142) | 138 (75–141) | 7.73 | 19.7 | 0.60 (0.60–0.65) | 40.3 (39.9–41.1) | – | 1634 (1634–1634) |
 
 ### Loading, track A, class W (written, no flush requested), batches of 10,000
 
-| Configuration | Thousand rows per second, acknowledged | … and settled | Batch, median | Batch, p95 | CPU, s | Disk written, MiB | Flushes while loading |
-|---|---|---|---|---|---|---|---|
-| PostgreSQL | 415 (415–418) | 316 (313–318) | 23.7 | 27.3 | 0.25 (0.25–0.26) | 0.0 (0.0–0.0) | 0 (0–0) |
-| TimescaleDB rowstore | 447 (443–455) | 156 (155–157) | 22.2 | 23.7 | 0.24 (0.24–0.24) | 0.0 (0.0–0.0) | 0 (0–0) |
-| ClickHouse | 1182 (1156–1195) | 1148 (1127–1162) | 8.41 | 9.01 | 0.12 (0.12–0.12) | 0.0 (0.0–0.0) | 0 (0–0) |
+| Configuration | Thousand rows per second, acknowledged | … and settled | Batch, median | Batch, p95 | CPU, s | Disk written, MiB | WAL, MiB | Flushes while loading |
+|---|---|---|---|---|---|---|---|---|
+| PostgreSQL | 415 (415–418) | 316 (313–318) | 23.7 | 27.3 | 0.25 (0.25–0.26) | 0.0 (0.0–0.0) | 35.9 (35.8–35.9) | 0 (0–0) |
+| TimescaleDB rowstore | 447 (443–455) | 156 (155–157) | 22.2 | 23.7 | 0.24 (0.24–0.24) | 0.0 (0.0–0.0) | 35.8 (35.8–35.8) | 0 (0–0) |
+| ClickHouse | 1182 (1156–1195) | 1148 (1127–1162) | 8.41 | 9.01 | 0.12 (0.12–0.12) | 0.0 (0.0–0.0) | – | 0 (0–0) |
 
-For PostgreSQL and TimescaleDB this is `fsync=off`, which is acceptable only in a database that may be thrown away.
+For PostgreSQL and TimescaleDB this is `fsync=off`, which is acceptable only in a database that may be thrown away. 0.0 MiB written does not mean that nothing was written: the data, and the WAL in the next column, were still in the memory of the operating system.
 
 ### Size after settling, track A
 
@@ -143,19 +143,19 @@ Fixed cost, `SELECT 1`: PostgreSQL 0.07, TimescaleDB rowstore 0.08, ClickHouse 0
 
 First load, batches of 10,000:
 
-| Configuration | Thousand rows per second, acknowledged | … and settled | Batch, median | Batch, p95 | CPU, s | Disk written, MiB | Flushes while loading |
-|---|---|---|---|---|---|---|---|
-| PostgreSQL | 133 (126–133) | 110 (105–110) | 75.7 | 83.8 | 0.72 (0.72–0.76) | 177.2 (143.7–177.7) | 18 (17–19) |
-| TimescaleDB rowstore | 136 (131–138) | 76 (74–76) | 73.3 | 81.3 | 0.71 (0.70–0.74) | 168.7 (135.0–173.6) | 18 (18–19) |
-| ClickHouse | 499 (495–514) | 493 (488–508) | 20.2 | 21.5 | 0.16 (0.15–0.17) | 11.9 (11.9–13.2) | 153 (153–153) |
+| Configuration | Thousand rows per second, acknowledged | … and settled | Batch, median | Batch, p95 | CPU, s | Disk written, MiB | WAL, MiB | Flushes while loading |
+|---|---|---|---|---|---|---|---|---|
+| PostgreSQL | 133 (126–133) | 110 (105–110) | 75.7 | 83.8 | 0.72 (0.72–0.76) | 177.2 (143.7–177.7) | 63.0 (63.0–63.0) | 18 (17–19) |
+| TimescaleDB rowstore | 136 (131–138) | 76 (74–76) | 73.3 | 81.3 | 0.71 (0.70–0.74) | 168.7 (135.0–173.6) | 63.9 (63.9–64.0) | 18 (18–19) |
+| ClickHouse | 499 (495–514) | 493 (488–508) | 20.2 | 21.5 | 0.16 (0.15–0.17) | 11.9 (11.9–13.2) | – | 153 (153–153) |
 
 The same rows again, batches of 7,000:
 
-| Configuration | Thousand rows per second, acknowledged | … and settled | Batch, median | Batch, p95 | CPU, s | Disk written, MiB | Flushes while loading |
-|---|---|---|---|---|---|---|---|
-| PostgreSQL | 225 (212–230) | 189 (180–192) | 30.4 | 33.5 | 0.42 (0.41–0.45) | 0.6 (0.6–0.6) | 16 (16–16) |
-| TimescaleDB rowstore | 215 (206–220) | 105 (102–107) | 32.3 | 34.6 | 0.45 (0.44–0.46) | 1.7 (1.7–1.7) | 16 (16–16) |
-| ClickHouse | 395 (376–413) | 392 (372–409) | 17.0 | 23.2 | 0.14 (0.14–0.15) | 7.9 (7.9–9.4) | 210 (210–210) |
+| Configuration | Thousand rows per second, acknowledged | … and settled | Batch, median | Batch, p95 | CPU, s | Disk written, MiB | WAL, MiB | Flushes while loading |
+|---|---|---|---|---|---|---|---|---|
+| PostgreSQL | 225 (212–230) | 189 (180–192) | 30.4 | 33.5 | 0.42 (0.41–0.45) | 0.6 (0.6–0.6) | 0.1 (0.1–0.1) | 16 (16–16) |
+| TimescaleDB rowstore | 215 (206–220) | 105 (102–107) | 32.3 | 34.6 | 0.45 (0.44–0.46) | 1.7 (1.7–1.7) | 0.5 (0.5–0.5) | 16 (16–16) |
+| ClickHouse | 395 (376–413) | 392 (372–409) | 17.0 | 23.2 | 0.14 (0.14–0.15) | 7.9 (7.9–9.4) | – | 210 (210–210) |
 
 Stored rows and events after the second load. Q3, Q4 and Q5 gave the same answers each time:
 
@@ -244,13 +244,13 @@ The database's own cache is empty. The caches of Linux and macOS may not be, so 
 
 ### Loading, track A, class F (flush requested), batches of 10,000
 
-| Configuration | Thousand rows per second, acknowledged | … and settled | Batch, median | Batch, p95 | CPU, s | Disk written, MiB | Flushes while loading |
-|---|---|---|---|---|---|---|---|
-| PostgreSQL | 334 (327–337) | 267 (267–267) | 29.6 | 32.2 | 2.70 (2.65–2.73) | 651.2 (581.7–658.7) | 138 (136–139) |
-| TimescaleDB rowstore | 350 (341–355) | 224 (219–227) | 28.2 | 32.3 | 2.56 (2.54–2.65) | 516.5 (369.4–631.1) | 136 (134–140) |
-| ClickHouse | 545 (464–545) | 545 (463–545) | 17.9 | 23.7 | 2.06 (1.95–2.09) | 228.1 (228.1–228.2) | 1837 (1837–1837) |
+| Configuration | Thousand rows per second, acknowledged | … and settled | Batch, median | Batch, p95 | CPU, s | Disk written, MiB | WAL, MiB | Flushes while loading |
+|---|---|---|---|---|---|---|---|---|
+| PostgreSQL | 334 (327–337) | 267 (267–267) | 29.6 | 32.2 | 2.70 (2.65–2.73) | 651.2 (581.7–658.7) | 436.7 (436.7–436.7) | 138 (136–139) |
+| TimescaleDB rowstore | 350 (341–355) | 224 (219–227) | 28.2 | 32.3 | 2.56 (2.54–2.65) | 516.5 (369.4–631.1) | 357.9 (357.7–357.9) | 136 (134–140) |
+| ClickHouse | 545 (464–545) | 545 (463–545) | 17.9 | 23.7 | 2.06 (1.95–2.09) | 228.1 (228.1–228.2) | – | 1837 (1837–1837) |
 
-"Settled" includes `VACUUM (ANALYZE)` and `CHECKPOINT`, or the end of ClickHouse's merges. Flushes are WAL flushes, or flushed files and folders.
+"Settled" includes `VACUUM (ANALYZE)` and `CHECKPOINT`, or the end of ClickHouse's merges. Flushes are WAL flushes, or flushed files and folders. "Disk written" counts what the container sent to the disk device; the WAL is part of it once it is flushed. ClickHouse has no WAL.
 
 The columnstore starts as a rowstore. This is the additional cost of converting it:
 
@@ -267,7 +267,7 @@ The columnstore starts as a rowstore. This is the additional cost of converting 
 | PostgreSQL | 190.8 | 169.8 | 360.7 | 378 | 62.9, calculated | 312 | 1.0× |  |
 | TimescaleDB rowstore | 190.9 | 88.7 | 279.6 | 293 | 62.9, calculated | 227 | 1.3× | 7 chunks |
 | TimescaleDB columnstore | 75.1 | 0.3 | 75.5 | 79 | 63.0, measured | 13 | 4.8× | 7 chunks |
-| ClickHouse | 70.9 | 0.0 | 70.9 | 74 | 58.6, measured | 13 | 5.1× | 7 parts |
+| ClickHouse | 70.9 | 0.0 | 70.9 | 74 | 61.0, calculated | 10 | 5.1× | 7 parts |
 
 The JSON input has 364.1 MiB. ClickHouse's own columns without compression: 126.9 MiB. TimescaleDB's rowstore is the uncompressed form of its columnstore.
 
@@ -380,6 +380,4 @@ Rollup times are never mixed with the raw query times above. Times here are sing
 | E5 | one row, seven days late | after a refresh by hand: 1<br>after the policy: 60<br>rollup hour: 60 |
 | E5 | wrong: refresh of everything after that row, default batches | compared with np-eval: row 0: got region-01 / 1798156800000000 / 1 / 625888 / 92 / 57 / 1 / 872186 / 872186 / 872186, want region-01 / 1798156800000000 / 60 / 30187468 / 29456 / 14704 / 45 / 22437196 / 876873 / 935961<br>oldest raw chunk: 2026-12-25 00:00:00+00<br>windows after: 1,361<br>windows before: 1,661<br>windows per day: 2026-12-25 1, 2026-12-26 170, 2026-12-27 240, 2026-12-28 240, 2026-12-29 240, 2026-12-30 240, 2026-12-31 230 |
 | E5 | wrong: the same in one pass | compared with np-eval: row 0: got region-01 / 1798156800000000 / 1 / 625888 / 92 / 57 / 1 / 872186 / 872186 / 872186, want region-01 / 1798156800000000 / 60 / 30187468 / 29456 / 14704 / 45 / 22437196 / 876873 / 935961<br>oldest raw chunk: 2026-12-25 00:00:00+00<br>windows after: 1,191<br>windows before: 1,361<br>windows per day: 2026-12-25 1, 2026-12-27 240, 2026-12-28 240, 2026-12-29 240, 2026-12-30 240, 2026-12-31 230 |
-| E5 | a row 47 hours late reaches the rollup through the policy | observations after: 61<br>observations before: 60 |
-| E5 | both policies ran, the contract holds | compared with np-eval: equal<br>oldest chunk after: 2026-12-27 00:00:00+00<br>oldest chunk before: 2026-12-25 00:00:00+00<br>raw after: 71,200<br>raw before: 100,000<br>windows: 1,670 |
 | E5 | wrong: refresh of everything after the drop | compared with np-eval: row 0: got region-01 / 1798329600000000 / 60 / 31621370 / 26422 / 13029 / 45 / 23503439 / 974776 / 997068, want region-01 / 1798156800000000 / 60 / 30187468 / 29456 / 14704 / 45 / 22437196 / 876873 / 935961<br>oldest raw chunk: 2026-12-27 00:00:00+00<br>windows after: 1,190<br>windows before: 1,670<br>windows per day: 2026-12-27 240, 2026-12-28 240, 2026-12-29 240, 2026-12-30 240, 2026-12-31 230 |
