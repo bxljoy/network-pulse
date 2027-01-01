@@ -1,0 +1,12 @@
+{
+ "100k": {
+  "clickhouse": "",
+  "postgres": "",
+  "timescaledb": ""
+ },
+ "1m": {
+  "clickhouse": "",
+  "postgres": "covering",
+  "timescaledb": ""
+ }
+}

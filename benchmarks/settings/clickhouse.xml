@@ -1,0 +1,10 @@
+<!-- Logs that ClickHouse writes in the background, also when nobody asks anything.
+     The query log stays on. Query settings are sent by np-bench with every request. -->
+<clickhouse>
+  <metric_log remove="1"/>
+  <asynchronous_metric_log remove="1"/>
+  <trace_log remove="1"/>
+  <text_log remove="1"/>
+  <processors_profile_log remove="1"/>
+  <latency_log remove="1"/>
+</clickhouse>
