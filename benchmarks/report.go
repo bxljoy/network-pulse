@@ -180,6 +180,9 @@ func report() error {
 	if err := d.tuning(); err != nil {
 		return err
 	}
+	if err := d.probe(); err != nil {
+		return err
+	}
 	if err := d.chunks(); err != nil {
 		return err
 	}
@@ -546,6 +549,31 @@ func (d *document) tuning() error {
 		rows = append(rows, []string{r.text("tier"), r.text("engine"), r.text("variant"), fmt.Sprintf("%.3f", r.num("score")), strings.Join(ratios, ", "), fmt.Sprint(r["accepted"])})
 	}
 	d.table("Tier|Engine|Alternative|Score|Ratio for each query|Accepted", rows)
+	return nil
+}
+
+func (d *document) probe() error {
+	all, err := load("probe-parallel")
+	if err != nil {
+		return err
+	}
+	d.p("## Side check: parallel workers, 1,000,000 records")
+	d.p("Made after the recorded rounds, in one pass, and **not** part of the comparison above. PostgreSQL guesses 100,000 groups instead of 1,670 and therefore works alone. Here it was told that parallel workers cost nothing.")
+	var rows [][]string
+	for _, q := range []string{"q3", "q4"} {
+		for _, config := range configs[:3] {
+			row := []string{strings.ToUpper(q), configTitle[config]}
+			for _, free := range []bool{false, true} {
+				for _, r := range all.where("kind", "latency", "query", q, "config", config) {
+					if r["workers_cost_nothing"] == free {
+						row = append(row, ms(median(r.ints("samples_us"))), fmt.Sprintf("%.1f", r.sub("usage").num("cpu_s")/r.sub("usage").num("wall_s")))
+					}
+				}
+			}
+			rows = append(rows, row)
+		}
+	}
+	d.table("Query|Configuration|As recorded|CPUs used|Workers cost nothing|CPUs used", rows)
 	return nil
 }
 

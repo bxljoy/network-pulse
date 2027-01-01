@@ -4,7 +4,7 @@
 **Reviewer:** Antigravity, `gemini-4-neon` at high effort, one fresh read-only thread. No second reviewer.
 **Reviewer's verdict:** CHANGES REQUIRED: the design is sound in scope and isolation, but five points need correction
 **Consolidated by:** Claude Code, the author of the proposal
-**Status:** waiting for the owner. The proposal is still draft 0.1; none of the changes below has been made.
+**Status:** the owner accepted all findings on 2027-01-01, with the corrections to I1 and I2. They are in revision 0.2; see [the resolutions](M4_FINDINGS_RESOLUTION.md).
 
 The repository was identical before and after the review (SHA-256 of every file that Git does not ignore, and `HEAD`).
 
