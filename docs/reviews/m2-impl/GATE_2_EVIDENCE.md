@@ -5,13 +5,13 @@
 
 Only documents changed after the tested commit. Repeat with `make m2-test` (13 min 56 s here; it resets the local topic and tables). Gate 1: [GATE_1_EVIDENCE.md](GATE_1_EVIDENCE.md).
 
-## 1. Decision needed: one deviation from the specification
+## 1. One deviation from the specification, accepted
 
-Section 6.4 says that commits are asynchronous and that "the result arrives through a callback on the consumer thread". **With `rdkafka` 0.40.0 that callback is never called for a manual commit.** librdkafka reports the result only if a C callback is registered, and the Rust wrapper registers none. The first version therefore waited for ever after its first commit.
+The specification expected the result of a commit through a callback. **`rdkafka` 0.40.0 never calls that callback for a manual commit:** librdkafka reports the result only if a C callback is registered, and the Rust wrapper registers none. The first version therefore waited for ever after its first commit.
 
-- **What the code does:** a small helper thread makes a synchronous commit and passes the answer to the consumer thread over a channel.
-- **What stays as specified:** the consumer thread makes every decision and never waits; at most one commit is outstanding; a failure is retried after one second with the newest offset.
-- **What I ask:** accept this, and allow one sentence in section 6.4 to say so. The specification itself is unchanged until then.
+A small helper thread now makes a synchronous commit and passes the answer to the consumer thread over a channel. The consumer thread still makes every decision and never waits, at most one commit is outstanding, and a failure is retried after one second with the newest offset.
+
+The owner accepted this on 2027-01-01. It is change C3 in section 6.4 of the specification.
 
 ## 2. Criteria
 
@@ -67,7 +67,7 @@ These times are observations, not benchmarks.
 ## 5. Toolchain and settings
 
 - All pins are the approved ones; the images and their digests are those of Gate 1. Docker 29.8.2, macOS 27.2.1.
-- **Two new locked packages:** `signal-hook-registry` 1.4.9 and `errno` 0.3.15. Tokio's own `signal` feature needs them to receive SIGTERM. No direct dependency was added. `test-util` is used in tests only.
+- **Two new locked packages:** `signal-hook-registry` 1.4.9 and `errno` 0.3.15. Tokio's own `signal` feature needs them to receive SIGTERM. No direct dependency was added. The owner accepted both. `test-util` is used in tests only.
 - The OSV database lists no advisory for the 123 locked Go and Rust packages. C code inside `rdkafka-sys` is covered only if an advisory names that crate.
 - `ingest/Cargo.lock` SHA-256: `85349ff92881ebe478a7efc7986498be88556617183bd4b7860634300f6e2284`
 
@@ -94,11 +94,15 @@ These times are observations, not benchmarks.
 - **The M1 validator** is used on both sides of every comparison, so M2 cannot find a fault in it (R7).
 - **Not covered, by specification:** power loss, disk loss, broker replication, concurrent producers.
 
-**A slip:** a broad text search printed a few lines of `tests/harness/recipes.py`, a file I keep unread so that the M1 oracle stays independent. They were generator options and sample text. Nothing in M2 uses them.
+**An accidental exposure.** On 2027-01-01, during Phase 4, I searched `tests/harness/*.py` for the number 100000 to find a fitting generator command. `tests/harness/recipes.py` was not excluded, although I keep it unread so that the M1 oracle stays independent of the production author.
+
+- **What was printed:** eight lines: 53, 192, 227, 355, 385, 396, 407 and 452. They hold one size limit, templates for a manifest entry and for the head of an expected result, the head of a loop, and options for np-gen. I did not open the file.
+- **What M2 has in common with them:** `tests/m2/pipeline.py`, written afterwards, passes the same interval, region and network domain to np-gen. About 300 approved fixtures contain the same values. They are inputs; the expected results come from `np-eval`.
+- **M1 is not affected.** Its code, oracle and fixtures were accepted before this and have not changed.
 
 ## 8. Recommended review
 
-One focused, read-only review by someone who did not write this code. It has **not** been started. These six files have about 1,450 lines, including their tests:
+One focused, read-only review by someone who did not write this code. The owner approved it on 2027-01-01, by Codex; the brief is `docs/plans/M2_GATE_2_REVIEW_BRIEF.md`. These six files have about 1,450 lines, including their tests:
 
 | File | Question |
 |---|---|
@@ -114,4 +118,4 @@ Out of scope: style, SQL, the producer, M1, and new features. The three problems
 
 - Linear: M2-D XIA-153, M2-E XIA-154.
 - Learning notes: `docs/learning/m2-notes.md`. Runbook: `docs/runbooks/m2-local.md`.
-- `AGENTS.md` still says that M2 is in planning. It needs the owner's approval to change.
+- `AGENTS.md`: the owner authorized a new status line. Section 3 (A6) of the specification lists all its hashes; older records keep theirs.

@@ -1,6 +1,6 @@
 # M2 Proposal and Specification — Kafka and ClickHouse Vertical Slice
 
-**Status:** APPROVED as the M2 specification, revision 0.3, by the owner on 2027-01-01, with clarifications C1 (section 6.2) and C2 (section 6.5) that the owner requested at approval. Phases 1 to 3 are authorized, stopping at Gate 1. Phases 4 and 5 are not.
+**Status:** APPROVED as the M2 specification, revision 0.3, by the owner on 2027-01-01, with clarifications C1 (section 6.2) and C2 (section 6.5) that the owner requested at approval. Phases 1 to 3 were authorized first. The owner approved Gate 1 and authorized Phases 4 and 5 on 2027-01-01, and accepted change C3 (section 6.4) the same day. Gate 2 is pending.
 **Date:** 2027-01-01 | **Baseline:** `main` at `749e101` | **Author:** Claude Code
 **Builds on:** Master Plan v0.4, ADR-001 to ADR-004, threat model v0.4, M1 specification v0.4 with its Errata
 **History:** draft 0.2 was reviewed once by Codex and Antigravity. The owner accepted findings B1–B5 and I1–I8 on 2027-01-01. See [the consolidated review](../reviews/m2-proposal/M2_PROPOSAL_CONSOLIDATED_REVIEW.md) and [the resolution of each finding](../reviews/m2-proposal/M2_FINDINGS_RESOLUTION.md).
@@ -77,7 +77,8 @@ The fingerprinted v0.4 documents keep their exact bytes. For M2 only, this secti
 **A6, `AGENTS.md`.** This file is part of the approved M0 baseline. The owner authorized a change on 2027-01-01, after seeing its exact text. It records that M0 and M1 are complete, names the M1 Errata, and reflects A2.
 
 - Baseline SHA-256, commit `6f8dace`: `ff167bce7e2ae293b606ac2e1d67da430f376795442a5e76e2b85c745fdf277b`
-- Current SHA-256: `5a8aff80b8f3179966260a4215fe4f5a5b51d088fb5fef9df69f4aa0a4d3bbc6`
+- From 2027-01-01, at the approval of this specification: `5a8aff80b8f3179966260a4215fe4f5a5b51d088fb5fef9df69f4aa0a4d3bbc6`
+- Current, status line only, authorized by the owner at Gate 2: `ad6e96674e30d62f7ae803cc136a80d0d208b75a79c7a6671decaf5ff1310381`
 
 Older records that quote the baseline hash stay as they are; they were true when written. The other ten baseline files are unchanged, and no tool enforces the `AGENTS.md` hash.
 
@@ -214,7 +215,7 @@ ORDER BY (kafka_topic, kafka_partition, kafka_offset);
 | **Consumer thread**, a plain OS thread | Poll, validate, pause and resume, handle rebalances, commit | Wait for ClickHouse, or block on a full channel |
 | **Writer task**, async on Tokio | Build batches, insert, retry, acknowledge | Touch Kafka |
 
-Two bounded channels connect them: records to the writer, and acknowledgements back. `rdkafka` runs rebalance and commit callbacks inside `poll()`, so everything that changes offset state happens on one thread. Commits and rebalances cannot overlap, and no lock protects a decision.
+Two bounded channels connect them: records to the writer, and acknowledgements back. `rdkafka` runs rebalance and commit callbacks inside `poll()`, so everything that changes offset state happens on one thread. Every decision about offsets is made there, and no lock protects one. (C3: a small helper thread waits for the answers to commits; see 6.4.)
 
 ### 6.2 Assignment generations
 
@@ -244,8 +245,12 @@ For each assigned partition, the consumer thread tracks `stored_next`, the offse
 
 ### 6.4 Commits
 
+*Change C3 (accepted 2027-01-01): a helper thread replaces the commit callback.*
+
 - A commit is due when `stored_next` is greater than `committed_next` for any partition. This is checked on every loop, even when no new records arrive.
-- Commits are asynchronous, with at most one outstanding, even across generations. The result arrives through a callback on the consumer thread.
+- The consumer thread never waits for a commit, and at most one is outstanding, even across generations. It sends the offsets to a helper thread over a channel. The helper makes a synchronous commit and sends the answer back over a second channel. The consumer thread reads it on its next turn and applies it there.
+- **Why not a callback, as first specified:** `rdkafka` 0.40.0 never calls `commit_callback` for a manual asynchronous commit. librdkafka reports that result only if a C callback is registered, and the Rust wrapper registers none. A failed commit would stay unknown.
+- The helper only carries requests and answers. It decides nothing, and it ends when the consumer loop ends.
 - **Success:** `committed_next` moves forward for each partition whose generation is still current.
 - **Failure:** nothing moves, so the commit is still due. It is retried after one second, with the newest `stored_next`.
 - A commit that arrives late can move an offset backwards, never past unstored data. The result is repeats.
@@ -517,3 +522,8 @@ The authorization covers:
 5. Creating the Linear issues in section 15 and keeping their status current.
 
 It does not cover merging, extra dependencies or tools, or another review round.
+
+**Added by the owner on 2027-01-01:**
+
+- At Gate 1: Phases 4 and 5, stopping at Gate 2.
+- At Gate 2: change C3, and two transitive packages for SIGTERM, `signal-hook-registry` 1.4.9 and `errno` 0.3.15, which Tokio's `signal` feature needs. Also one focused review by Codex. Accepting Gate 2, merging and M3 are still open.
