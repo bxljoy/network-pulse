@@ -3,7 +3,8 @@
 	m2-up m2-down m2-reset m2-usage m2-build m2-startup-check \
 	m2-lint m2-test-unit m2-test-storage m2-test-producer m2-test-end-to-end m2-test-faults m2-test-load m2-test \
 	m3-build m3-up m3-migrate m3-run m3-lint m3-test-unit m3-test-registry m3-test-setup m3-test-api m3-test-faults \
-	m3-test-load m3-check-responses m3-test
+	m3-test-load m3-check-responses m3-test \
+	m4-build m4-test-unit m4-dataset m4-check m4-rehearse m4-crash m4-chunks m4-lifecycle m4-report m4-down
 
 export APPROVED_ROOT
 export GATE
@@ -277,3 +278,23 @@ m3-check-responses:
 
 # Everything for M3. It resets the local topic, tables and devices.
 m3-test: m3-lint m3-test-unit m3-up m3-test-registry m3-test-api m3-test-faults m3-test-load
+
+# --- M4: storage benchmarks (docs/runbooks/m4-benchmarks.md) ---
+#
+# A Compose project of its own, networkpulse-bench. It never touches the containers and
+# volumes of M2 and M3, but those must be stopped first: make m2-down.
+
+m4-build:
+	@$(M3_GO) -C benchmarks build -o ../build/np-bench .
+
+m4-test-unit:
+	@out="$$(gofmt -l benchmarks)"; test -z "$$out" || { echo "gofmt: $$out" >&2; exit 1; }
+	@$(M3_GO) -C benchmarks vet ./...
+	@$(M3_GO) -C benchmarks test -count=1 ./...
+
+# Needs build/np-gen and build/np-eval (make build). "again" proves that the files repeat.
+m4-dataset: m4-build
+	@build/np-bench dataset again
+
+m4-check m4-rehearse m4-crash m4-chunks m4-lifecycle m4-report m4-down: m4-%: m4-build
+	@build/np-bench $*
