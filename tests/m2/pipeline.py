@@ -1,0 +1,115 @@
+"""Runs the real programs against the real containers, for the end-to-end tests."""
+
+import json
+import os
+import pathlib
+import subprocess
+import tempfile
+import threading
+import time
+
+import fixtures
+import np
+import reconcile
+from clickhouse_http import ClickHouse, read_password
+
+BUILD = fixtures.ROOT / "build"
+WAIT_SECONDS = 60
+
+
+class Consumer:
+    """A running `np-ingest run`. Its log lines are collected in the background."""
+
+    def __init__(self, *flags, crash_point=None):
+        binary = BUILD / ("np-ingest-crash" if crash_point else "np-ingest")
+        env = {**os.environ, "CLICKHOUSE_PASSWORD": read_password()}
+        if crash_point:
+            env["NP_CRASH_POINT"] = crash_point
+        self.lines = []
+        self.process = subprocess.Popen([binary, "run", *flags], env=env, stderr=subprocess.PIPE, text=True)
+        self.reader = threading.Thread(target=self._read, daemon=True)
+        self.reader.start()
+
+    def _read(self):
+        for line in self.process.stderr:
+            self.lines.append(line.strip())
+
+    def wait_for_line(self, text, seconds=WAIT_SECONDS):
+        deadline = time.monotonic() + seconds
+        while not any(text in line for line in list(self.lines)):
+            if time.monotonic() > deadline or self.process.poll() is not None:
+                raise AssertionError(f"no {text!r} in the log: {self.lines[-5:]}")
+            time.sleep(0.02)
+
+    def wait_for_exit(self, seconds=WAIT_SECONDS):
+        code = self.process.wait(seconds)
+        self.reader.join(5)
+        return code
+
+    def kill(self):
+        """kill -9: the program gets no chance to clean up or to leave the group."""
+        self.process.kill()
+        self.process.wait()
+        self.reader.join(5)
+        self.process.stderr.close()
+
+
+class Pipeline:
+    def __init__(self):
+        self.db = ClickHouse()
+        self.folder = tempfile.TemporaryDirectory()
+        self.runs = 0
+
+    def reset(self):
+        """A killed consumer stays in its group for up to 10 seconds, so try for longer."""
+        deadline = time.monotonic() + 30
+        while True:
+            try:
+                np.reset()
+                break
+            except SystemExit:
+                if time.monotonic() > deadline:
+                    raise
+                time.sleep(1)
+        self.ingest("init-group")
+
+    def ingest(self, *args, ok=True):
+        done = subprocess.run([BUILD / "np-ingest", *args], capture_output=True, text=True)
+        if ok and done.returncode != 0:
+            raise AssertionError(done.stderr)
+        return done
+
+    def empty_tables(self):
+        for table in ("observations", "rejects"):
+            self.db.run(f"TRUNCATE TABLE {table}")
+
+    def produce(self, path, dataset):
+        """Sends one file under a new run ID. Returns the path of its report."""
+        self.runs += 1
+        report = pathlib.Path(self.folder.name) / f"report-{self.runs}.json"
+        subprocess.run([BUILD / "np-produce", "--input", path, "--dataset-id", dataset,
+                        "--run-id", f"run-{self.runs}", "--brokers", "127.0.0.1:9092",
+                        "--report", report], check=True)
+        return report
+
+    def write(self, name, data):
+        path = pathlib.Path(self.folder.name) / name
+        path.write_bytes(data)
+        return path
+
+    def wait(self, report):
+        self.ingest("wait-for", "--report", str(report), "--timeout", str(WAIT_SECONDS))
+
+    def differences(self, fixture, report):
+        """What differs between ClickHouse and the approved M1 result."""
+        ours = reconcile.build(self.db, json.loads(report.read_text()), fixture.manifest)
+        return reconcile.compare(ours, fixture.expected)
+
+    def committed(self):
+        lines = np.must(np.kafka_tool("kafka-consumer-groups", "--describe", "--offsets",
+                                      "--group", np.GROUP)).splitlines()
+        rows = [line.split() for line in lines if np.TOPIC in line]
+        return {row[2]: row[3] for row in rows}
+
+    def count(self, table):
+        return self.db.rows(f"SELECT count() AS n FROM {table}")[0]["n"]

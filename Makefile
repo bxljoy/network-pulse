@@ -1,7 +1,7 @@
 .PHONY: versions verify-approved test-oracle coverage-check verify verify-limits mutants \
 	lint test-go test-rust test build profile gate-b gate-c \
 	m2-up m2-down m2-reset m2-usage m2-build m2-startup-check \
-	m2-test-storage m2-test-producer
+	m2-lint m2-test-unit m2-test-storage m2-test-producer m2-test-end-to-end m2-test
 
 export APPROVED_ROOT
 export GATE
@@ -183,3 +183,19 @@ m2-test-storage:
 
 m2-test-producer: m2-build
 	@$(M2_PY) tests/m2/test_producer.py
+
+m2-lint:
+	@$(OFFLINE) cargo fmt --manifest-path ingest/Cargo.toml --check
+	@$(OFFLINE) cargo clippy --all-targets --all-features $(INGEST) -- -D warnings
+
+m2-test-unit:
+	@$(OFFLINE) cargo test $(INGEST)
+
+# The second binary can stop at a named point, so that the test can kill it there.
+m2-test-end-to-end: m2-build
+	@$(OFFLINE) cargo build --release --features crash-points --target-dir build/cargo-crash $(INGEST)
+	@cp build/cargo-crash/release/np-ingest build/np-ingest-crash
+	@$(M2_PY) tests/m2/test_end_to_end.py
+
+# Everything for M2. It resets the local topic and tables.
+m2-test: m2-lint m2-test-unit m2-up m2-test-storage m2-test-producer m2-test-end-to-end
