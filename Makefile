@@ -215,8 +215,12 @@ m2-test: m2-lint m2-test-unit m2-up m2-test-storage m2-test-producer m2-test-end
 # hexadecimal text, so the shell can read the file.
 WITH_SECRETS := set -a; . ./.env; set +a;
 
+# Go's usual cache and not build/gocache: M1's commands refuse to run when build/ is larger
+# than 2 GiB, and builds with the race detector are large.
+M3_GO := $(OFFLINE) env -u GOCACHE go
+
 m3-build:
-	@$(OFFLINE) go -C api build -o ../build/ ./cmd/np-registry ./cmd/np-api
+	@$(M3_GO) -C api build -o ../build/ ./cmd/np-registry ./cmd/np-api
 
 # Starts all three containers and creates what is missing in each.
 m3-up: m3-build
@@ -229,14 +233,14 @@ m3-migrate:
 
 m3-lint:
 	@out="$$(gofmt -l api)"; test -z "$$out" || { echo "gofmt: $$out" >&2; exit 1; }
-	@$(OFFLINE) go -C api vet -tags integration ./...
+	@$(M3_GO) -C api vet -tags integration ./...
 
 m3-test-unit:
-	@$(OFFLINE) go -C api test -race -count=1 ./...
+	@$(M3_GO) -C api test -race -count=1 ./...
 
 # Real PostgreSQL. Each test uses a database of its own.
 m3-test-registry:
-	@$(WITH_SECRETS) $(OFFLINE) go -C api test -tags integration -count=1 ./internal/registry
+	@$(WITH_SECRETS) $(M3_GO) -C api test -tags integration -count=1 ./internal/registry
 
 # Stops and starts the containers, and resets the M2 topic and tables.
 m3-test-setup: m3-build
@@ -265,7 +269,7 @@ m3-test-load: build m2-build m3-build
 # Every answer that the Python tests have written down must fit the contract.
 m3-check-responses:
 	@set -e; for file in build/m3-responses-*.jsonl; do \
-		M3_RESPONSES="$(CURDIR)/$$file" $(OFFLINE) go -C api test -count=1 -v -run TestRecordedResponses ./internal/server \
+		M3_RESPONSES="$(CURDIR)/$$file" $(M3_GO) -C api test -count=1 -v -run TestRecordedResponses ./internal/server \
 			| grep -v -e '^=== RUN' -e '^PASS'; \
 		done
 
