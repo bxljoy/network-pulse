@@ -3,15 +3,15 @@
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
-use rdkafka::consumer::{BaseConsumer, Consumer};
+use rdkafka::consumer::{BaseConsumer, CommitMode, Consumer, ConsumerContext};
 use rdkafka::{Offset, TopicPartitionList};
 use serde::Deserialize;
 
 use crate::args::{Args, BROKERS, GROUP, TOPIC};
-use crate::consume::{client_config, commit};
+use crate::consume::{client_config, offset_list};
 use crate::failure::Failure;
 
-const REQUEST: Duration = Duration::from_secs(10);
+pub const REQUEST: Duration = Duration::from_secs(10);
 
 /// `init-group`: commits the earliest offset of every partition, for a group that has none.
 ///
@@ -41,7 +41,7 @@ pub fn init(args: &[String]) -> Result<(), Failure> {
         earliest.insert(p, low);
     }
     // One request for all partitions. The broker refuses it if the group has active members.
-    commit(&consumer, &earliest)?;
+    consumer.commit(&offset_list(&earliest)?, CommitMode::Sync)?;
     println!("committed {earliest:?}");
     Ok(())
 }
@@ -94,7 +94,10 @@ pub fn wait_for(args: &[String]) -> Result<(), Failure> {
 }
 
 /// The group's committed offsets. Partitions without one are left out.
-fn committed(consumer: &BaseConsumer, partitions: &[i32]) -> Result<BTreeMap<i32, i64>, Failure> {
+pub fn committed<C: ConsumerContext>(
+    consumer: &BaseConsumer<C>,
+    partitions: &[i32],
+) -> Result<BTreeMap<i32, i64>, Failure> {
     let mut list = TopicPartitionList::new();
     for p in partitions {
         list.add_partition(TOPIC, *p);

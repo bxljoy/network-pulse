@@ -176,7 +176,7 @@ class EndToEnd(unittest.TestCase):
             self.assertEqual(consumer.wait_for_exit(), 4)
         finally:
             np.setup()
-        self.assertIn("nothing was committed", consumer.lines[-1])
+        self.assertIn("this batch was not committed", consumer.lines[-1])
         self.assertEqual(self.p.committed(), before)
         self.consumer()
         self.p.wait(report)

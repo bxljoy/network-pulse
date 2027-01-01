@@ -13,7 +13,11 @@ clickhouse = { version = "=0.15.3", default-features = false }
 rdkafka = { version = "=0.40.0", default-features = false, features = ["tokio"] }
 serde = { version = "=1.0.230", default-features = false, features = ["std", "derive"] }
 serde_json = { version = "=1.0.157", default-features = false, features = ["std"] }
-tokio = { version = "=1.55.1", default-features = false, features = ["rt", "time", "net"] }
+tokio = { version = "=1.55.1", default-features = false, features = ["rt", "time", "net", "sync", "signal", "macros"] }
+
+[dev-dependencies]
+# A clock that tests can move by hand, for the writer's waiting times.
+tokio = { version = "=1.55.1", default-features = false, features = ["test-util"] }
 
 [features]
 # Test only: stops at a named point so that a script can send `kill -9` exactly there.

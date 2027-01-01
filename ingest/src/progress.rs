@@ -9,42 +9,81 @@
 //! ```
 //!
 //! Only `stored_next` is ever committed.
+//!
+//! **Generations.** A partition can be lost and regained while its old records are still in
+//! the queue. Kafka then starts again at the committed offset, and an old acknowledgement
+//! would describe a different sequence of records. So each assignment of a partition gets a
+//! number that is never used again, and an acknowledgement with an old number is ignored.
 
 use std::collections::BTreeMap;
+use std::time::{Duration, Instant};
 
+use crate::batch::Reached;
 use crate::failure::Failure;
 
-#[derive(Debug, Default)]
+const COMMIT_RETRY: Duration = Duration::from_secs(1);
+
+#[derive(Debug)]
 struct Partition {
+    generation: u64,
     /// `None` until something happens in this assignment.
     received_next: Option<i64>,
     stored_next: Option<i64>,
     committed_next: Option<i64>,
 }
 
+impl Partition {
+    fn is_done(&self) -> bool {
+        self.received_next <= self.committed_next
+    }
+}
+
 /// The state of the partitions this consumer owns now.
 #[derive(Debug, Default)]
-pub struct Progress(BTreeMap<i32, Partition>);
+pub struct Progress {
+    partitions: BTreeMap<i32, Partition>,
+    /// Only ever increases, so no two assignments share a number.
+    last_generation: u64,
+    /// The one commit that Kafka has not answered yet.
+    commit: Option<Reached>,
+    retry_after: Option<Instant>,
+}
 
 impl Progress {
-    /// A new assignment starts fresh: Kafka continues at the committed offset, whoever
-    /// committed it. Partitions that are not named keep their state.
+    /// Each named partition starts fresh: Kafka continues at the committed offset, whoever
+    /// committed it. Partitions that are not named keep everything.
     pub fn assign(&mut self, partitions: &[i32]) {
         for &p in partitions {
-            self.0.insert(p, Partition::default());
+            self.last_generation += 1;
+            let fresh = Partition {
+                generation: self.last_generation,
+                received_next: None,
+                stored_next: None,
+                committed_next: None,
+            };
+            self.partitions.insert(p, fresh);
         }
     }
 
-    pub fn revoke(&mut self, partitions: &[i32]) {
-        for p in partitions {
-            self.0.remove(p);
-        }
+    /// Returns whether any of them still had records that were not stored and committed. Their
+    /// next owner receives those again.
+    pub fn revoke(&mut self, partitions: &[i32]) -> bool {
+        let lost = partitions.iter().filter_map(|p| self.partitions.remove(p));
+        // `count` and not `any`: `any` stops at the first hit, and the rest would stay in place.
+        lost.filter(|state| !state.is_done()).count() > 0
     }
 
+    pub fn generations(&self) -> BTreeMap<i32, u64> {
+        let pairs = self.partitions.iter().map(|(p, s)| (*p, s.generation));
+        pairs.collect()
+    }
+
+    /// Returns the generation that the record belongs to.
+    ///
     /// Kafka promises rising offsets within an assignment; gaps are allowed. If that ever
     /// fails, committing would be unsafe, so the program stops.
-    pub fn received(&mut self, partition: i32, offset: i64) -> Result<(), Failure> {
-        let Some(state) = self.0.get_mut(&partition) else {
+    pub fn received(&mut self, partition: i32, offset: i64) -> Result<u64, Failure> {
+        let Some(state) = self.partitions.get_mut(&partition) else {
             return Err(Failure::Broken(format!(
                 "a record from partition {partition}, which is not assigned"
             )));
@@ -55,34 +94,77 @@ impl Progress {
             )));
         }
         state.received_next = Some(offset + 1);
-        Ok(())
+        Ok(state.generation)
     }
 
-    /// Call this only after the inserts into both tables succeeded.
-    pub fn stored(&mut self, next_offsets: &BTreeMap<i32, i64>) {
-        for (p, next) in next_offsets {
-            if let Some(state) = self.0.get_mut(p) {
-                state.stored_next = Some(*next);
-            }
+    /// Applies an acknowledgement: both inserts succeeded for everything in it.
+    pub fn stored(&mut self, reached: &Reached) {
+        for (state, next) in self.current(reached) {
+            state.stored_next = Some(next);
         }
     }
 
-    /// What should be committed now. It stays due until `committed` confirms it, so a failed
-    /// commit is repeated even if no new record ever arrives.
-    pub fn due(&self) -> BTreeMap<i32, i64> {
-        self.0
+    /// What to commit now, if anything. It counts as outstanding until `commit_answered`.
+    ///
+    /// This is asked on every turn of the loop, so a failed commit is repeated even if no
+    /// new record ever arrives.
+    pub fn start_commit(&mut self, now: Instant) -> Option<BTreeMap<i32, i64>> {
+        if self.commit.is_some() || self.retry_after.is_some_and(|t| now < t) {
+            return None;
+        }
+        let due: Reached = self
+            .partitions
             .iter()
             .filter(|(_, s)| s.stored_next > s.committed_next)
-            .filter_map(|(p, s)| s.stored_next.map(|next| (*p, next)))
-            .collect()
+            .filter_map(|(p, s)| s.stored_next.map(|next| ((*p, s.generation), next)))
+            .collect();
+        if due.is_empty() {
+            return None;
+        }
+        let offsets = due.iter().map(|((p, _), next)| (*p, *next)).collect();
+        self.commit = Some(due);
+        Some(offsets)
     }
 
-    pub fn committed(&mut self, offsets: &BTreeMap<i32, i64>) {
-        for (p, next) in offsets {
-            if let Some(state) = self.0.get_mut(p) {
-                state.committed_next = Some(*next);
+    /// After a failure nothing moves, so the next attempt takes the newest `stored_next`.
+    pub fn commit_answered(&mut self, success: bool, now: Instant) {
+        let Some(reached) = self.commit.take() else {
+            return;
+        };
+        if success {
+            self.retry_after = None;
+            for (state, next) in self.current(&reached) {
+                state.committed_next = Some(next);
             }
+        } else {
+            self.retry_after = Some(now + COMMIT_RETRY);
         }
+    }
+
+    pub fn committed(&self, partition: i32) -> Option<i64> {
+        self.partitions.get(&partition)?.committed_next
+    }
+
+    /// True when a commit is outstanding or still has to be made.
+    pub fn is_committing(&self) -> bool {
+        let due = |s: &Partition| s.stored_next > s.committed_next;
+        self.commit.is_some() || self.partitions.values().any(due)
+    }
+
+    /// True when every record received from the partitions we own is stored and committed.
+    pub fn is_complete(&self) -> bool {
+        self.partitions.values().all(Partition::is_done)
+    }
+
+    /// The entries that describe a current assignment. All others are old news.
+    fn current<'a>(
+        &'a mut self,
+        reached: &'a Reached,
+    ) -> impl Iterator<Item = (&'a mut Partition, i64)> {
+        self.partitions.iter_mut().filter_map(|(p, state)| {
+            let next = reached.get(&(*p, state.generation))?;
+            Some((state, *next))
+        })
     }
 }
 
@@ -90,20 +172,29 @@ impl Progress {
 mod tests {
     use super::*;
 
+    fn commit(progress: &mut Progress, now: Instant) -> BTreeMap<i32, i64> {
+        progress.start_commit(now).unwrap_or_default()
+    }
+
     #[test]
-    fn only_stored_offsets_become_due() {
+    fn only_stored_offsets_are_committed() {
+        let now = Instant::now();
         let mut progress = Progress::default();
         progress.assign(&[0, 1]);
         for offset in [10, 11, 15] {
             progress.received(0, offset).unwrap(); // 12 to 14 are a gap, which is legal
         }
-        assert!(progress.due().is_empty(), "received is not stored");
-        progress.stored(&BTreeMap::from([(0, 16)]));
-        let due = BTreeMap::from([(0, 16)]);
-        assert_eq!(progress.due(), due);
-        assert_eq!(progress.due(), due, "due until the commit is confirmed");
-        progress.committed(&due);
-        assert!(progress.due().is_empty());
+        assert!(
+            progress.start_commit(now).is_none(),
+            "received is not stored"
+        );
+        progress.stored(&Reached::from([((0, 1), 16)]));
+        assert!(!progress.is_complete());
+        assert_eq!(commit(&mut progress, now), BTreeMap::from([(0, 16)]));
+        assert!(progress.start_commit(now).is_none(), "one at a time");
+        progress.commit_answered(true, now);
+        assert!(progress.start_commit(now).is_none(), "nothing new");
+        assert!(progress.is_complete() && !progress.is_committing());
     }
 
     #[test]
@@ -116,18 +207,50 @@ mod tests {
         assert!(progress.received(0, 4).is_err());
     }
 
+    /// AC8: no new record arrives, and the commit is still repeated.
     #[test]
-    fn a_rebalance_changes_only_the_named_partitions() {
+    fn a_failed_commit_is_repeated() {
+        let now = Instant::now();
         let mut progress = Progress::default();
-        progress.assign(&[0, 1]);
+        progress.assign(&[0]);
+        progress.received(0, 5).unwrap();
+        progress.stored(&Reached::from([((0, 1), 6)]));
+        assert_eq!(commit(&mut progress, now), BTreeMap::from([(0, 6)]));
+        progress.commit_answered(false, now);
+        assert!(progress.start_commit(now).is_none(), "not at once");
+        assert!(progress.is_committing(), "but it is not forgotten");
+        let later = now + COMMIT_RETRY;
+        assert_eq!(commit(&mut progress, later), BTreeMap::from([(0, 6)]));
+    }
+
+    /// AC7: partition 0 is lost and regained; partition 1 is kept all the time.
+    #[test]
+    fn an_old_acknowledgement_counts_only_for_partitions_that_were_kept() {
+        let now = Instant::now();
+        let mut progress = Progress::default();
+        progress.assign(&[0, 1]); // generations 1 and 2
         progress.received(0, 5).unwrap();
         progress.received(1, 5).unwrap();
-        progress.stored(&BTreeMap::from([(0, 6), (1, 6)]));
+        assert!(progress.revoke(&[0]), "its record was not committed");
+        progress.assign(&[0]); // generation 3
+        // It starts again at the committed offset, so a lower one is legal.
+        assert_eq!(progress.received(0, 2).unwrap(), 3);
+        // The batch from before the rebalance is acknowledged only now.
+        progress.stored(&Reached::from([((0, 1), 6), ((1, 2), 6)]));
+        assert_eq!(commit(&mut progress, now), BTreeMap::from([(1, 6)]));
+
+        // The same for an answer to a commit: 0 is lost again while it is on the way.
+        progress.commit_answered(true, now);
+        progress.stored(&Reached::from([((0, 3), 3)]));
+        assert_eq!(commit(&mut progress, now), BTreeMap::from([(0, 3)]));
         progress.revoke(&[0]);
-        assert_eq!(progress.due(), BTreeMap::from([(1, 6)]));
-        // Regained: it starts again at the committed offset, so a lower one is legal.
-        progress.assign(&[0]);
-        progress.received(0, 2).unwrap();
-        assert_eq!(progress.due(), BTreeMap::from([(1, 6)]));
+        progress.assign(&[0]); // generation 4
+        progress.commit_answered(true, now);
+        assert_eq!(
+            (progress.committed(0), progress.committed(1)),
+            (None, Some(6))
+        );
+        assert_eq!(progress.generations(), BTreeMap::from([(0, 4), (1, 2)]));
+        assert!(!progress.revoke(&[0, 1]), "nothing is open any more");
     }
 }

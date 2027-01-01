@@ -85,6 +85,11 @@ def reset():
 def usage():
     """Shows memory and disk use. Fails if both volumes together are over 5 GiB."""
     compose("stats", "--no-stream", "--format", "table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}")
+    usage_check()
+
+
+def usage_check():
+    """The fault and load tests call this before they start."""
     total = 0
     for service, path in (("kafka", "/var/lib/kafka/data"), ("clickhouse", "/var/lib/clickhouse")):
         size = int(compose("exec", "-T", service, "du", "-sk", path, stdout=subprocess.PIPE).stdout.split()[0])

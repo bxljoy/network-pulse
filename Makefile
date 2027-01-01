@@ -1,7 +1,7 @@
 .PHONY: versions verify-approved test-oracle coverage-check verify verify-limits mutants \
 	lint test-go test-rust test build profile gate-b gate-c \
 	m2-up m2-down m2-reset m2-usage m2-build m2-startup-check \
-	m2-lint m2-test-unit m2-test-storage m2-test-producer m2-test-end-to-end m2-test
+	m2-lint m2-test-unit m2-test-storage m2-test-producer m2-test-end-to-end m2-test-faults m2-test-load m2-test
 
 export APPROVED_ROOT
 export GATE
@@ -197,5 +197,12 @@ m2-test-end-to-end: m2-build
 	@cp build/cargo-crash/release/np-ingest build/np-ingest-crash
 	@$(M2_PY) tests/m2/test_end_to_end.py
 
+# Stops and restarts the two containers several times. np-gen and np-eval come from M1.
+m2-test-faults: build m2-build
+	@$(M2_PY) tests/m2/test_faults.py
+
+m2-test-load: build m2-build
+	@$(M2_PY) tests/m2/test_load.py
+
 # Everything for M2. It resets the local topic and tables.
-m2-test: m2-lint m2-test-unit m2-up m2-test-storage m2-test-producer m2-test-end-to-end
+m2-test: m2-lint m2-test-unit m2-up m2-test-storage m2-test-producer m2-test-end-to-end m2-test-faults m2-test-load

@@ -1,30 +1,40 @@
-//! Inserts a batch into ClickHouse, and repeats it for as long as the problem is temporary.
+//! Inserts a batch into ClickHouse, once. Repeating is the writer's decision.
 
 use std::time::Duration;
 
 use clickhouse::error::Error;
 use clickhouse::{Client, RowOwned, RowWrite};
-use serde_json::json;
-use tokio::time::{sleep, timeout};
+use tokio::time::timeout;
 
 use crate::batch::Batch;
 use crate::crash;
-use crate::failure::Failure;
 
 // The client has no time limits of its own. Without these, a server that accepts a connection
-// and then says nothing would stop the consumer for ever, without any error.
+// and then says nothing would stop the writer for ever, without any error.
 const SEND_TIMEOUT: Duration = Duration::from_secs(10);
 const END_TIMEOUT: Duration = Duration::from_secs(30);
-
-const FIRST_WAIT: Duration = Duration::from_millis(100);
-const LONGEST_WAIT: Duration = Duration::from_secs(10);
 
 /// ClickHouse error numbers that usually go away: timeouts (159, 209), too many queries (202),
 /// network trouble (210), memory limit (241) and too many parts (252).
 const TEMPORARY_CODES: [u32; 6] = [159, 202, 209, 210, 241, 252];
 
+/// The two tables as the writer sees them. Tests replace them with a fake.
+pub trait Tables {
+    /// Returns `Ok` only when every row of the batch is in its table.
+    async fn insert(&self, batch: &Batch) -> Result<(), Error>;
+}
+
 pub struct Store {
     client: Client,
+}
+
+impl Tables for Store {
+    async fn insert(&self, batch: &Batch) -> Result<(), Error> {
+        self.insert_rows("observations", &batch.observations)
+            .await?;
+        crash::reached("between-inserts");
+        self.insert_rows("rejects", &batch.rejects).await
+    }
 }
 
 impl Store {
@@ -40,36 +50,11 @@ impl Store {
         Store { client }
     }
 
-    /// Returns `Ok` only when every row is in its table. Both tables are written again after
-    /// a temporary error, because the outcome of a broken insert is unknown. That can store
-    /// a row twice, and every query allows for it.
-    pub async fn write(&self, batch: &Batch) -> Result<(), Failure> {
-        let mut wait = FIRST_WAIT;
-        loop {
-            match self.try_write(batch).await {
-                Ok(()) => return Ok(()),
-                Err(error) if is_temporary(&error) => {
-                    let wait_ms = wait.as_millis() as u64;
-                    let error = error.to_string();
-                    eprintln!(
-                        "{}",
-                        json!({"event": "insert_retry", "wait_ms": wait_ms, "error": error})
-                    );
-                    sleep(wait).await;
-                    wait = (wait * 2).min(LONGEST_WAIT);
-                }
-                Err(error) => return Err(Failure::Store(error)),
-            }
-        }
-    }
-
-    async fn try_write(&self, batch: &Batch) -> Result<(), Error> {
-        self.insert("observations", &batch.observations).await?;
-        crash::reached("between-inserts");
-        self.insert("rejects", &batch.rejects).await
-    }
-
-    async fn insert<T: RowOwned + RowWrite>(&self, table: &str, rows: &[T]) -> Result<(), Error> {
+    async fn insert_rows<T: RowOwned + RowWrite>(
+        &self,
+        table: &str,
+        rows: &[T],
+    ) -> Result<(), Error> {
         if rows.is_empty() {
             return Ok(());
         }
@@ -89,7 +74,7 @@ impl Store {
 
 /// When in doubt, the answer is no: the program stops without a commit, and a restart
 /// continues at the same place.
-fn is_temporary(error: &Error) -> bool {
+pub fn is_temporary(error: &Error) -> bool {
     match error {
         Error::Network(_) | Error::TimedOut => true,
         Error::BadResponse(text) => {

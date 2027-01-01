@@ -21,7 +21,9 @@ impl fmt::Display for Failure {
         match self {
             Failure::Usage(text) => write!(f, "usage error: {text}"),
             Failure::Kafka(error) => write!(f, "Kafka error: {error}"),
-            Failure::Store(error) => write!(f, "ClickHouse error, nothing was committed: {error}"),
+            Failure::Store(error) => {
+                write!(f, "ClickHouse error, this batch was not committed: {error}")
+            }
             Failure::Broken(text) => write!(f, "internal error: {text}"),
             Failure::Refused(text) => f.write_str(text),
         }

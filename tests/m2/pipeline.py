@@ -3,6 +3,7 @@
 import json
 import os
 import pathlib
+import signal
 import subprocess
 import tempfile
 import threading
@@ -40,6 +41,45 @@ class Consumer:
             if time.monotonic() > deadline or self.process.poll() is not None:
                 raise AssertionError(f"no {text!r} in the log: {self.lines[-5:]}")
             time.sleep(0.02)
+
+    def events(self, name):
+        """All log lines of one kind, oldest first."""
+        found = []
+        for line in list(self.lines):
+            if line.startswith("{"):
+                event = json.loads(line)
+                if event["event"] == name:
+                    found.append(event)
+        return found
+
+    def wait_until(self, what, condition, seconds=WAIT_SECONDS):
+        deadline = time.monotonic() + seconds
+        while not condition():
+            if time.monotonic() > deadline or self.process.poll() is not None:
+                raise AssertionError(f"never happened: {what}. Log: {self.lines[-5:]}")
+            time.sleep(0.02)
+
+    def wait_for_health(self, what, condition, seconds=WAIT_SECONDS):
+        """Waits for a *new* health line, written at most every five seconds, that fits."""
+        seen = len(self.events("health"))
+        self.wait_until(what, lambda: any(condition(h) for h in self.events("health")[seen:]), seconds)
+        return next(h for h in self.events("health")[seen:] if condition(h))
+
+    def stored(self):
+        return sum(e["observations"] + e["rejects"] for e in self.events("stored"))
+
+    def memory_mib(self):
+        """The highest memory use so far, as macOS counts it (physical footprint)."""
+        text = subprocess.run(["footprint", str(self.process.pid)], capture_output=True, text=True).stdout
+        peak = next(line for line in text.splitlines() if "phys_footprint_peak" in line)
+        number, unit = peak.split(":")[1].split()
+        return float(number) * {"KB": 1 / 1024, "MB": 1, "GB": 1024}[unit]
+
+    def terminate(self, seconds=15):
+        """SIGTERM. Returns the exit code and how long the exit took."""
+        started = time.monotonic()
+        self.process.send_signal(signal.SIGTERM)
+        return self.wait_for_exit(seconds), time.monotonic() - started
 
     def wait_for_exit(self, seconds=WAIT_SECONDS):
         code = self.process.wait(seconds)
@@ -97,8 +137,23 @@ class Pipeline:
         path.write_bytes(data)
         return path
 
-    def wait(self, report):
-        self.ingest("wait-for", "--report", str(report), "--timeout", str(WAIT_SECONDS))
+    def generate(self, name, nodes, per_node):
+        """A dataset from M1's np-gen, with the result of M1's np-eval as the expected one."""
+        source, manifest = (pathlib.Path(self.folder.name) / f"{name}.{end}" for end in ("jsonl", "json"))
+        subprocess.run([BUILD / "np-gen", "--dataset-id", name, "--seed", "42",
+                        "--base-time", "2026-01-01T00:00:00.000000Z", "--node-count", str(nodes),
+                        "--observations-per-node", str(per_node), "--interval-us", "10000000",
+                        "--region", "region-1", "--network-domain", "core", "--window-us", "60000000",
+                        "--window-start", "2026-01-01T00:00:00.000000Z",
+                        "--window-end", "2026-01-02T00:00:00.000000Z",
+                        "--out-input", source, "--out-manifest", manifest], check=True)
+        done = subprocess.run([BUILD / "np-eval", "--input", source, "--manifest", manifest],
+                              capture_output=True)
+        expected = self.write(f"{name}.expected.json", done.stdout)
+        return fixtures.Fixture(name, {"input": source, "manifest": manifest, "expected": expected})
+
+    def wait(self, report, seconds=WAIT_SECONDS):
+        self.ingest("wait-for", "--report", str(report), "--timeout", str(seconds))
 
     def differences(self, fixture, report):
         """What differs between ClickHouse and the approved M1 result."""
