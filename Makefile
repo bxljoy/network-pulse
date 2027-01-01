@@ -1,5 +1,7 @@
 .PHONY: versions verify-approved test-oracle coverage-check verify verify-limits mutants \
-	lint test-go test-rust test build profile gate-b gate-c
+	lint test-go test-rust test build profile gate-b gate-c \
+	m2-up m2-down m2-reset m2-usage m2-build m2-startup-check \
+	m2-lint m2-test-unit m2-test-storage m2-test-producer m2-test-end-to-end m2-test
 
 export APPROVED_ROOT
 export GATE
@@ -143,3 +145,57 @@ profile:
 		printf '%s\n' "$$out" | grep -E 'outcome|records|real|maximum resident'; \
 		rm -f "$$file"; \
 	done
+
+# --- M2: Kafka and ClickHouse, local containers only ---
+#
+# -E -s ignores Python settings from the environment; unlike -I, it still lets a script
+# import the files next to it.
+M2_PY := /opt/homebrew/bin/python3.14 -E -s -B
+INGEST := --manifest-path ingest/Cargo.toml --locked --offline
+
+# Starts the containers, waits until they are healthy, and creates what is missing.
+m2-up:
+	@$(M2_PY) infra/np.py up
+	@$(M2_PY) infra/np.py setup
+
+# Stops the containers and keeps their data.
+m2-down:
+	@$(M2_PY) infra/np.py down
+
+# Deletes the group, the topic and the tables, and creates them again.
+m2-reset:
+	@$(M2_PY) infra/np.py reset
+
+m2-usage:
+	@$(M2_PY) infra/np.py usage
+
+m2-build:
+	@$(OFFLINE) go -C simulator build -o ../build/np-produce ./cmd/np-produce
+	@$(OFFLINE) cargo build --release $(INGEST)
+	@cp build/cargo/release/np-ingest build/np-ingest
+
+# Ten new consumers must each get their partitions within 30 seconds.
+m2-startup-check:
+	@$(OFFLINE) cargo run --release --example startup_check $(INGEST)
+
+m2-test-storage:
+	@$(M2_PY) tests/m2/test_storage.py
+
+m2-test-producer: m2-build
+	@$(M2_PY) tests/m2/test_producer.py
+
+m2-lint:
+	@$(OFFLINE) cargo fmt --manifest-path ingest/Cargo.toml --check
+	@$(OFFLINE) cargo clippy --all-targets --all-features $(INGEST) -- -D warnings
+
+m2-test-unit:
+	@$(OFFLINE) cargo test $(INGEST)
+
+# The second binary can stop at a named point, so that the test can kill it there.
+m2-test-end-to-end: m2-build
+	@$(OFFLINE) cargo build --release --features crash-points --target-dir build/cargo-crash $(INGEST)
+	@cp build/cargo-crash/release/np-ingest build/np-ingest-crash
+	@$(M2_PY) tests/m2/test_end_to_end.py
+
+# Everything for M2. It resets the local topic and tables.
+m2-test: m2-lint m2-test-unit m2-up m2-test-storage m2-test-producer m2-test-end-to-end
