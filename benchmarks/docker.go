@@ -63,8 +63,8 @@ func preflight() error {
 			return fmt.Errorf("another container is running: %s", line)
 		}
 	}
-	if power, err := run("pmset", "-g", "batt"); err != nil || !strings.Contains(power, "AC Power") {
-		return fmt.Errorf("the Mac is not on mains power")
+	if err := mainsPower(); err != nil {
+		return err
 	}
 	// The virtual machine returns the memory of a stopped container only after a while.
 	for waited := 0; ; waited++ {
@@ -86,6 +86,13 @@ func preflight() error {
 	}
 	if fields := strings.Fields(strings.Split(disk, "\n")[1]); mustInt(fields[3]) < 20<<20 {
 		return fmt.Errorf("less than 20 GiB of disk are free")
+	}
+	return nil
+}
+
+func mainsPower() error {
+	if power, err := run("pmset", "-g", "batt"); err != nil || !strings.Contains(power, "AC Power") {
+		return fmt.Errorf("the Mac is not on mains power")
 	}
 	return nil
 }
@@ -143,7 +150,8 @@ func (s *Server) up() error {
 	return s.sample()
 }
 
-// Stop also reports whether another container ran in the meantime or the kernel killed a process.
+// Stop also reports whether another container ran in the meantime, the power was unplugged, or
+// the kernel killed a process. The numbers are then discarded.
 func (s *Server) Stop() error {
 	s.stopSampling()
 	killed, err1 := s.file("memory.events")
@@ -158,6 +166,9 @@ func (s *Server) Stop() error {
 }
 
 func (s *Server) alone() error {
+	if err := mainsPower(); err != nil {
+		return err
+	}
 	events, err := run("docker", "events", "--since", s.started.Format(time.RFC3339), "--until", time.Now().Format(time.RFC3339),
 		"--filter", "type=container", "--filter", "event=start", "--format", `{{index .Actor.Attributes "name"}}`)
 	if err != nil {

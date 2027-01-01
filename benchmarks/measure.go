@@ -526,24 +526,33 @@ func (b *Bench) retry(round int) error {
 
 // --- Tuning (specification, section 4.4) ---
 
-func tune(tier string) error {
+// tune decides for all engines. With an engine named, it repeats the decision for that one, in
+// a file of its own, and only as long as no round of the tier is recorded.
+func tune(tier, only string) error {
 	tuning, err := readTuning()
 	if err != nil {
 		return err
 	}
-	if tuning[tier] != nil {
+	_, started := os.Stat(filepath.Join(root, "benchmarks", "results", "round-"+tier+"-1.jsonl"))
+	if tuning[tier] != nil && (only == "" || started == nil) {
 		return fmt.Errorf("the choices for %s are frozen", tier)
+	}
+	engines, name := order[1], "tuning-"+tier
+	if only != "" {
+		engines, name = []string{only}, name+"-"+only+"-repeated"
 	}
 	d, err := loadDataset(tiers[tier])
 	if err != nil {
 		return err
 	}
-	log, err := newLog("tuning-"+tier, map[string]any{"tier": tier})
+	log, err := newLog(name, map[string]any{"tier": tier})
 	if err != nil {
 		return err
 	}
-	tuning[tier] = map[string]string{}
-	for _, engine := range order[1] {
+	if tuning[tier] == nil {
+		tuning[tier] = map[string]string{}
+	}
+	for _, engine := range engines {
 		server, err := startServer(engine)
 		if err != nil {
 			return err

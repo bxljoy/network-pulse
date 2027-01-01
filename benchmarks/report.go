@@ -529,12 +529,13 @@ func (d *document) crash() error {
 }
 
 func (d *document) tuning() error {
-	all, err := load("tuning-100k", "tuning-1m")
+	all, err := load("tuning-100k", "tuning-1m", "tuning-1m-clickhouse-repeated")
 	if err != nil {
 		return err
 	}
 	d.p("## Tuning attempts")
 	d.p("Score: geometric mean of the ratios to the baseline, below 1 is faster. Accepted: score below 1, one query at least 1.2 times faster, none more than 1.2 times slower.")
+	d.p("ClickHouse appears twice for 1m. The Mac was unplugged while the first skip index attempt ran, so all three were repeated on mains power, before the first recorded round.")
 	var rows [][]string
 	for _, r := range all.where("kind", "attempt") {
 		ratios := []string{}
