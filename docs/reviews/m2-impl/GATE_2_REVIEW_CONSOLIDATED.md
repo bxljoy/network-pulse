@@ -49,7 +49,7 @@ Decided by the owner and done on 2027-01-01. Tested commit: `c118e0f`.
 |---|---|
 | B1 | **Fixed, differently from the proposal.** The owner asked for the actual state instead of another look at the stop flag. The program remembers up to which offset it received records of a lost partition. Before it reports success, it asks Kafka whether the group has committed that far. No answer means exit code 4 |
 | B2 | **Fixed.** One thread waits for the signal, sleeps 10 seconds and ends the process with code 4. It writes no log line |
-| I1, I2 | **Accepted risks** for the pinned ClickHouse version. Not seen, but not proven absent |
+| I1, I2 | **Accepted risks** for the pinned ClickHouse version. Known risks, not resolved defects: not seen, but not proven absent. Assess them again if the client or server version changes, or if the system moves toward production |
 | I3 | **Fixed.** Any partition that cannot be paused or resumed stops the program |
 | I4 | **Fixed.** The same 10-second limit starts before the program waits for an open commit. The defect needs a stuck commit and a ClickHouse outage together. Checked once with an injected fault |
 | I5 | **Fixed.** The AC11 tests compare the exit code with Kafka and ClickHouse before the restart. Only the number of received records comes from the program, because nobody else knows it. The model is stricter, and AC10 counts from the moment of assignment |
@@ -58,4 +58,4 @@ The new tests for B1 and B2 fail on the old program. Results: [GATE_2_EVIDENCE.m
 
 **Not reviewed independently:** the fixes, by decision of the owner. The author ran all container tests; the reviewer ran none.
 
-**Recommendation now:** accept Gate 2 on `c118e0f`.
+**Recommendation after the fixes:** accept Gate 2 on `c118e0f`. The owner did so on 2027-01-01.

@@ -1,6 +1,6 @@
 # M2 Proposal and Specification — Kafka and ClickHouse Vertical Slice
 
-**Status:** APPROVED as the M2 specification, revision 0.3, by the owner on 2027-01-01, with clarifications C1 (section 6.2) and C2 (section 6.5) that the owner requested at approval. Phases 1 to 3 were authorized first. The owner approved Gate 1 and authorized Phases 4 and 5 on 2027-01-01, and accepted change C3 (section 6.4) the same day. Gate 2 is pending.
+**Status:** APPROVED as the M2 specification, revision 0.3, by the owner on 2027-01-01, with clarifications C1 (section 6.2) and C2 (section 6.5) that the owner requested at approval. Phases 1 to 3 were authorized first. The owner approved Gate 1 and authorized Phases 4 and 5 on 2027-01-01, and accepted change C3 (section 6.4) the same day. The owner approved Gate 2 and accepted M2 on 2027-01-01.
 **Date:** 2027-01-01 | **Baseline:** `main` at `749e101` | **Author:** Claude Code
 **Builds on:** Master Plan v0.4, ADR-001 to ADR-004, threat model v0.4, M1 specification v0.4 with its Errata
 **History:** draft 0.2 was reviewed once by Codex and Antigravity. The owner accepted findings B1–B5 and I1–I8 on 2027-01-01. See [the consolidated review](../reviews/m2-proposal/M2_PROPOSAL_CONSOLIDATED_REVIEW.md) and [the resolution of each finding](../reviews/m2-proposal/M2_FINDINGS_RESOLUTION.md).
@@ -78,7 +78,8 @@ The fingerprinted v0.4 documents keep their exact bytes. For M2 only, this secti
 
 - Baseline SHA-256, commit `6f8dace`: `ff167bce7e2ae293b606ac2e1d67da430f376795442a5e76e2b85c745fdf277b`
 - From 2027-01-01, at the approval of this specification: `5a8aff80b8f3179966260a4215fe4f5a5b51d088fb5fef9df69f4aa0a4d3bbc6`
-- Current, status line only, authorized by the owner at Gate 2: `ad6e96674e30d62f7ae803cc136a80d0d208b75a79c7a6671decaf5ff1310381`
+- Status line only, authorized by the owner before the Gate 2 review: `ad6e96674e30d62f7ae803cc136a80d0d208b75a79c7a6671decaf5ff1310381`
+- Current, status line only, authorized by the owner with the acceptance of M2: `0237be7e487b1e41957b159bb5dbc60f09fcaabc71e88bb6c6dd0dffc3fc05e5`
 
 Older records that quote the baseline hash stay as they are; they were true when written. The other ten baseline files are unchanged, and no tool enforces the `AGENTS.md` hash.
 

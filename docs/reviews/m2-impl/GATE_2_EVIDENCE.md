@@ -1,7 +1,9 @@
 # M2 Gate 2 Evidence
 
 **Date:** 2027-01-01 | **Tested commit:** `c118e0f49eaa6088e5439b5bbf29e76662d96bb3` | **Specification:** `docs/plans/M2_PROPOSAL.md`, revision 0.3
-**Result:** the tests for AC1 to AC19 and the new regression tests pass on this commit. The independent review of the earlier version found two blocking defects, in the exit code and in the shutdown limit. Neither lost data, and both are fixed: see section 3 and [GATE_2_REVIEW_CONSOLIDATED.md](GATE_2_REVIEW_CONSOLIDATED.md). The fixes themselves had no second independent review; the owner decided that. The owner has not accepted M2 yet. M3 is not started.
+**Result:** the tests for AC1 to AC19 and the new regression tests pass on this commit. The independent review of the earlier version found two blocking defects, in the exit code and in the shutdown limit. Neither lost data, and both are fixed: see section 3 and [GATE_2_REVIEW_CONSOLIDATED.md](GATE_2_REVIEW_CONSOLIDATED.md). The fixes themselves had no second independent review; the owner decided that.
+
+**Decision:** the owner approved Gate 2 and accepted M2 on 2027-01-01; see section 10. M3 is not started.
 
 Only documents changed after the tested commit. Repeat with `make m2-test` (16 min 49 s here; it resets the local topic and tables). Gate 1: [GATE_1_EVIDENCE.md](GATE_1_EVIDENCE.md).
 
@@ -99,7 +101,7 @@ These times are observations, not benchmarks.
 ## 7. Known limits
 
 - **Lag may be stale during a long outage.** The end of the log comes with fetched data, and a paused consumer fetches nothing. The real lag can then be larger than the logged one.
-- **Two accepted risks in the ClickHouse client.** The owner accepted them on 2027-01-01 for the pinned version, 26.8.82.12. They were not seen here, but they are **not proven absent**. Look again if the client or the server version changes.
+- **Two accepted risks in the ClickHouse client.** The owner accepted them on 2027-01-01 for the pinned version, 26.8.82.12. They were not seen here, but they are **not proven absent**. They are known risks, not resolved defects. Assess them again if the client or the server version changes, or if the system moves toward production.
   - **I1:** an error that arrives in pieces after HTTP 200 could be missed. Then rows could be missing although their offsets are committed.
   - **I2:** a permanent error during a large upload could look like a network error, and be retried for ever. This would be visible and lose nothing.
 - **Kafka down during shutdown:** exit 4 after 9.0 s. What is not committed is repeated.
@@ -135,3 +137,16 @@ Out of scope: style, SQL, the producer, M1, and new features. The three problems
 - Linear: M2-D XIA-153, M2-E XIA-154.
 - Learning notes: `docs/learning/m2-notes.md`. Runbook: `docs/runbooks/m2-local.md`.
 - `AGENTS.md`: the owner authorized a new status line. Section 3 (A6) of the specification lists all its hashes; older records keep theirs.
+
+## 10. Acceptance
+
+The owner approved Gate 2 and accepted M2 on 2027-01-01, with the limits in section 7, within the scope of a personal learning project. PR #15 was merged as `039bf1b`. Its code is that of the tested commit `c118e0f`; only documents changed in between.
+
+**Who checked what:**
+
+| Code | Independent review | Container tests |
+|---|---|---|
+| Phases 4 and 5 before the fixes (`21447a9`) | Yes, by Codex: changes required | By the author |
+| The fixes for B1, B2, I3, I4 and I5 (`c118e0f`) | **No.** Checked by the author only | By the author |
+
+The owner decided that no further review round is needed.
