@@ -1,0 +1,12 @@
+test_ac11_sigterm_during_an_outage (__main__.Faults.test_ac11_sigterm_during_an_outage) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 37.060s
+
+OK
+reset: group, topic and tables are new
+kafka volume: 92 MiB
+clickhouse volume: 486 MiB
+postgres volume: 63 MiB
+
+AC11 during an outage: exit 4 after 8.3 s, committed 19500

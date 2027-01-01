@@ -2,7 +2,7 @@
 
 **Date:** 2027-01-01 | **Specification:** `docs/plans/M4_PROPOSAL.md`, revision 0.2
 **Measured commits:** `1b37549` (100,000 records), `abae0bb` (1,000,000 records, E1 to E5, crash test), the final code in the commit of this document (correctness, final code)
-**Decision:** open. The owner decides at Gate 4. M5 is not started.
+**Decision:** M4 accepted by the owner at Gate 4 on 2027-01-01, with the limitations in section 13. Merged with PR 19. M5 is not authorized.
 **Result:** 15 of 16 criteria pass, AC9 with a small gap (V6). **AC15 is not met:** one fault test of M2 fails inside the full suite. M4 did not change any code of M2; see section 8.
 
 All tables are in [M4_RESULTS.md](M4_RESULTS.md), which `make m4-report` makes from the raw lines in `benchmarks/results/`. This document says what they mean.
@@ -94,7 +94,7 @@ Every experiment ran once in its recorded form. The times are single values, exc
 | AC10 | Pass | Three rounds in the planned order, 90 samples for each query, all kept (throughput as counts in steps of 10 µs) |
 | AC11 | Pass | Section 7, and V7 |
 | AC12 to AC14 | Pass | Section 4 |
-| AC15 | **Not met** | Section 8 |
+| AC15 | **Not met**, accepted by the owner as a regression limitation | Section 8 |
 | AC16 | Pass | `M4_RESULTS.md` has separate tables for raw and rollup, for tracks A and B, and for classes F and W |
 
 The assumptions of section 15 hold: P1 (`environment`), P2 (E3), P3 (E2), P4 (AC3, AC4), P5 (all resource tables), P6 (flush counters, `SHOW CREATE TABLE`), P7 (chunks start at midnight UTC).
@@ -131,7 +131,7 @@ No container was killed for memory. CPU, memory and disk for every configuration
 **What is known:** `git diff 6e0b62b -- engine simulator ingest api contracts infra tests` is empty, and images and Docker version are the same. The same suite passed at 14:35 on this day, before M4. The answer depends on the moment at which ClickHouse stops.
 **What is not known:** why it now fails in every full run and never alone. Load from another project was suspected; the third run had no other container and failed too. In the second run, two more tests failed in their setup because `docker system df` and `du` returned an error; that did not come back.
 
-**For the owner to decide:** whether this is accepted as a limitation of M2, or `np-ingest` should treat these two answers as temporary. That would be a small change of M2 (`ingest/src/store.rs`, `is_temporary`), which the mandate for M4 does not allow. It means that stopping ClickHouse can also stop the consumer, which then has to be started again. Nothing is committed that was not stored.
+**Decided by the owner on 2027-01-01:** accepted as a limitation, and still **not met**. The investigation and any fix belong to M5, issue XIA-163; until then no M2 code changes. The raw logs are in [m2-regression/](m2-regression/README.md). The question was whether this is accepted as a limitation of M2, or `np-ingest` should treat these two answers as temporary. That would be a small change of M2 (`ingest/src/store.rs`, `is_temporary`), which the mandate for M4 does not allow. It means that stopping ClickHouse can also stop the consumer, which then has to be started again. Nothing is committed that was not stored.
 
 `build/gocache` was deleted once before the regression, as approved in D6. `m2-test` and `m3-test` reset their topic, tables and registry, as approved in D8. All six volumes still exist.
 
@@ -169,3 +169,18 @@ One independent, read-only review by Antigravity with Gemini Neon High: **change
 5. `build/` stays close to M1's limit of 2 GiB.
 6. **New, in M2:** stopping ClickHouse can stop the consumer (section 8). M2's known risks I1 and I2 and M3's limits are unchanged.
 7. The exercises are prepared in `docs/learning/m4-notes.md` and deferred, as agreed.
+
+## 13. Owner's decision, 2027-01-01
+
+The owner approved M4 and the merge of PR 19, and accepted these limitations:
+
+1. **AC15 stays recorded as NOT MET.** It is an accepted regression limitation, not a pass. Follow-up: XIA-163, in M5.
+2. **AC9:** the measurement records are incomplete (V6), a documented limitation of the evidence.
+3. Durability after a power loss was not tested.
+4. Nothing was measured with a cold cache.
+5. Each lifecycle experiment was recorded once.
+6. Results depend on the query planner and its statistics (section 2, item 1).
+7. Queries for one device in the TimescaleDB columnstore were unstable (section 2, item 2).
+8. The fixes after the review were checked only by their author.
+
+Benchmarks are not repeated only to remove these limitations. The database volumes stay.
