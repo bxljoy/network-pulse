@@ -74,6 +74,24 @@ pub enum Classified {
     Reject(RejectRow),
 }
 
+impl Classified {
+    /// Partition and offset.
+    pub fn position(&self) -> (i32, i64) {
+        match self {
+            Classified::Observation(r) => (r.kafka_partition, r.kafka_offset),
+            Classified::Reject(r) => (r.kafka_partition, r.kafka_offset),
+        }
+    }
+
+    /// Milliseconds since 1970, from the broker's clock.
+    pub fn broker_time(&self) -> i64 {
+        match self {
+            Classified::Observation(r) => r.broker_time,
+            Classified::Reject(r) => r.broker_time,
+        }
+    }
+}
+
 /// Applies the checks in the order of section 5.2.
 pub fn classify(message: &Incoming<'_>, scratch: &mut KeyScratch) -> Classified {
     let dataset = header(message, "np-dataset-id").and_then(Identifier::new);
