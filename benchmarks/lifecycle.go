@@ -101,6 +101,7 @@ type story struct {
 	data *Dataset
 	log  *Log
 	base int64
+	mute bool // steps that only prepare the next one are not recorded twice
 }
 
 func (s *story) exec(sql string, args ...any) error {
@@ -131,6 +132,9 @@ func (s *story) number(sql string, args ...any) (int64, error) {
 }
 
 func (s *story) note(experiment, step string, more map[string]any) {
+	if s.mute {
+		return
+	}
 	more["experiment"], more["step"] = experiment, step
 	s.log.Add("lifecycle", more)
 	keys := make([]string, 0, len(more))
@@ -213,7 +217,8 @@ func lifecycle() error {
 		return err
 	}
 	s := &story{db: db, conn: conn, data: d, log: log, base: base}
-	for _, step := range []func() error{s.lateRows, s.rollups, s.lateArrival, s.retention} {
+	again := func() error { s.mute = true; defer func() { s.mute = false }(); return s.lateArrival() }
+	for _, step := range []func() error{s.lateRows, s.rollups, s.lateArrival, s.policies, s.strayRow, again, s.policies, s.wrongRefresh} {
 		if err := step(); err != nil {
 			return err
 		}
@@ -549,7 +554,7 @@ func (s *story) runJobs(procedure string) error {
 }
 
 // E5: raw data expires, the rollup stays, and two ways to damage it.
-func (s *story) retention() error {
+func (s *story) policies() error {
 	for _, sql := range policySQL {
 		if err := s.exec(sql); err != nil {
 			return err
@@ -566,17 +571,14 @@ func (s *story) retention() error {
 	if _, err := s.db.Load([][]byte{s.db.Encode([]Row{accepted})}); err != nil {
 		return err
 	}
-	rollupHour := func(region string, at int64) (int64, error) {
-		return s.number("SELECT coalesce(sum(observations), 0)::bigint FROM hourly WHERE region = $1 AND bucket = $2", region, time.UnixMicro(at).UTC())
-	}
-	before, err := rollupHour(accepted.Region, acceptedHour)
+	before, err := s.rollupHour(accepted.Region, acceptedHour)
 	if err != nil {
 		return err
 	}
 	if err := s.runJobs("policy_refresh_continuous_aggregate"); err != nil {
 		return err
 	}
-	after, err := rollupHour(accepted.Region, acceptedHour)
+	after, err := s.rollupHour(accepted.Region, acceptedHour)
 	if err != nil {
 		return err
 	}
@@ -591,17 +593,7 @@ func (s *story) retention() error {
 	}
 	s.note("E5", "a row 47 hours late reaches the rollup through the policy", map[string]any{"observations_before": before, "observations_after": after})
 
-	count := func() (raw, windows int64, oldest string, err error) {
-		if raw, err = s.number("SELECT count(*) FROM observations"); err != nil {
-			return
-		}
-		if windows, err = s.number("SELECT count(*) FROM hourly"); err != nil {
-			return
-		}
-		err = s.conn.QueryRow(background, "SELECT min(range_start)::text FROM timescaledb_information.chunks WHERE hypertable_name = 'observations'").Scan(&oldest)
-		return
-	}
-	rawBefore, _, oldestBefore, err := count()
+	rawBefore, _, oldestBefore, err := s.count()
 	if err != nil {
 		return err
 	}
@@ -611,7 +603,7 @@ func (s *story) retention() error {
 	if err := s.runJobs("policy_refresh_continuous_aggregate"); err != nil {
 		return err
 	}
-	raw, windows, oldest, err := count()
+	raw, windows, oldest, err := s.count()
 	if err != nil {
 		return err
 	}
@@ -625,13 +617,64 @@ func (s *story) retention() error {
 	s.note("E5", "both policies ran, the contract holds", map[string]any{"raw_before": rawBefore, "raw_after": raw, "oldest_chunk_before": oldestBefore,
 		"oldest_chunk_after": oldest, "windows": windows, "compared with np-eval": "equal"})
 
-	// The single late row: its chunk is gone. It is stored, and the rollup ignores it ...
+	return nil
+}
+
+func (s *story) rollupHour(region string, at int64) (int64, error) {
+	return s.number("SELECT coalesce(sum(observations), 0)::bigint FROM hourly WHERE region = $1 AND bucket = $2", region, time.UnixMicro(at).UTC())
+}
+
+func (s *story) count() (raw, windows int64, oldest string, err error) {
+	if raw, err = s.number("SELECT count(*) FROM observations"); err != nil {
+		return
+	}
+	if windows, err = s.number("SELECT count(*) FROM hourly"); err != nil {
+		return
+	}
+	err = s.conn.QueryRow(background, "SELECT min(range_start)::text FROM timescaledb_information.chunks WHERE hypertable_name = 'observations'").Scan(&oldest)
+	return
+}
+
+// refreshAll is the mistake the Master Plan asks to show: a refresh that also covers days
+// whose raw data is gone. Dropping a chunk counts as a change of its hours.
+func (s *story) refreshAll(step, options string) error {
+	_, before, oldest, err := s.count()
+	if err != nil {
+		return err
+	}
+	if err := s.exec("CALL refresh_continuous_aggregate('hourly', NULL, NULL" + options + ")"); err != nil {
+		return err
+	}
+	_, left, _, err := s.count()
+	if err != nil {
+		return err
+	}
+	days, err := s.lines("SELECT concat_ws(' ', date_trunc('day', bucket)::date, count(*)) FROM hourly GROUP BY date_trunc('day', bucket) ORDER BY 1")
+	if err != nil {
+		return err
+	}
+	damage := s.hourlyCheck()
+	if damage == nil || left >= before {
+		return fmt.Errorf("%s: the expected loss did not happen", step)
+	}
+	s.note("E5", step, map[string]any{"oldest_raw_chunk": oldest, "windows_before": before, "windows_after": left,
+		"windows per day": strings.Join(days, ", "), "compared with np-eval": difference(damage)})
+	return nil
+}
+
+func (s *story) wrongRefresh() error {
+	return s.refreshAll("wrong: refresh of everything after the drop", "")
+}
+
+// strayRow inserts one row whose chunk is gone. It is stored in a new chunk, and the rollup
+// ignores it, until somebody refreshes that hour by hand.
+func (s *story) strayRow() error {
 	stray := s.data.Rows[0]
 	stray.Seq = 1_000_002
 	stray.Event = hash{2}
 	stray.Payload = stray.payloadHash()
 	strayHour := stray.Start / hour * hour
-	complete, err := rollupHour(stray.Region, strayHour)
+	complete, err := s.rollupHour(stray.Region, strayHour)
 	if err != nil {
 		return err
 	}
@@ -641,37 +684,29 @@ func (s *story) retention() error {
 	if err := s.runJobs("policy_refresh_continuous_aggregate"); err != nil {
 		return err
 	}
-	ignored, err := rollupHour(stray.Region, strayHour)
+	ignored, err := s.rollupHour(stray.Region, strayHour)
 	if err != nil {
 		return err
 	}
 	if ignored != complete {
 		return fmt.Errorf("the policy changed an hour without raw data: %d, then %d", complete, ignored)
 	}
-	// ... until somebody refreshes that hour by hand.
 	from, to := time.UnixMicro(strayHour).UTC(), time.UnixMicro(strayHour+hour).UTC()
 	if err := s.exec("CALL refresh_continuous_aggregate('hourly', $1::timestamptz, $2::timestamptz)", from, to); err != nil {
 		return err
 	}
-	damaged, err := rollupHour(stray.Region, strayHour)
+	damaged, err := s.rollupHour(stray.Region, strayHour)
 	if err != nil {
 		return err
+	}
+	if damaged != 1 {
+		return fmt.Errorf("the refreshed hour has %d observations instead of the single late one", damaged)
 	}
 	s.note("E5", "one row, seven days late", map[string]any{"rollup_hour": complete, "after the policy": ignored, "after a refresh by hand": damaged})
-
-	// The mistake the Master Plan asks to show: a refresh over the whole range. What a refresh
-	// touches are hours that changed since the last one, and dropping chunks is such a change.
-	if err := s.exec("CALL refresh_continuous_aggregate('hourly', NULL, NULL)"); err != nil {
+	// A refresh without a start works in batches from the oldest chunk that exists. The late row
+	// has brought one back, so now the loss has another shape than in wrongRefresh.
+	if err := s.refreshAll("wrong: refresh of everything after that row, default batches", ""); err != nil {
 		return err
 	}
-	_, left, _, err := count()
-	if err != nil {
-		return err
-	}
-	s.note("E5", "refresh over the dropped range", map[string]any{"windows_before": windows, "windows_after": left,
-		"compared with np-eval": difference(s.hourlyCheck())})
-	if left >= windows {
-		s.note("E5", "the expected loss did not happen", map[string]any{})
-	}
-	return nil
+	return s.refreshAll("wrong: the same in one pass", `, force => true, options => '{"buckets_per_batch": 0}'`)
 }

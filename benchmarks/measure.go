@@ -58,8 +58,16 @@ func (b *Bench) load(name string, schema Schema, size int) error {
 		}
 	}
 	var err error
-	if b.store, err = open(b.server.Engine, "bench_"+name); err != nil {
-		return err
+	// A new database every time. If an earlier run has failed, its database is still there.
+	for attempt := 0; attempt < 2; attempt++ {
+		if b.store, err = open(b.server.Engine, "bench_"+name); err != nil {
+			return err
+		}
+		if attempt == 0 {
+			if err := b.store.Drop(); err != nil {
+				return err
+			}
+		}
 	}
 	if err := b.store.Create(schema); err != nil {
 		return err
@@ -338,20 +346,40 @@ func measure(tier string, round int) error {
 	for position, engine := range order[round] {
 		log.common["position"] = position + 1
 		say("%s, round %d: %s, schema %q", tier, round, engine, tuning[tier][engine])
-		if err := measureEngine(engine, tuning[tier][engine], d, round, log); err != nil {
+		if err := measureEngine(engine, tuning[tier][engine], d, round, tier == "1m", log); err != nil {
 			return fmt.Errorf("%s: %w", engine, err)
 		}
 	}
 	return log.Save()
 }
 
-func measureEngine(engine, variant string, d *Dataset, round int, log *Log) error {
+// rehearse runs the whole procedure of both tiers on the small dataset and keeps nothing. It
+// finds errors of the harness in two minutes instead of in the middle of a long round.
+func rehearse() error {
+	d, err := loadDataset(tiers["10k"])
+	if err != nil {
+		return err
+	}
+	log, err := newLog("rehearsal", map[string]any{"tier": "10k"})
+	if err != nil {
+		return err
+	}
+	for _, engine := range order[1] {
+		for _, large := range []bool{false, true} {
+			if err := measureEngine(engine, "", d, 1, large, log); err != nil {
+				return fmt.Errorf("%s: %w", engine, err)
+			}
+		}
+	}
+	return nil
+}
+
+func measureEngine(engine, variant string, d *Dataset, round int, large bool, log *Log) error {
 	server, err := startServer(engine)
 	if err != nil {
 		return err
 	}
 	b := &Bench{server: server, data: d, log: log, variant: variant}
-	large := d.Tier.Name == "1m"
 
 	// I1 and the four queries on track A.
 	if err := b.load("main", Schema{Track: "a", Class: "F"}, 10_000); err != nil {

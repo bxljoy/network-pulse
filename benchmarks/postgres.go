@@ -201,8 +201,7 @@ func (s *pg) convertedHashes() (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	rows, err := c.Query(background, `SELECT format('%I.%I', packed.schema_name, packed.table_name)
-		FROM _timescaledb_catalog.chunk c JOIN _timescaledb_catalog.chunk packed ON packed.id = c.compressed_chunk_id`)
+	rows, err := c.Query(background, `SELECT compress_relid::text FROM _timescaledb_catalog.compression_settings WHERE compress_relid IS NOT NULL`)
 	if err != nil {
 		return 0, err
 	}

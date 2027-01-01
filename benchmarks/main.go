@@ -31,6 +31,7 @@ const usage = `np-bench <command>, from the root of the repository
 
   dataset [again]      make all tiers with np-gen and np-eval; "again" proves that they repeat
   check                fixtures, small tier and deliberate errors in all configurations
+  rehearse             the whole procedure on the small tier; keeps nothing
   tune <tier>          try the two alternatives of each engine and freeze the choice
   measure <tier> <n>   one round (n = 1 to 3)
   project              may the 1,000,000 tier start, judging by the 100,000 tier?
@@ -51,6 +52,7 @@ func main() {
 		"check":     check,
 		"tune":      func() error { return tune(args[1]) },
 		"measure":   func() error { n, _ := strconv.Atoi(args[2]); return measure(args[1], n) },
+		"rehearse":  rehearse,
 		"project":   projection,
 		"crash":     crash,
 		"chunks":    chunks,

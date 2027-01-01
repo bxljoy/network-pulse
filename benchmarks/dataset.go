@@ -126,6 +126,17 @@ func makeDataset(t Tier, again bool) ([]partRecord, error) {
 	return records, nil
 }
 
+// datasetBytes is the size of a tier's input files.
+func datasetBytes(tier string) float64 {
+	total := 0.0
+	for part := 1; part <= parts; part++ {
+		if info, err := os.Stat(filepath.Join(root, "data", "bench", tier, partName(tier, part)+".jsonl")); err == nil {
+			total += float64(info.Size())
+		}
+	}
+	return total
+}
+
 func loadDataset(t Tier) (*Dataset, error) {
 	d := &Dataset{Tier: t, Rows: make([]Row, 0, t.Records()), Expected: map[string][]Aggregate{}}
 	names := map[string]string{}
