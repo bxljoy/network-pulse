@@ -1,0 +1,207 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/main.rs (build/cargo/debug/build/np-ingest/7baaec44cb0f3e56/out/np_ingest-7baaec44cb0f3e56)
+
+running 19 tests
+test message::tests::delivery_index_is_canonical_and_bounded ... ok
+test message::tests::a_valid_line_becomes_an_observation ... ok
+test message::tests::null_empty_and_oversized_values_are_different ... ok
+test progress::tests::a_failed_commit_is_repeated ... ok
+test batch::tests::generations_of_one_partition_stay_apart ... ok
+test args::tests::defaults_and_required_flags ... ok
+test progress::tests::an_old_acknowledgement_counts_only_for_partitions_that_were_kept ... ok
+test consume::tests::a_shutdown_is_complete_only_if_kafka_has_the_commit ... ok
+test progress::tests::offsets_must_rise ... ok
+test progress::tests::losing_a_partition_does_not_finish_its_work ... ok
+test progress::tests::only_stored_offsets_are_committed ... ok
+test store::tests::only_known_problems_are_temporary ... ok
+test queue::tests::a_full_queue_keeps_every_record_in_order ... ok
+test writer::tests::any_other_error_stops_without_an_acknowledgement ... ok
+test writer::tests::batches_close_by_size_by_age_and_at_the_end ... ok
+test consume::tests::a_partition_that_cannot_be_paused_is_an_error ... ok
+test writer::tests::temporary_errors_are_repeated_with_longer_waits ... ok
+test message::tests::each_required_header_must_be_legal_and_appear_once ... ok
+test model_test::no_commit_ever_passes_an_unstored_record ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.40s
+
+ Container networkpulse-kafka-1 Running 
+ Container networkpulse-clickhouse-1 Running 
+ Container networkpulse-kafka-1 Waiting 
+ Container networkpulse-clickhouse-1 Waiting 
+ Container networkpulse-clickhouse-1 Healthy 
+ Container networkpulse-kafka-1 Healthy 
+test_a_run_that_is_still_loading_is_refused (__main__.StorageExperiment.test_a_run_that_is_still_loading_is_refused) ... ok
+test_conflict_stops_the_metrics (__main__.StorageExperiment.test_conflict_stops_the_metrics) ... ok
+test_contradicting_rows_are_an_error (__main__.StorageExperiment.test_contradicting_rows_are_an_error) ... ok
+test_every_fixture_once_twice_and_merged (__main__.StorageExperiment.test_every_fixture_once_twice_and_merged) ... ok
+test_observation_outside_the_range_stops_the_metrics (__main__.StorageExperiment.test_observation_outside_the_range_stops_the_metrics) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 5.484s
+
+OK
+
+93 fixtures equal M1: stored once, stored twice, and merged
+    Finished `release` profile [optimized] target(s) in 0.09s
+test_empty_file (__main__.Producer.test_empty_file) ... ok
+test_oversized_last_line_sends_nothing (__main__.Producer.test_oversized_last_line_sends_nothing) ... ok
+test_report_matches_the_broker (__main__.Producer.test_report_matches_the_broker) ... ok
+test_unreachable_broker_leaves_no_report (__main__.Producer.test_unreachable_broker_leaves_no_report) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 36.742s
+
+OK
+    Finished `release` profile [optimized] target(s) in 0.14s
+test_ac01_every_fixture_equals_m1 (__main__.EndToEnd.test_ac01_every_fixture_equals_m1) ... ok
+test_ac03_sending_again_changes_nothing (__main__.EndToEnd.test_ac03_sending_again_changes_nothing) ... ok
+test_ac05_conflict_across_runs_and_a_restart (__main__.EndToEnd.test_ac05_conflict_across_runs_and_a_restart) ... ok
+test_ac06_kill_between_insert_and_commit (__main__.EndToEnd.test_ac06_kill_between_insert_and_commit) ... ok
+test_ac06_kill_between_the_two_inserts (__main__.EndToEnd.test_ac06_kill_between_the_two_inserts) ... ok
+test_ac12_a_missing_table_stops_without_a_commit (__main__.EndToEnd.test_ac12_a_missing_table_stops_without_a_commit) ... ok
+test_ac12_a_silent_server_is_retried (__main__.EndToEnd.test_ac12_a_silent_server_is_retried) ... ok
+test_ac12_inserts_are_synchronous (__main__.EndToEnd.test_ac12_inserts_are_synchronous) ... ok
+test_ac14_a_run_that_is_not_stored_is_refused (__main__.EndToEnd.test_ac14_a_run_that_is_not_stored_is_refused) ... ok
+test_ac15_messages_that_np_produce_never_sends (__main__.EndToEnd.test_ac15_messages_that_np_produce_never_sends) ... ok
+test_group_commands_refuse_while_it_matters (__main__.EndToEnd.test_group_commands_refuse_while_it_matters)
+R4: Kafka protects a group that is in use. ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 350.030s
+
+OK
+reset: group, topic and tables are new
+
+AC1: 93 fixtures equal M1: {'complete': 67, 'conflicted': 11, 'incomplete': 15}
+
+AC12: gave up waiting after 31 s, then finished the run
+
+R4: np-ingest: Kafka error: Consumer commit error: UnknownMemberId (Broker: Unknown member)
+    Finished `release` profile [optimized] target(s) in 0.07s
+build/np-gen:  Mach-O 64-bit executable arm64
+build/np-eval: Mach-O 64-bit executable arm64
+test_ac09_a_second_consumer_joins_and_leaves (__main__.Faults.test_ac09_a_second_consumer_joins_and_leaves) ... ok
+test_ac10_outage_longer_than_the_poll_interval (__main__.Faults.test_ac10_outage_longer_than_the_poll_interval) ... ok
+test_ac10_outage_with_an_overflowing_queue_and_a_rebalance (__main__.Faults.test_ac10_outage_with_an_overflowing_queue_and_a_rebalance) ... ok
+test_ac11_sigterm_during_an_outage (__main__.Faults.test_ac11_sigterm_during_an_outage) ... FAIL
+test_ac11_sigterm_under_load (__main__.Faults.test_ac11_sigterm_under_load) ... ok
+test_ac11_sigterm_while_kafka_is_down (__main__.Faults.test_ac11_sigterm_while_kafka_is_down)
+Not required by AC11. Everything is stored, but the last commit cannot succeed. ... ok
+test_ac13_a_group_without_offsets_does_not_start (__main__.Faults.test_ac13_a_group_without_offsets_does_not_start) ... ok
+test_ac13_deleted_records_stop_the_consumer (__main__.Faults.test_ac13_deleted_records_stop_the_consumer) ... ok
+test_ac16_broker_restart_while_consuming (__main__.Faults.test_ac16_broker_restart_while_consuming) ... ok
+test_ac16_broker_restart_while_producing (__main__.Faults.test_ac16_broker_restart_while_producing) ... Error response from daemon: failed to retrieve container list: snapshotter.Usage failed for 16548823ed146bfe4fa60f041306759acc86b05ede785b9435415f67ae153f24: lstat /var/lib/docker/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/2699/fs/tmp/<other-project>: no such file or directory
+ERROR
+test_ac18_lag_and_freshness (__main__.Faults.test_ac18_lag_and_freshness) ... du: cannot access '/var/lib/clickhouse/store/b9c/b9c7b13f-36ca-481f-a6f7-19dda346b63f/tmp_insert_202701_13_13_0': No such file or directory
+ERROR
+test_review_b1_sigterm_just_after_losing_the_partitions (__main__.Faults.test_review_b1_sigterm_just_after_losing_the_partitions)
+The partitions are gone, so nothing looks open. But the work is not done. ... ok
+test_review_b2_sigterm_while_nobody_reads_the_log (__main__.Faults.test_review_b2_sigterm_while_nobody_reads_the_log)
+A log line that cannot be written blocks its thread. The process must still end. ... ok
+
+======================================================================
+ERROR: test_ac16_broker_restart_while_producing (__main__.Faults.test_ac16_broker_restart_while_producing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/m2/test_faults.py", line 41, in setUp
+    np.usage_check()
+    ~~~~~~~~~~~~~~^^
+  File "<repo>/infra/np.py", line 121, in usage_check
+    size = postgres_volume_kib()
+  File "<repo>/infra/np.py", line 130, in postgres_volume_kib
+    done = subprocess.run(["docker", "system", "df", "-v", "--format", "{{json .Volumes}}"],
+                          check=True, text=True, stdout=subprocess.PIPE)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.11/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['docker', 'system', 'df', '-v', '--format', '{{json .Volumes}}']' returned non-zero exit status 1.
+
+======================================================================
+ERROR: test_ac18_lag_and_freshness (__main__.Faults.test_ac18_lag_and_freshness)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/m2/test_faults.py", line 41, in setUp
+    np.usage_check()
+    ~~~~~~~~~~~~~~^^
+  File "<repo>/infra/np.py", line 118, in usage_check
+    size = int(compose("exec", "-T", service, "du", "-sk", path, stdout=subprocess.PIPE).stdout.split()[0])
+               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/infra/np.py", line 35, in compose
+    return subprocess.run([*COMPOSE, *args], check=True, text=True, **options)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.11/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['docker', 'compose', '--project-directory', '<repo>/infra', '--env-file', '<repo>/.env', '-f', '<repo>/infra/compose.yaml', 'exec', '-T', 'clickhouse', 'du', '-sk', '/var/lib/clickhouse']' returned non-zero exit status 1.
+
+======================================================================
+FAIL: test_ac11_sigterm_during_an_outage (__main__.Faults.test_ac11_sigterm_during_an_outage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/m2/test_faults.py", line 179, in test_ac11_sigterm_during_an_outage
+    consumer.wait_for_line("insert_retry")
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<repo>/tests/m2/pipeline.py", line 42, in wait_for_line
+    raise AssertionError(f"no {text!r} in the log: {self.lines[-5:]}")
+AssertionError: no 'insert_retry' in the log: ['{"event":"paused"}', '{"event":"stopping"}', '{"complete":false,"event":"stopped","received":32000,"stored":14000}', '{"error":"not everything received was stored and committed; the rest comes again at the next start","event":"consumer_failed"}', 'np-ingest: ClickHouse error, this batch was not committed: bad response: Code: 394. DB::Exception: Query was cancelled. (QUERY_WAS_CANCELLED) (version 26.8.82.12 (official build))']
+
+----------------------------------------------------------------------
+Ran 13 tests in 389.973s
+
+FAILED (failures=1, errors=2)
+reset: group, topic and tables are new
+kafka volume: 5 MiB
+clickhouse volume: 486 MiB
+postgres volume: 63 MiB
+
+AC9: 3 rebalances, 100000 records, 101600 rows stored
+kafka volume: 49 MiB
+clickhouse volume: 536 MiB
+postgres volume: 63 MiB
+
+AC10 (): received 28000 during the outage, 9 retries, longest overflow 0, peak memory 73 MiB
+kafka volume: 92 MiB
+clickhouse volume: 552 MiB
+postgres volume: 63 MiB
+
+AC10 ('--queue-records', '300', '--batch-rows', '400'): received 1000 during the outage, 9 retries, longest overflow 811, peak memory 57 MiB
+kafka volume: 136 MiB
+clickhouse volume: 558 MiB
+postgres volume: 63 MiB
+kafka volume: 179 MiB
+clickhouse volume: 576 MiB
+postgres volume: 63 MiB
+
+AC11 under load: exit 0 after 1.8 s, received 11000, committed 11000
+kafka volume: 223 MiB
+clickhouse volume: 634 MiB
+postgres volume: 63 MiB
+
+SIGTERM while Kafka is down: exit 4 after 9.0 s, committed 5500
+kafka volume: 267 MiB
+clickhouse volume: 660 MiB
+postgres volume: 63 MiB
+kafka volume: 267 MiB
+clickhouse volume: 660 MiB
+postgres volume: 63 MiB
+
+AC13: np-ingest: cannot continue at the committed offset. telemetry.raw.v1 partition 1: committed offset 186062, but Kafka has 217057 to 217062. For a new group, run np-ingest init-group. Otherwise records were deleted before they were read: run make m2-reset and send the files again
+reset: group, topic and tables are new
+kafka volume: 310 MiB
+clickhouse volume: 407 MiB
+postgres volume: 63 MiB
+kafka volume: 354 MiB
+clickhouse volume: 513 MiB
+kafka volume: 354 MiB
+kafka volume: 354 MiB
+clickhouse volume: 518 MiB
+postgres volume: 63 MiB
+
+B1: exit 4 after 0.7 s, received 15335, committed 3200
+kafka volume: 398 MiB
+clickhouse volume: 551 MiB
+postgres volume: 63 MiB
+
+B2: exit 4 after 10.0 s, committed 36000
+make: *** [m2-test-faults] Error 1

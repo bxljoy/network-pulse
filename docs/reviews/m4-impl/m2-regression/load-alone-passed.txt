@@ -1,0 +1,20 @@
+    Finished `release` profile [optimized] target(s) in 0.10s
+build/np-gen:  Mach-O 64-bit executable arm64
+build/np-eval: Mach-O 64-bit executable arm64
+    Finished `release` profile [optimized] target(s) in 0.18s
+test_ac02_ac17_100000_records (__main__.Load.test_ac02_ac17_100000_records) ... NAME                        MEM USAGE / LIMIT   CPU %
+networkpulse-kafka-1        470.4MiB / 1GiB     1.38%
+networkpulse-clickhouse-1   294.6MiB / 3GiB     2.82%
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 46.266s
+
+OK
+reset: group, topic and tables are new
+
+AC2: 100000 records equal np-eval. Sent in 0.7 s, all stored and committed after 2.0 s, metrics query 78 ms, np-ingest peak 76 MiB
+AC17: 200000 records caught up in 2.9 s. Peaks in MiB: np-ingest 117 of 256, networkpulse-kafka-1 560 of 1024, networkpulse-clickhouse-1 366 of 3072
+kafka volume: 179 MiB
+clickhouse volume: 574 MiB
+postgres volume: 63 MiB
