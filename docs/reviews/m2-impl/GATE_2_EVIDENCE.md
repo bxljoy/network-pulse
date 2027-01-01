@@ -1,7 +1,7 @@
 # M2 Gate 2 Evidence
 
 **Date:** 2027-01-01 | **Tested commit:** `596d36e92485212fa21238b45599a9cdc6463878` | **Specification:** `docs/plans/M2_PROPOSAL.md`, revision 0.3
-**Result:** all criteria AC1 to AC19 pass on the final code. The decision is the owner's. M3 is not started.
+**Result:** the tests for AC1 to AC19 pass on this commit. **The review that followed found two blocking defects** that these tests miss, in the exit code and in the shutdown limit. Neither loses data. They are not fixed yet: see [GATE_2_REVIEW_CONSOLIDATED.md](GATE_2_REVIEW_CONSOLIDATED.md). M3 is not started.
 
 Only documents changed after the tested commit. Repeat with `make m2-test` (13 min 56 s here; it resets the local topic and tables). Gate 1: [GATE_1_EVIDENCE.md](GATE_1_EVIDENCE.md).
 
@@ -23,7 +23,7 @@ The owner accepted this on 2027-01-01. It is change C3 in section 6.4 of the spe
 | AC8 | Pass | Unit test: the commit is repeated without any new record |
 | AC9 | Pass | One consumer joins and leaves cleanly, another joins and is killed. 3 rebalances, 1,600 rows stored twice, result unchanged |
 | AC10 | Pass | 25 seconds without ClickHouse, with `max.poll.interval.ms` at 10 seconds. No consumer left its group. With a queue of 300, up to 693 records waited in the overflow list; a partition assigned meanwhile stayed paused |
-| AC11 | Pass | Under load: exit 0 after 0.8 s. During an outage: exit 4 after 8.2 s. A restart completes the run each time |
+| AC11 | Tests pass, but see B1 and B2 in the review | Under load: exit 0 after 0.8 s. During an outage: exit 4 after 8.2 s. A restart completes the run each time |
 | AC13 | Pass | "partition 1: committed offset 186062, but Kafka has 217057 to 217062". A group without offsets does not start. `init-group` refuses a group that has some |
 | AC16 | Pass | 10 of 10 starts under 0.1 s. Broker restart while consuming, and while producing: both runs complete |
 | AC17 | Pass | See section 4 |
