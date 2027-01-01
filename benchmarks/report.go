@@ -167,7 +167,9 @@ func report() error {
 			d.restarts(all)
 		}
 		d.ingestion(all, tier)
-		d.sizes(all, tier)
+		if err := d.sizes(all, tier); err != nil {
+			return err
+		}
 		d.resources(all)
 		if tier == "100k" {
 			d.trackB(all)
@@ -357,15 +359,21 @@ func (d *document) loads(found map[string]records) {
 			batches = append(batches, r.ints("batch_us")...)
 		}
 		slices.Sort(batches)
+		log := "–"
+		if config != "clickhouse" {
+			log = spread(all.collect(func(r record) float64 {
+				return r.sub("facts").num("wal_position") - r.sub("facts_before").num("wal_position")
+			}), mib)
+		}
 		rows = append(rows, []string{configTitle[config], spread(rate("none"), whole), spread(rate("settle_us"), whole),
 			ms(median(batches)), ms(float64(rank(batches, 95))),
 			spread(all.collect(func(r record) float64 { return r.sub("load_usage").num("cpu_s") }), one),
 			spread(all.collect(func(r record) float64 {
 				return r.sub("load_usage").num("disk_written_bytes") + r.sub("settle_usage").num("disk_written_bytes")
-			}), mib),
+			}), mib), log,
 			spread(all.collect(func(r record) float64 { wal, files := flushes(r); return wal + files }), whole)})
 	}
-	d.table("Configuration|Thousand rows per second, acknowledged|… and settled|Batch, median|Batch, p95|CPU, s|Disk written, MiB|Flushes while loading", rows)
+	d.table("Configuration|Thousand rows per second, acknowledged|… and settled|Batch, median|Batch, p95|CPU, s|Disk written, MiB|WAL, MiB|Flushes while loading", rows)
 }
 
 func (d *document) ingestion(all records, tier string) {
@@ -378,7 +386,7 @@ func (d *document) ingestion(all records, tier string) {
 		return out
 	}
 	d.loads(pick("main"))
-	d.p("\"Settled\" includes `VACUUM (ANALYZE)` and `CHECKPOINT`, or the end of ClickHouse's merges. Flushes are WAL flushes, or flushed files and folders.")
+	d.p("\"Settled\" includes `VACUUM (ANALYZE)` and `CHECKPOINT`, or the end of ClickHouse's merges. Flushes are WAL flushes, or flushed files and folders. \"Disk written\" counts what the container sent to the disk device; the WAL is part of it once it is flushed. ClickHouse has no WAL.")
 	var rows [][]string
 	for _, r := range all.where("kind", "convert", "track", "a") {
 		rows = append(rows, []string{fmt.Sprint(r.num("round")), ms(r.num("convert_us")), ms(r.num("settle_us")),
@@ -391,13 +399,16 @@ func (d *document) ingestion(all records, tier string) {
 		d.loads(pick("small"))
 		d.p("### Loading, track A, class W (written, no flush requested), batches of 10,000")
 		d.loads(pick("written"))
-		d.p("For PostgreSQL and TimescaleDB this is `fsync=off`, which is acceptable only in a database that may be thrown away.")
+		d.p("For PostgreSQL and TimescaleDB this is `fsync=off`, which is acceptable only in a database that may be thrown away. 0.0 MiB written does not mean that nothing was written: the data, and the WAL in the next column, were still in the memory of the operating system.")
 	}
 }
 
-func (d *document) sizes(all records, tier string) {
+func (d *document) sizes(all records, tier string) error {
 	d.p("### Size after settling, track A")
-	input := inputBytes(tier)
+	input, err := inputBytes(tier)
+	if err != nil {
+		return err
+	}
 	n := float64(tiers[tier].Records())
 	var rows [][]string
 	for _, config := range configs {
@@ -411,11 +422,12 @@ func (d *document) sizes(all records, tier string) {
 		table, index := facts.num("table_bytes"), facts.num("index_bytes")
 		// ClickHouse's table size already contains its small key and index files.
 		hashes, how := facts.num("hash_bytes"), "measured"
-		if hashes == 0 {
+		if config == "clickhouse" {
+			// Not its own number: compact parts report 0 for each column. The two columns are
+			// not compressed, so 64 bytes per row is exact.
+			hashes, how = 64*n, "calculated"
+		} else if hashes == 0 {
 			hashes, how = facts.num("hash_bytes_calc"), "calculated"
-			if config == "clickhouse" {
-				hashes = 64 * n
-			}
 		}
 		total := table + index
 		extra := fmt.Sprintf("%.0f chunks", facts.num("chunks"))
@@ -431,10 +443,7 @@ func (d *document) sizes(all records, tier string) {
 	r := all.where("kind", "load", "name", "main", "config", "clickhouse")
 	d.p("The JSON input has %s MiB. ClickHouse's own columns without compression: %s MiB. TimescaleDB's rowstore is the uncompressed form of its columnstore.",
 		mib(input), mib(r[len(r)-1].sub("facts").num("uncompressed_bytes")))
-}
-
-func inputBytes(tier string) float64 {
-	return map[string]float64{"100k": datasetBytes("100k"), "1m": datasetBytes("1m")}[tier]
+	return nil
 }
 
 func (d *document) resources(all records) {
@@ -605,6 +614,7 @@ func (d *document) lifecycle() error {
 	d.p("Rollup times are never mixed with the raw query times above. Times here are single runs, except where a median is named.")
 	skip := map[string]bool{"experiment": true, "step": true, "kind": true, "at": true, "commit": true, "go": true, "tier": true, "base": true}
 	var rows [][]string
+	seen := map[string]bool{} // the recorded run noted two steps twice, with the same result
 	for _, r := range all.where("kind", "lifecycle") {
 		var facts []string
 		for key, value := range r {
@@ -626,7 +636,11 @@ func (d *document) lifecycle() error {
 			facts = append(facts, strings.ReplaceAll(strings.ReplaceAll(key, "_", " ")+": "+text, "|", " / "))
 		}
 		sort.Strings(facts)
-		rows = append(rows, []string{r.text("experiment"), r.text("step"), strings.Join(facts, "<br>")})
+		row := []string{r.text("experiment"), r.text("step"), strings.Join(facts, "<br>")}
+		if key := strings.Join(row, "|"); !seen[key] {
+			seen[key] = true
+			rows = append(rows, row)
+		}
 	}
 	d.table("|Step|Result", rows)
 	return nil

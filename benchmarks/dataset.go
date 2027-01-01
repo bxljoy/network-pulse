@@ -67,6 +67,7 @@ type partRecord struct {
 	Part        string `json:"part"`
 	Command     string `json:"command"`
 	InputSHA256 string `json:"input_sha256"`
+	InputBytes  int    `json:"input_bytes"`
 	Status      string `json:"np_eval_status"`
 }
 
@@ -120,21 +121,31 @@ func makeDataset(t Tier, again bool) ([]partRecord, error) {
 			return nil, err
 		}
 		sum := sha256.Sum256(data)
-		record.InputSHA256 = hex.EncodeToString(sum[:])
+		record.InputSHA256, record.InputBytes = hex.EncodeToString(sum[:]), len(data)
 		records = append(records, record)
 	}
 	return records, nil
 }
 
-// datasetBytes is the size of a tier's input files.
-func datasetBytes(tier string) float64 {
-	total := 0.0
-	for part := 1; part <= parts; part++ {
-		if info, err := os.Stat(filepath.Join(root, "data", "bench", tier, partName(tier, part)+".jsonl")); err == nil {
-			total += float64(info.Size())
-		}
+// inputBytes is the size of a tier's input files, as recorded in dataset.json. The files
+// themselves may have been deleted.
+func inputBytes(tier string) (float64, error) {
+	text, err := os.ReadFile(filepath.Join(root, "benchmarks", "dataset.json"))
+	if err != nil {
+		return 0, err
 	}
-	return total
+	var all map[string][]partRecord
+	if err := json.Unmarshal(text, &all); err != nil {
+		return 0, err
+	}
+	total := 0
+	for _, record := range all[tier] {
+		total += record.InputBytes
+	}
+	if total == 0 {
+		return 0, fmt.Errorf("dataset.json has no input sizes for %s", tier)
+	}
+	return float64(total), nil
 }
 
 func loadDataset(t Tier) (*Dataset, error) {

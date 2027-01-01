@@ -384,7 +384,7 @@ func (s *pg) Settings() (map[string]string, error) {
 	rows, err := c.Query(background, `SELECT name, setting || coalesce(' ' || unit, '') FROM pg_settings
 		WHERE source NOT IN ('default', 'client', 'session')
 		   OR name IN ('server_version', 'fsync', 'synchronous_commit', 'full_page_writes', 'wal_sync_method', 'io_method',
-		               'shared_preload_libraries')
+		               'shared_preload_libraries', 'autovacuum')
 		UNION ALL SELECT 'extension ' || extname, extversion FROM pg_extension`)
 	if err != nil {
 		return nil, err

@@ -4,60 +4,70 @@
    "part": "bench-100k-01",
    "command": "np-gen --dataset-id bench-100k-01 --seed 1001 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 1000 --interval-us 600000000 --region region-01 --network-domain edge --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "a80667da96cb13565a34d2d02fa6342c29e2df6e1862722d0dd846a588d34aed",
+   "input_bytes": 3838085,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-100k-02",
    "command": "np-gen --dataset-id bench-100k-02 --seed 1002 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 1000 --interval-us 600000000 --region region-02 --network-domain core --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "e8f7499e48e252aa612b96d56ee2ba8b8b016e95fa3433b5c156849f7ad81bb7",
+   "input_bytes": 3838091,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-100k-03",
    "command": "np-gen --dataset-id bench-100k-03 --seed 1003 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 1000 --interval-us 600000000 --region region-03 --network-domain edge --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "be27c4ae74699c35feedf68f4d73dd999f7f5670be1767f7021c28fb0fb1f9da",
+   "input_bytes": 3837962,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-100k-04",
    "command": "np-gen --dataset-id bench-100k-04 --seed 1004 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 1000 --interval-us 600000000 --region region-04 --network-domain core --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "d9fa15380e40a9f58436b130890fb3e815fee9e53995e8a720e2e7e4da060ba5",
+   "input_bytes": 3838071,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-100k-05",
    "command": "np-gen --dataset-id bench-100k-05 --seed 1005 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 1000 --interval-us 600000000 --region region-05 --network-domain edge --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "d89549d1b22e62a58b4bc98e78eff495649a7862177c904b055601ad1e4f7604",
+   "input_bytes": 3837991,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-100k-06",
    "command": "np-gen --dataset-id bench-100k-06 --seed 1006 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 1000 --interval-us 600000000 --region region-06 --network-domain core --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "e0ce0f6410aa448d7f83a0a92efdddf98bbdc4f511c3c6d54c992e3f0be01094",
+   "input_bytes": 3838000,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-100k-07",
    "command": "np-gen --dataset-id bench-100k-07 --seed 1007 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 1000 --interval-us 600000000 --region region-07 --network-domain edge --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "3152e59cc5706e2e8ec7d289b51bcafb171fede453dd6e5a91f2c66768aea533",
+   "input_bytes": 3837821,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-100k-08",
    "command": "np-gen --dataset-id bench-100k-08 --seed 1008 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 1000 --interval-us 600000000 --region region-08 --network-domain core --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "29ef10504267cef5d7d67a1159eb3c85d47ee90859fef92875fbbadf72557857",
+   "input_bytes": 3837778,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-100k-09",
    "command": "np-gen --dataset-id bench-100k-09 --seed 1009 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 1000 --interval-us 600000000 --region region-09 --network-domain edge --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "5671661e3e3b416597fa65c04e8ef80e59e3015bcd436f293f409f1bce15fd66",
+   "input_bytes": 3837924,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-100k-10",
    "command": "np-gen --dataset-id bench-100k-10 --seed 1010 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 1000 --interval-us 600000000 --region region-10 --network-domain core --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "a1c0dee102a0e0847a0423404e0835456671f8420a4adeaebf69dd045414114e",
+   "input_bytes": 3837892,
    "np_eval_status": "complete"
   }
  ],
@@ -66,60 +76,70 @@
    "part": "bench-10k-01",
    "command": "np-gen --dataset-id bench-10k-01 --seed 1001 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 100 --interval-us 3600000000 --region region-01 --network-domain edge --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "1519a581bd91677a6824f148a5320adac7801163a8179e7a59bc0c1f84f0319f",
+   "input_bytes": 382855,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-10k-02",
    "command": "np-gen --dataset-id bench-10k-02 --seed 1002 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 100 --interval-us 3600000000 --region region-02 --network-domain core --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "4bd0ec3b0cd3a200594771fd2f252bd6ef97cb42e9f3b7e68e0671d202d45ed5",
+   "input_bytes": 382817,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-10k-03",
    "command": "np-gen --dataset-id bench-10k-03 --seed 1003 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 100 --interval-us 3600000000 --region region-03 --network-domain edge --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "2ad437549c96dedad6f56b44affa3f2c3a0a8c69ef6ea50f49526edffe17c58f",
+   "input_bytes": 382794,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-10k-04",
    "command": "np-gen --dataset-id bench-10k-04 --seed 1004 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 100 --interval-us 3600000000 --region region-04 --network-domain core --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "7a6f49c5a42b4107253848db8f54cbe28dee27d707507a1b4a6074ad55c6b6ef",
+   "input_bytes": 382793,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-10k-05",
    "command": "np-gen --dataset-id bench-10k-05 --seed 1005 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 100 --interval-us 3600000000 --region region-05 --network-domain edge --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "735146e29bde4e441342ce619d1276cb3bd6221ca9c69e468db6433b56e84699",
+   "input_bytes": 382785,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-10k-06",
    "command": "np-gen --dataset-id bench-10k-06 --seed 1006 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 100 --interval-us 3600000000 --region region-06 --network-domain core --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "12e0258aed98637bd6d229bc2917d5388ffdbd73d0f79549517e85876e08a369",
+   "input_bytes": 382847,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-10k-07",
    "command": "np-gen --dataset-id bench-10k-07 --seed 1007 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 100 --interval-us 3600000000 --region region-07 --network-domain edge --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "ac2ab39e5f2336ede28ac48270a3fcf6506536e245defbc3da430be3da2a4012",
+   "input_bytes": 382837,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-10k-08",
    "command": "np-gen --dataset-id bench-10k-08 --seed 1008 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 100 --interval-us 3600000000 --region region-08 --network-domain core --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "76003a92b320e839508ee1b336d36a5600120f37c30b1e3639111d82de9d1bb8",
+   "input_bytes": 382724,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-10k-09",
    "command": "np-gen --dataset-id bench-10k-09 --seed 1009 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 100 --interval-us 3600000000 --region region-09 --network-domain edge --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "aa0f799cc87334df8315b52f96ea289cbaf290d085585c1dcfb168a2e9f46388",
+   "input_bytes": 382839,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-10k-10",
    "command": "np-gen --dataset-id bench-10k-10 --seed 1010 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 100 --interval-us 3600000000 --region region-10 --network-domain core --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "251c3d27ea981ae4340c26190635fa1615d66568011fd73f8adcc82804fd45c4",
+   "input_bytes": 382827,
    "np_eval_status": "complete"
   }
  ],
@@ -128,60 +148,70 @@
    "part": "bench-1m-01",
    "command": "np-gen --dataset-id bench-1m-01 --seed 1001 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 10000 --interval-us 60000000 --region region-01 --network-domain edge --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "bb18bcced5e6fb7653bab91874bc53016736ef2385989862b64635b60c432c0a",
+   "input_bytes": 38179296,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-1m-02",
    "command": "np-gen --dataset-id bench-1m-02 --seed 1002 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 10000 --interval-us 60000000 --region region-02 --network-domain core --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "c3e5d67f7bc97f89e081d94b8fd77236cf59b0427409163c1a558cfb0ee3d360",
+   "input_bytes": 38179402,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-1m-03",
    "command": "np-gen --dataset-id bench-1m-03 --seed 1003 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 10000 --interval-us 60000000 --region region-03 --network-domain edge --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "28575ee9173d27ea6d9a511df95cb7a775816739fc3018ebf6c8331f6927048e",
+   "input_bytes": 38179127,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-1m-04",
    "command": "np-gen --dataset-id bench-1m-04 --seed 1004 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 10000 --interval-us 60000000 --region region-04 --network-domain core --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "49d2cdb2bec329f7df97195e46c467ae81ae01780af729a46c971f2586ebc01e",
+   "input_bytes": 38179687,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-1m-05",
    "command": "np-gen --dataset-id bench-1m-05 --seed 1005 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 10000 --interval-us 60000000 --region region-05 --network-domain edge --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "02c062e8b8b85291206d20f6945bcd93345c41fcfcacf4ca905595a7e2de10f4",
+   "input_bytes": 38179687,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-1m-06",
    "command": "np-gen --dataset-id bench-1m-06 --seed 1006 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 10000 --interval-us 60000000 --region region-06 --network-domain core --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "9bc665ad1d23244c4a6da8d87e89642bfa49e125f2b2188178a650c045958607",
+   "input_bytes": 38179080,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-1m-07",
    "command": "np-gen --dataset-id bench-1m-07 --seed 1007 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 10000 --interval-us 60000000 --region region-07 --network-domain edge --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "9e7d90bb5d6b37b6bbb056a8570a08b7f10f4188cf4b3e822d987e9b7daa9fbf",
+   "input_bytes": 38179444,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-1m-08",
    "command": "np-gen --dataset-id bench-1m-08 --seed 1008 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 10000 --interval-us 60000000 --region region-08 --network-domain core --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "486d981d23cab0c4da9b892730a86cfb252514927c90de407d6857d1db4bdb77",
+   "input_bytes": 38178861,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-1m-09",
    "command": "np-gen --dataset-id bench-1m-09 --seed 1009 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 10000 --interval-us 60000000 --region region-09 --network-domain edge --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "1e11cc0bb752d08940971026ad6951b3b9de6ad7efbe2314e107306329650cbb",
+   "input_bytes": 38179321,
    "np_eval_status": "complete"
   },
   {
    "part": "bench-1m-10",
    "command": "np-gen --dataset-id bench-1m-10 --seed 1010 --base-time 2026-01-01T00:00:00.000000Z --node-count 10 --observations-per-node 10000 --interval-us 60000000 --region region-10 --network-domain core --window-us 3600000000 --window-start 2026-01-01T00:00:00.000000Z --window-end 2026-01-08T00:00:00.000000Z",
    "input_sha256": "90ec2cfef0bfbd687a4631fead77dd021d8f386b316b5146f10504aacae28627",
+   "input_bytes": 38178986,
    "np_eval_status": "complete"
   }
  ]

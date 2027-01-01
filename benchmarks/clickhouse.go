@@ -188,7 +188,7 @@ func (s *ch) Facts() (map[string]int64, error) {
 		(SELECT sum(primary_key_size) + sum(secondary_indices_compressed_bytes)`+active+`) AS index_bytes_inside,
 		(SELECT count()`+active+`) AS parts,
 		(SELECT sum(data_uncompressed_bytes)`+active+`) AS uncompressed_bytes,
-		(SELECT sum(column_data_compressed_bytes)`+columns+` AND column IN ('event_id', 'payload_hash')) AS hash_bytes, -- 0 for small parts, which keep all columns in one file
+		(SELECT sum(column_data_compressed_bytes)`+columns+` AND column IN ('event_id', 'payload_hash')) AS hash_bytes, -- too low: parts in the compact format report 0 for each column
 		(SELECT sum(value) FROM system.events WHERE event = 'FileSync') AS file_flushes,
 		(SELECT sum(value) FROM system.events WHERE event = 'DirectorySync') AS directory_flushes
 		FORMAT JSONEachRow SETTINGS output_format_json_quote_64bit_integers = 0`, nil, nil)
@@ -200,9 +200,11 @@ func (s *ch) Facts() (map[string]int64, error) {
 }
 
 func (s *ch) Settings() (map[string]string, error) {
-	out := map[string]string{}
+	// This one belongs to the HTTP interface, so the server does not list it.
+	out := map[string]string{"request wait_end_of_query": chSettings["wait_end_of_query"]}
 	answer, err := s.request(`SELECT 'server_version', version() UNION ALL
-		SELECT name, value FROM system.settings WHERE changed UNION ALL
+		SELECT name, value FROM system.settings WHERE changed OR name IN
+			('max_threads', 'async_insert', 'use_query_cache', 'use_query_condition_cache') UNION ALL
 		SELECT concat('server ', name), value FROM system.server_settings WHERE changed FORMAT TSV`, nil, nil)
 	if err != nil {
 		return nil, err

@@ -424,11 +424,11 @@ func measureEngine(engine, variant string, d *Dataset, round int, large bool, lo
 	}
 	if !large {
 		// I2, small batches, and I3, the other durability class.
-		for name, in := range map[string]struct {
-			class string
-			size  int
-		}{"small": {"F", 1_000}, "written": {"W", 10_000}} {
-			if err := b.load(name, Schema{Track: "a", Class: in.class}, in.size); err != nil {
+		for _, in := range []struct {
+			name, class string
+			size        int
+		}{{"small", "F", 1_000}, {"written", "W", 10_000}} {
+			if err := b.load(in.name, Schema{Track: "a", Class: in.class}, in.size); err != nil {
 				return err
 			}
 			if err := checkAll(b.store, d, "a"); err != nil {

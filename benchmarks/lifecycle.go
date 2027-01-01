@@ -217,8 +217,16 @@ func lifecycle() error {
 		return err
 	}
 	s := &story{db: db, conn: conn, data: d, log: log, base: base}
-	again := func() error { s.mute = true; defer func() { s.mute = false }(); return s.lateArrival() }
-	for _, step := range []func() error{s.lateRows, s.rollups, s.lateArrival, s.policies, s.strayRow, again, s.policies, s.wrongRefresh} {
+	// The same start once more for wrongRefresh, without recording it twice.
+	again := func() error {
+		s.mute = true
+		defer func() { s.mute = false }()
+		if err := s.lateArrival(); err != nil {
+			return err
+		}
+		return s.policies()
+	}
+	for _, step := range []func() error{s.lateRows, s.rollups, s.lateArrival, s.policies, s.strayRow, again, s.wrongRefresh} {
 		if err := step(); err != nil {
 			return err
 		}

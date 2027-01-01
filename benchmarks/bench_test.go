@@ -102,3 +102,25 @@ func TestBatchesKeepEveryRow(t *testing.T) {
 		t.Fatal(sizes)
 	}
 }
+
+// The report must work without data/bench/, and it must not take ClickHouse's own number for
+// the hash columns, which leaves out compact parts.
+func TestSizesInTheReport(t *testing.T) {
+	all, err := load("round-1m-1", "round-1m-2", "round-1m-3")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := &document{}
+	if err := d.sizes(all, "1m"); err != nil {
+		t.Fatal(err)
+	}
+	text := d.String()
+	for _, want := range []string{"| 61.0, calculated | 10 | 5.1× | 7 parts |", "The JSON input has 364.1 MiB"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("%q is missing in:\n%s", want, text)
+		}
+	}
+	if _, err := inputBytes("unknown"); err == nil {
+		t.Error("a tier without recorded sizes must be an error")
+	}
+}
