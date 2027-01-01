@@ -52,6 +52,8 @@ The contract is `contracts/openapi-v1.yaml`.
 | 401 | Token missing or wrong | See above |
 | 409 `dataset_conflicted` | An event was stored with two contents | The source is wrong. The answer lists the events |
 | 422 `query_too_large` | Over 2,000,000 rows read or 512 MiB. A query reads the stored rows three times, so this is reached at about 660,000 stored rows | Redelivered copies count too: a merge removes them. Otherwise this needs a new decision |
+| 431, plain text | More than about 20 KiB of URL and headers | The HTTP server refuses it before the API sees it. Send less |
+| 500 `internal_error` | A bug in `np-api` | Keep the log line with this `request_id`, and report it |
 | 503 `busy` | Two dataset requests are already running | Ask again after a second |
 | 503 `store_unavailable` | See `/readyz`. In the log, the line with the same `request_id` has ClickHouse's or PostgreSQL's error number | Start the store; the API needs no restart |
 | `np-registry`: a migration file has changed | An applied file was edited | Restore it, and put the change into a new file |

@@ -1,9 +1,10 @@
 # M3 Gate 3 Evidence
 
 **Date:** 2027-01-01 | **Tested commit:** `a453e9a` | **Specification:** `docs/plans/M3_PROPOSAL.md`, revision 0.2
-**Result:** 21 of 22 criteria pass completely. AC18 passes except for one state that was only partly tested (section 1). The decision is the owner's. M4 is not started.
+**Decision:** the owner approved Gate 3 and accepted M3 on 2027-01-01; see section 10. M4 is not started.
+**Result:** 21 of 22 criteria pass. AC18 was only partially verified: one state of PostgreSQL was not fully tested (section 1), and the owner accepted that as a limitation.
 
-Only documents changed after the tested commit. Repeat with `make m3-test` (about 4 minutes), `make m3-test-setup` and `make m2-test`. All three reset local data.
+After the tested commit, only documents changed, and the description text at the top of the contract (A2). Repeat with `make m3-test` (about 4 minutes), `make m3-test-setup` and `make m2-test`. All three reset local data.
 
 ## 1. Acceptance criteria
 
@@ -25,7 +26,7 @@ Only documents changed after the tested commit. Repeat with `make m3-test` (abou
 | AC15 | Pass | Every path and status of the contract occurs in a Go test. About 1,100 recorded answers of the real program also fit |
 | AC16 | Pass | Nodes with limits 1 to 9 and devices with limits 1 to 200, each once and in the same order; 11 label pairs; a node that is not registered |
 | AC17 | Pass | 401 on all paths but `/healthz`, also on unknown ones. Logs and answers of all runs contain no secret from `.env` and no SQL |
-| AC18 | **Pass, one part incomplete** | M1 and M2 pass (section 3). The four M2 commands work with PostgreSQL stopped, running and without a container, and with a one-line `.env`. **Not complete:** "never started" in the strict sense, without a volume. `m2-up` and `m2-usage` worked in that state before PostgreSQL's first start, but `m2-reset` and `m2-down` were not tried. Testing it again needs PostgreSQL's volume deleted, and the safety check of the coding tool refused that command. Those two commands never touch the volume |
+| AC18 | **Partially verified; accepted by the owner as a limitation** | M1 and M2 pass (section 3). The four M2 commands work with PostgreSQL stopped, running and without a container, and with a one-line `.env`. **Not verified:** "never started" in the strict sense, without a volume. `m2-up` and `m2-usage` worked in that state before PostgreSQL's first start, but `m2-reset` and `m2-down` were not tried. Testing it again needs PostgreSQL's volume deleted, and the safety check of the coding tool refused that command. Those two commands never touch the volume |
 | AC19 | Pass | 24 wrong answers from a fake server. Real server: 5 of 5 queries were cancelled when the client left |
 | AC20 | Pass | Four addresses and six missing or empty secrets refused. SIGTERM with a running request: 200, then exit code 0. Ports are read from the effective Compose configuration. Unfinished headers are cut off after 5 s |
 | AC21 | Pass | All 93 fixtures stored once, twice with merges stopped, and merged: the same answers |
@@ -141,7 +142,7 @@ One table, `devices`, as in section 5 of the specification, and `schema_migratio
 
 [M3_IMPL_REVIEW_CONSOLIDATED.md](M3_IMPL_REVIEW_CONSOLIDATED.md): no blocking finding; all seven others are fixed.
 
-## 8. Additions to the specification, for the owner to accept
+## 8. Additions to the specification, accepted by the owner
 
 | # | What | Why |
 |---|---|---|
@@ -156,10 +157,20 @@ One table, `devices`, as in section 5 of the specification, and `schema_migratio
 4. **`caught_up` is a statement about a moment.** The offsets are not one snapshot, and the lag belongs to the whole topic (section 8.1 of the specification).
 5. **Kafka has no access control.** Only the code keeps the API from writing.
 6. **One static token, no TLS.** Enough for loopback only.
-7. **The strict "never started" state** in AC18.
+7. **AC18 is only partially verified:** `m2-reset` and `m2-down` were not tried before PostgreSQL's first start.
+8. **The PostgreSQL image was not scanned** for known vulnerabilities.
 
-## 10. Recommendation
+## 10. Acceptance
 
-Accept M3 at Gate 3, with A1 and A2. Merging [PR 17](https://github.com/bxljoy/network-pulse/pull/17), `AGENTS.md` and M4 are separate decisions.
+The owner approved Gate 3 and accepted M3 on 2027-01-01, within the scope of a personal learning project. The decision includes:
 
-Issues: XIA-155, XIA-156 and XIA-157 are done; XIA-158 waits for this decision. Notes and exercises: `docs/learning/m3-notes.md`. Operation: `docs/runbooks/m3-local.md`.
+- AC18 as a documented limitation, **not** as a passed criterion. No database volume is to be deleted only to complete it.
+- Additions A1 and A2.
+- The limits in section 9, among them the size limit for queries, the image that was not scanned, and the nearly full `build/` folder.
+
+| Code | Independent review | Tests |
+|---|---|---|
+| The implementation (`3f87f95`) | Yes, by Antigravity: approve with changes | By the author |
+| The fixes for F1 to F7 and four test gaps (`a453e9a`) | **No.** The owner decided that no further review is needed | By the author, full regression |
+
+Pull request: [#17](https://github.com/bxljoy/network-pulse/pull/17). Issues: XIA-155 to XIA-158. Notes and exercises: `docs/learning/m3-notes.md`. Operation: `docs/runbooks/m3-local.md`.

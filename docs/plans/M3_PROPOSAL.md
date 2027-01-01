@@ -1,6 +1,6 @@
 # M3 Proposal and Specification — Go API and PostgreSQL Registry
 
-**Status:** APPROVED as the M3 specification, revision 0.2, by the owner on 2027-01-01, with clarifications C1 and C2 (section 9.1) and C3 (section 10, AC20). Phases 1 to 4 are authorized, up to Gate 3.
+**Status:** APPROVED as the M3 specification, revision 0.2, by the owner on 2027-01-01, with clarifications C1 and C2 (section 9.1) and C3 (section 10, AC20). Phases 1 to 4 are authorized, up to Gate 3. The owner accepted M3 at Gate 3 on 2027-01-01, with additions A1 and A2 (section 7.4).
 **Date:** 2027-01-01 | **Baseline:** `main` at `b9da359` | **Author:** Claude Code
 **Builds on:** Master Plan v0.4, ADR-001 to ADR-004, threat model v0.4, M1 specification v0.4 with its Errata, M2 specification (`M2_PROPOSAL.md`) revision 0.3
 **History:** draft 0.1 was reviewed once by Antigravity. On 2027-01-01 the owner accepted all findings, approved D1 to D5 and added clarifications. See [the consolidated review](../reviews/m3-proposal/M3_PROPOSAL_CONSOLIDATED_REVIEW.md) and [the resolution of each finding](../reviews/m3-proposal/M3_FINDINGS_RESOLUTION.md).
@@ -218,6 +218,11 @@ Errors use `application/problem+json` (RFC 9457) with a stable `code` and a requ
 | 414 | `uri_too_long` | Over 8 KiB |
 | 422 | `query_too_large` | A ClickHouse limit on rows or memory was reached. Memory can also run out for the whole server; the error number is the same |
 | 503 | `store_unavailable`, `busy` | A store is down, too slow or gave an unusable answer; or too many queries are running |
+
+**Additions, approved by the owner at Gate 3 on 2027-01-01:**
+
+- **A1:** 500 `internal_error` for a bug in `np-api`. Neither the answer nor the log contains details of the error.
+- **A2, the one exception to the JSON format:** above about 20 KiB of URL and headers together, Go's HTTP server answers 431 in plain text, before `np-api` sees the request. Between 8 KiB and that size, the answer is 414 as above.
 
 ### 7.5 What is never logged
 

@@ -14,6 +14,9 @@ info:
 
     Unknown paths give 404 `not_found`, and other methods than GET give 405
     `method_not_allowed`, both with a `Problem` body. Without a valid token both give 401.
+
+    One error is not a `Problem`: above about 20 KiB of URL and headers together, the HTTP
+    server itself answers 431 in plain text.
 servers:
   - url: http://127.0.0.1:8080
 security:
