@@ -3,7 +3,7 @@
 	m2-up m2-down m2-reset m2-usage m2-build m2-startup-check \
 	m2-lint m2-test-unit m2-test-storage m2-test-producer m2-test-end-to-end m2-test-faults m2-test-load m2-test \
 	m3-build m3-up m3-migrate m3-run m3-lint m3-test-unit m3-test-registry m3-test-setup m3-test-api m3-test-faults \
-	m3-test-load m3-test
+	m3-test-load m3-check-responses m3-test
 
 export APPROVED_ROOT
 export GATE
@@ -216,7 +216,7 @@ m2-test: m2-lint m2-test-unit m2-up m2-test-storage m2-test-producer m2-test-end
 WITH_SECRETS := set -a; . ./.env; set +a;
 
 m3-build:
-	@$(OFFLINE) go -C api build -o ../build/np-registry ./cmd/np-registry
+	@$(OFFLINE) go -C api build -o ../build/ ./cmd/np-registry ./cmd/np-api
 
 # Starts all three containers and creates what is missing in each.
 m3-up: m3-build
@@ -241,3 +241,33 @@ m3-test-registry:
 # Stops and starts the containers, and resets the M2 topic and tables.
 m3-test-setup: m3-build
 	@$(M2_PY) tests/m3/test_setup.py
+
+# The API on 127.0.0.1:8080, until Ctrl-C. Its token is NP_API_TOKEN in .env.
+m3-run: m3-build
+	@$(WITH_SECRETS) exec build/np-api
+
+# The real np-api against the real stores. They reset the topic and the tables, and the
+# answers are then compared with the OpenAPI contract.
+m3-test-api: m3-build m2-build
+	@$(M2_PY) tests/m3/test_queries.py
+	@$(M2_PY) tests/m3/test_api.py
+	@$(MAKE) -s m3-check-responses
+
+# Stops and pauses the three containers several times.
+m3-test-faults: m3-build m2-build
+	@$(M2_PY) tests/m3/test_outages.py
+	@$(MAKE) -s m3-check-responses
+
+m3-test-load: build m2-build m3-build
+	@$(M2_PY) tests/m3/test_volume.py
+	@$(MAKE) -s m3-check-responses
+
+# Every answer that the Python tests have written down must fit the contract.
+m3-check-responses:
+	@set -e; for file in build/m3-responses-*.jsonl; do \
+		M3_RESPONSES="$(CURDIR)/$$file" $(OFFLINE) go -C api test -count=1 -v -run TestRecordedResponses ./internal/server \
+			| grep -v -e '^=== RUN' -e '^PASS'; \
+		done
+
+# Everything for M3. It resets the local topic, tables and devices.
+m3-test: m3-lint m3-test-unit m3-up m3-test-registry m3-test-api m3-test-faults m3-test-load
