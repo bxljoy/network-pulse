@@ -1,0 +1,118 @@
+{
+ "experiment": "E8",
+ "fault": "Kafka deletes records that the consumer has not read",
+ "started": "2027-01-01T23:17:13Z",
+ "signals_s": {
+  "RetentionGap": 3.8
+ },
+ "values": {
+  "before": {
+   "lag": null,
+   "age_s": null,
+   "fresh": 0.0,
+   "queue": null,
+   "paused": null,
+   "pauses": null,
+   "stored": null,
+   "received": null,
+   "retries": null,
+   "sink_retrying": null,
+   "ingest_up": 0.0,
+   "api_up": 1.0,
+   "kafka": 1.0,
+   "clickhouse": 1.0,
+   "postgresql": 1.0,
+   "insert_p95_s": 0.0353,
+   "api_p95_s": 0.046,
+   "errors_1m": 0.3423,
+   "ingest_peak_mib": null,
+   "ingest_cores": 0.003,
+   "api_cores": 0.004
+  },
+  "during": {
+   "lag": null,
+   "age_s": null,
+   "fresh": 0.0,
+   "queue": null,
+   "paused": null,
+   "pauses": null,
+   "stored": null,
+   "received": null,
+   "retries": null,
+   "sink_retrying": null,
+   "ingest_up": 0.0,
+   "api_up": 1.0,
+   "kafka": 1.0,
+   "clickhouse": 1.0,
+   "postgresql": 1.0,
+   "insert_p95_s": 0.0369,
+   "api_p95_s": 0.0455,
+   "errors_1m": 0.3958,
+   "ingest_peak_mib": null,
+   "ingest_cores": 0.0029,
+   "api_cores": 0.0035
+  },
+  "after": {
+   "lag": 0.0,
+   "age_s": 2.676,
+   "fresh": 1.0,
+   "queue": 0.0,
+   "paused": 0.0,
+   "pauses": 0.0,
+   "stored": 1000.0,
+   "received": 1000.0,
+   "retries": 0.0,
+   "sink_retrying": 0.0,
+   "ingest_up": 1.0,
+   "api_up": 1.0,
+   "kafka": 1.0,
+   "clickhouse": 1.0,
+   "postgresql": 1.0,
+   "insert_p95_s": 0.045,
+   "api_p95_s": 0.08,
+   "errors_1m": 0.0556,
+   "ingest_peak_mib": 8.1094,
+   "ingest_cores": 0.0014,
+   "api_cores": 0.002
+  }
+ },
+ "fault_at": "2027-01-01T23:17:15Z",
+ "behavior": {
+  "exit": 4,
+  "last_line": "np-ingest: cannot continue at the committed offset. telemetry.raw.v1 partition 1: committed offset 200, but Kafka has 399 to 400. For a new group, run np-ingest init-group. Otherwise records were deleted before they were read: run make m2-reset and send the files again"
+ },
+ "repaired_after_s": 10.4,
+ "fresh_again_s_after_repair": 9.0,
+ "no_alert_s_after_repair": 13.4,
+ "proof": {
+  "runs_equal_to_np_eval": 1,
+  "records": 1000,
+  "committed_without_a_gap": 1000
+ },
+ "failed_producer_runs": 0,
+ "resources": {
+  "networkpulse-obs-grafana-1": {
+   "mib": 250,
+   "cpu_percent": 12
+  },
+  "networkpulse-obs-prometheus-1": {
+   "mib": 46,
+   "cpu_percent": 7
+  },
+  "networkpulse-postgres-1": {
+   "mib": 27,
+   "cpu_percent": 6
+  },
+  "networkpulse-clickhouse-1": {
+   "mib": 361,
+   "cpu_percent": 46
+  },
+  "networkpulse-kafka-1": {
+   "mib": 524,
+   "cpu_percent": 146
+  }
+ },
+ "ingest_peak_footprint_mib": 5,
+ "api_peak_footprint_mib": 16,
+ "ended": "2027-01-01T23:17:41Z"
+}

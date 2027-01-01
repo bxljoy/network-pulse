@@ -1,0 +1,92 @@
+{
+ "experiment": "E5",
+ "fault": "a file that is already stored is sent again, twice",
+ "started": "2027-01-01T23:12:34Z",
+ "signals_s": {
+  "stored_records_total has tripled": 4.9
+ },
+ "values": {
+  "before": {
+   "lag": 0.0,
+   "age_s": 2.6781,
+   "fresh": 1.0,
+   "queue": 0.0,
+   "paused": 0.0,
+   "pauses": 0.0,
+   "stored": 1000.0,
+   "received": 1000.0,
+   "retries": 0.0,
+   "sink_retrying": 0.0,
+   "ingest_up": 1.0,
+   "api_up": 1.0,
+   "kafka": 1.0,
+   "clickhouse": 1.0,
+   "postgresql": 1.0,
+   "insert_p95_s": 0.0488,
+   "api_p95_s": null,
+   "errors_1m": null,
+   "ingest_peak_mib": 8.375,
+   "ingest_cores": 0.0005,
+   "api_cores": 0.0003
+  },
+  "after": {
+   "lag": 0.0,
+   "age_s": 2.6783,
+   "fresh": 1.0,
+   "queue": 0.0,
+   "paused": 0.0,
+   "pauses": 0.0,
+   "stored": 3000.0,
+   "received": 3000.0,
+   "retries": 0.0,
+   "sink_retrying": 0.0,
+   "ingest_up": 1.0,
+   "api_up": 1.0,
+   "kafka": 1.0,
+   "clickhouse": 1.0,
+   "postgresql": 1.0,
+   "insert_p95_s": 0.0475,
+   "api_p95_s": 0.0243,
+   "errors_1m": 0.0,
+   "ingest_peak_mib": 9.4844,
+   "ingest_cores": 0.001,
+   "api_cores": 0.0006
+  }
+ },
+ "fault_at": "2027-01-01T23:12:37Z",
+ "behavior": {
+  "answers_are_the_same_text": true,
+  "bytes_compared": 47786
+ },
+ "proof": {
+  "runs_equal_to_np_eval": 3,
+  "records": 3000,
+  "committed_without_a_gap": 3000
+ },
+ "failed_producer_runs": 0,
+ "resources": {
+  "networkpulse-obs-grafana-1": {
+   "mib": 221,
+   "cpu_percent": 1
+  },
+  "networkpulse-obs-prometheus-1": {
+   "mib": 45,
+   "cpu_percent": 1
+  },
+  "networkpulse-postgres-1": {
+   "mib": 26,
+   "cpu_percent": 0
+  },
+  "networkpulse-clickhouse-1": {
+   "mib": 448,
+   "cpu_percent": 33
+  },
+  "networkpulse-kafka-1": {
+   "mib": 465,
+   "cpu_percent": 31
+  }
+ },
+ "ingest_peak_footprint_mib": 6,
+ "api_peak_footprint_mib": 11,
+ "ended": "2027-01-01T23:12:44Z"
+}
