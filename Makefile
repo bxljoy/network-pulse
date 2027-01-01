@@ -1,5 +1,6 @@
 .PHONY: versions verify-approved test-oracle coverage-check verify verify-limits mutants \
-	lint test-go test-rust test build profile gate-b gate-c
+	lint test-go test-rust test build profile gate-b gate-c \
+	m2-up m2-down m2-test-storage
 
 export APPROVED_ROOT
 export GATE
@@ -143,3 +144,21 @@ profile:
 		printf '%s\n' "$$out" | grep -E 'outcome|records|real|maximum resident'; \
 		rm -f "$$file"; \
 	done
+
+# --- M2: Kafka and ClickHouse, local containers only ---
+#
+# -E -s ignores Python settings from the environment; unlike -I, it still lets a script
+# import the files next to it.
+M2_PY := /opt/homebrew/bin/python3.14 -E -s -B
+
+# Starts the containers, waits until they are healthy, and creates what is missing.
+m2-up:
+	@$(M2_PY) infra/np.py up
+	@$(M2_PY) infra/np.py setup
+
+# Stops the containers and keeps their data.
+m2-down:
+	@$(M2_PY) infra/np.py down
+
+m2-test-storage:
+	@$(M2_PY) tests/m2/test_storage.py

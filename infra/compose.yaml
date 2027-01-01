@@ -1,0 +1,29 @@
+# NetworkPulse M2: local containers for learning. Synthetic data only.
+#
+# Start it with `make m2-up`, which also creates .env and waits until both are healthy.
+# Images are pinned by digest. Ports are open on this machine only.
+name: networkpulse
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8.82.12@sha256:1cf4380210465e50a15a8d1be981f4e2e218565e26969b16adac0f93e15c5dc0
+    environment:
+      CLICKHOUSE_DB: networkpulse
+      CLICKHOUSE_USER: networkpulse
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?run make m2-up, which creates .env}
+    ports:
+      - "127.0.0.1:8123:8123"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+    mem_limit: 3g
+    cpus: 4
+    ulimits:
+      nofile: 262144
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8123/ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+volumes:
+  clickhouse-data:
