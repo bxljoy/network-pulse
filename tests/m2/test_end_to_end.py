@@ -89,34 +89,51 @@ class EndToEnd(unittest.TestCase):
                 with self.assertRaisesRegex(ClickHouseError, "dataset is conflicted"):
                     self.metrics(fixture)
 
+    def mixed(self):
+        """60 records on all three partitions, every third one broken. There is no approved
+        result for this file, so M1's own np-eval gives the expected one."""
+        golden = fixtures.one("golden-v2")
+        valid = golden.input.read_bytes().splitlines()
+        lines = []
+        for i in range(20):
+            lines += [valid[i % len(valid)], valid[(i + 1) % len(valid)],
+                      b'{"node_id":"node-%d","broken' % i if i % 2 else b'{"node_id":"node-%d"}' % i]
+        source = self.p.write("mixed.jsonl", b"\n".join(lines) + b"\n")
+        done = subprocess.run([fixtures.ROOT / "build" / "np-eval", "--input", source,
+                               "--manifest", golden.manifest_path], capture_output=True)
+        expected = self.p.write("mixed.expected.json", done.stdout)
+        return fixtures.Fixture("mixed", {"input": source, "manifest": golden.manifest_path,
+                                          "expected": expected})
+
     def crash(self, point):
         """Stops the consumer at an exact point, kills it, and lets a normal one finish."""
-        mixed = fixtures.one("v06-x-plus-malformed")   # has observations and rejects
+        fixture = self.mixed()
         before = self.p.committed()
         # Everything is sent before the consumer starts, so one batch holds both kinds.
-        report = self.p.produce(mixed.input, mixed.dataset)
+        report = self.p.produce(fixture.input, fixture.dataset)
+        self.assertEqual(len(json.loads(report.read_text())["partitions"]), 3)
+        for table in ("observations", "rejects"):   # so that repeated rows stay visible
+            self.p.db.run(f"SYSTEM STOP MERGES {table}")
+            self.addCleanup(self.p.db.run, f"SYSTEM START MERGES {table}")
         consumer = self.consumer(crash_point=point)
         consumer.wait_for_line(f"crash-point:{point}")
         stored = (self.p.count("observations"), self.p.count("rejects"))
-        self.assertEqual(self.p.committed(), before, "nothing may be committed yet")
+        committed = self.p.committed()
         consumer.kill()
-        self.p.db.run("SYSTEM STOP MERGES observations")
-        self.addCleanup(self.p.db.run, "SYSTEM START MERGES observations")
+
         self.consumer()
         self.p.wait(report)
-        self.assert_equals_m1(mixed, report)
+        self.assert_equals_m1(fixture, report)
+        self.assertEqual(committed, before, "nothing may be committed before both inserts")
         return stored, (self.p.count("observations"), self.p.count("rejects"))
 
     def test_ac06_kill_between_the_two_inserts(self):
         stored, after = self.crash("between-inserts")
-        self.assertGreater(stored[0], 0)
-        self.assertEqual(stored[1], 0)
-        self.assertEqual(after[0], 2 * stored[0], "the observations are stored again")
+        self.assertEqual((stored, after), ((40, 0), (80, 20)))
 
     def test_ac06_kill_between_insert_and_commit(self):
         stored, after = self.crash("before-commit")
-        self.assertGreater(min(stored), 0)
-        self.assertEqual(after[0], 2 * stored[0], "the observations are stored again")
+        self.assertEqual((stored, after), ((40, 20), (80, 40)))
 
     def test_ac12_inserts_are_synchronous(self):
         self.consumer()
