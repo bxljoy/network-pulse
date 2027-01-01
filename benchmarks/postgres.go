@@ -194,6 +194,33 @@ func (s *pg) Convert() (time.Duration, error) {
 	return took, err
 }
 
+// convertedHashes measures the two hash columns in the columnstore, where each column of a
+// chunk is a column of compressed arrays in a table of its own.
+func (s *pg) convertedHashes() (int64, error) {
+	c, err := s.conn(0)
+	if err != nil {
+		return 0, err
+	}
+	rows, err := c.Query(background, `SELECT format('%I.%I', packed.schema_name, packed.table_name)
+		FROM _timescaledb_catalog.chunk c JOIN _timescaledb_catalog.chunk packed ON packed.id = c.compressed_chunk_id`)
+	if err != nil {
+		return 0, err
+	}
+	tables, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return 0, err
+	}
+	var total int64
+	for _, table := range tables {
+		var n int64
+		if err := c.QueryRow(background, "SELECT coalesce(sum(pg_column_size(event_id) + pg_column_size(payload_hash)), 0)::bigint FROM "+table).Scan(&n); err != nil {
+			return 0, err
+		}
+		total += n
+	}
+	return total, nil
+}
+
 func (s *pg) SetWindow(us int64) { s.window, s.sql = us, nil }
 
 func (s *pg) ReplaceSQL(from, to string) { s.swap, s.sql = [2]string{from, to}, nil }

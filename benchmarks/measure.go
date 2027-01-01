@@ -129,6 +129,9 @@ func (b *Bench) convert() error {
 	if err != nil {
 		return err
 	}
+	if facts["hash_bytes"], err = store.convertedHashes(); err != nil {
+		return err
+	}
 	b.log.Add("convert", map[string]any{"config": "timescale-col", "track": store.schema.Track, "variant": b.variant,
 		"convert_us": micros(took), "settle_us": micros(settled), "usage": usage, "facts": facts})
 	return nil
@@ -186,9 +189,12 @@ func (b *Bench) queries(config, track string, names []string) error {
 		}
 	}
 	for _, q := range names {
+		// At least 1.5 seconds: long enough for several memory samples, and to make the cost of
+		// reading the counters (about 15 ms of CPU) small.
+		runs := 0
 		usage, err := b.server.Block(func() error {
-			for i := 0; i < 10; i++ {
-				if _, err := b.ask(0, q, i); err != nil {
+			for started := time.Now(); runs < 10 || time.Since(started) < 1500*time.Millisecond; runs++ {
+				if _, err := b.ask(0, q, runs); err != nil {
 					return err
 				}
 			}
@@ -197,7 +203,7 @@ func (b *Bench) queries(config, track string, names []string) error {
 		if err != nil {
 			return err
 		}
-		b.log.Add("latency", line(map[string]any{"query": q, "samples_us": samples[q], "usage_of_10": usage}))
+		b.log.Add("latency", line(map[string]any{"query": q, "samples_us": samples[q], "usage_runs": runs, "usage": usage}))
 		say("  %-14s %s %s  %9.2f ms", config, track, q, median(samples[q])/1000)
 	}
 	return nil

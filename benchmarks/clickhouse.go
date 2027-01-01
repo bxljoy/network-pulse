@@ -119,7 +119,7 @@ func (s *ch) Settle() (time.Duration, error) {
 		if now := string(answer); now != before || !strings.HasPrefix(now, "0\t") {
 			last, before = time.Now(), now
 		}
-		time.Sleep(50 * time.Millisecond)
+		time.Sleep(200 * time.Millisecond)
 	}
 	return last.Sub(started), nil
 }
@@ -188,7 +188,7 @@ func (s *ch) Facts() (map[string]int64, error) {
 		(SELECT sum(primary_key_size) + sum(secondary_indices_compressed_bytes)`+active+`) AS index_bytes_inside,
 		(SELECT count()`+active+`) AS parts,
 		(SELECT sum(data_uncompressed_bytes)`+active+`) AS uncompressed_bytes,
-		(SELECT sum(column_data_compressed_bytes)`+columns+` AND column IN ('event_id', 'payload_hash')) AS hash_bytes,
+		(SELECT sum(column_data_compressed_bytes)`+columns+` AND column IN ('event_id', 'payload_hash')) AS hash_bytes, -- 0 for small parts, which keep all columns in one file
 		(SELECT sum(value) FROM system.events WHERE event = 'FileSync') AS file_flushes,
 		(SELECT sum(value) FROM system.events WHERE event = 'DirectorySync') AS directory_flushes
 		FORMAT JSONEachRow SETTINGS output_format_json_quote_64bit_integers = 0`, nil, nil)
