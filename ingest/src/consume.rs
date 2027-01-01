@@ -29,6 +29,7 @@ use crate::log;
 use crate::message::{Classified, Incoming, classify};
 use crate::progress::Progress;
 use crate::queue::Queue;
+use crate::run::end_process_after_limit;
 use crate::writer::Trouble;
 
 const POLL: Duration = Duration::from_millis(100);
@@ -75,7 +76,14 @@ pub fn run(kafka: Kafka, links: Links) -> Result<(), Failure> {
     // A scope ends only after its threads have ended, so the helper may simply borrow `kafka`.
     std::thread::scope(|scope| {
         scope.spawn(|| commit_all(&kafka, requests, answers));
-        work(&kafka, links, commits, answered)
+        let result = work(&kafka, links, commits, answered);
+        if let Err(failure) = &result {
+            // The scope now waits for the helper, and a commit can take long. First make sure
+            // that the process ends anyway.
+            std::thread::spawn(end_process_after_limit);
+            log::event(json!({"event": "consumer_failed", "error": failure.to_string()}));
+        }
+        result
     })
 }
 
@@ -111,14 +119,11 @@ fn work(
         trouble: links.trouble,
         scratch: KeyScratch::default(),
         count: Count::default(),
-        stopping: false,
-        lost_while_stopping: false,
     };
     let mut acks = links.acks;
     let mut writer_ended = false;
     loop {
         let stopping = writer_ended || links.stop.load(Ordering::Relaxed);
-        state.stopping = stopping;
 
         // 1. Kafka. Only the first poll of a turn waits.
         let mut wait = POLL;
@@ -152,29 +157,32 @@ fn work(
         }
 
         // 3. Commit what is stored. The answer arrives in a later turn.
-        if let Ok(answer) = answered.try_recv() {
-            state.commit_answered(answer);
+        let helper_ended = || Failure::Broken("the commit thread has stopped".into());
+        match answered.try_recv() {
+            Ok(answer) => state.commit_answered(answer),
+            Err(std::sync::mpsc::TryRecvError::Empty) => {}
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => return Err(helper_ended()),
         }
-        if let Some(offsets) = state.progress.start_commit(Instant::now())
-            && commits.send(offsets).is_err()
-        {
-            return Err(Failure::Broken("the commit thread has stopped".into()));
+        if let Some(offsets) = state.progress.start_commit(Instant::now()) {
+            commits.send(offsets).map_err(|_| helper_ended())?;
         }
 
         // 4. Pause or resume, or finish.
         if stopping {
-            set_paused(kafka, &state.progress, true);
+            set_paused(kafka, &state.progress, true)?;
             state.queue.close();
             if writer_ended && !state.progress.is_committing() {
                 break;
             }
         } else if state.queue.should_pause() {
-            set_paused(kafka, &state.progress, true);
+            set_paused(kafka, &state.progress, true)?;
         } else if state.queue.may_resume() {
-            set_paused(kafka, &state.progress, false);
+            set_paused(kafka, &state.progress, false)?;
         }
     }
-    let complete = state.progress.is_complete() && !state.lost_while_stopping;
+    let complete = is_complete(&state.progress, |partitions| {
+        group::committed(kafka, partitions)
+    });
     log::event(json!({"event": "stopped", "received": state.count.received,
                       "stored": state.count.stored, "complete": complete}));
     if complete {
@@ -184,6 +192,25 @@ fn work(
             "not everything received was stored and committed; the rest comes again at the next start".into(),
         ))
     }
+}
+
+/// Is everything that this consumer ever received stored and committed?
+///
+/// Offsets are committed only after storing, so the group's committed offsets in Kafka give the
+/// answer, whoever committed them. If Kafka cannot be asked, the answer is no.
+fn is_complete(
+    progress: &Progress,
+    ask_kafka: impl FnOnce(&[i32]) -> Result<BTreeMap<i32, i64>, Failure>,
+) -> bool {
+    let wanted = progress.unconfirmed();
+    if wanted.is_empty() {
+        return true;
+    }
+    let partitions: Vec<i32> = wanted.keys().copied().collect();
+    ask_kafka(&partitions).is_ok_and(|committed| {
+        let reached = |(p, next): (&i32, &i64)| committed.get(p).is_some_and(|c| c >= next);
+        wanted.iter().all(reached)
+    })
 }
 
 /// For the health log.
@@ -204,10 +231,6 @@ struct State {
     trouble: Arc<Trouble>,
     scratch: KeyScratch,
     count: Count,
-    stopping: bool,
-    /// Partitions were taken away during the shutdown, with work still open. In normal
-    /// operation that is routine; here it means that the shutdown did not finish its job.
-    lost_while_stopping: bool,
 }
 
 impl State {
@@ -217,12 +240,12 @@ impl State {
                 self.progress.assign(&partitions);
                 self.current.send_replace(self.progress.generations());
                 log::event(json!({"event": "assigned", "partitions": partitions,
-                                  "paused": paused, "generations": self.progress.generations()}));
+                                  "paused": paused, "generations": self.progress.generations(),
+                                  "received": self.count.received}));
             }
             Event::Revoked(partitions) => {
                 log::event(json!({"event": "revoked", "partitions": partitions}));
-                let open = self.progress.revoke(&partitions);
-                self.lost_while_stopping |= open && self.stopping;
+                self.progress.revoke(&partitions);
                 self.queue.forget(&partitions);
                 self.current.send_replace(self.progress.generations());
             }
@@ -314,30 +337,31 @@ impl State {
     }
 }
 
-/// Pauses or resumes every partition we own, if that is a change. A failure is only logged:
-/// the queue is safe without pausing, and the next turn tries again.
-fn set_paused(kafka: &Kafka, progress: &Progress, paused: bool) {
+/// Pauses or resumes every partition we own, if that is a change.
+fn set_paused(kafka: &Kafka, progress: &Progress, paused: bool) -> Result<(), Failure> {
     let flag = &kafka.context().paused;
     if flag.load(Ordering::Relaxed) == paused {
-        return;
+        return Ok(());
     }
     let mut list = TopicPartitionList::new();
     for p in progress.generations().keys() {
         list.add_partition(TOPIC, *p);
     }
-    let result = match paused {
-        true => kafka.pause(&list),
-        false => kafka.resume(&list),
-    };
-    match result {
-        Ok(()) => {
-            flag.store(paused, Ordering::Relaxed);
-            log::event(json!({"event": if paused { "paused" } else { "resumed" }}));
-        }
-        Err(error) => {
-            log::event(json!({"event": "pause_failed", "error": error.to_string()}));
-        }
+    pause_or_resume(kafka, &list, paused)?;
+    flag.store(paused, Ordering::Relaxed);
+    log::event(json!({"event": if paused { "paused" } else { "resumed" }}));
+    Ok(())
+}
+
+/// librdkafka reports success for the whole call and writes a failure only into the entry of
+/// the partition. A partition that is silently not paused, or not resumed, must not stay
+/// unnoticed, so any failure stops the program.
+fn pause_or_resume(kafka: &Kafka, list: &TopicPartitionList, paused: bool) -> KafkaResult<()> {
+    match paused {
+        true => kafka.pause(list)?,
+        false => kafka.resume(list)?,
     }
+    list.elements().iter().try_for_each(|entry| entry.error())
 }
 
 /// Settings that every command of this program shares.
@@ -475,7 +499,7 @@ impl ConsumerContext for Events {
     fn pre_rebalance(&self, kafka: &Kafka, rebalance: &Rebalance<'_>) {
         if let Rebalance::Revoke(list) = rebalance
             && self.paused.load(Ordering::Relaxed)
-            && let Err(error) = kafka.resume(list)
+            && let Err(error) = pause_or_resume(kafka, list, false)
         {
             self.add(Event::Failed(error));
         }
@@ -490,13 +514,63 @@ impl ConsumerContext for Events {
         self.add(match rebalance {
             Rebalance::Assign(list) => {
                 let paused = self.paused.load(Ordering::Relaxed);
-                match if paused { kafka.pause(list) } else { Ok(()) } {
-                    Ok(()) => Event::Assigned(partitions(list), paused),
-                    Err(error) => Event::Failed(error),
+                match paused.then(|| pause_or_resume(kafka, list, true)) {
+                    Some(Err(error)) => Event::Failed(error),
+                    _ => Event::Assigned(partitions(list), paused),
                 }
             }
             Rebalance::Revoke(list) => Event::Revoked(partitions(list)),
             Rebalance::Error(error) => Event::Failed(error.clone()),
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Review finding B1, in the order in which it happened: a record is received, and the
+    /// partition is revoked before the consumer knows that it has to stop.
+    #[test]
+    fn a_shutdown_is_complete_only_if_kafka_has_the_commit() {
+        let (sender, _records) = mpsc::channel(10);
+        let mut state = State {
+            progress: Progress::default(),
+            queue: Queue::new(sender),
+            current: watch::channel(BTreeMap::new()).0,
+            trouble: Arc::new(Trouble::default()),
+            scratch: KeyScratch::default(),
+            count: Count::default(),
+        };
+        let none = |_: &[i32]| panic!("nothing is open, so there is nothing to ask");
+        assert!(is_complete(&state.progress, none));
+
+        state.handle(Event::Assigned(vec![0], false)).unwrap();
+        state.progress.received(0, 7).unwrap();
+        state.handle(Event::Revoked(vec![0])).unwrap();
+
+        let kafka_has = |next| move |_: &[i32]| Ok(BTreeMap::from([(0, next)]));
+        assert!(!is_complete(&state.progress, kafka_has(7)));
+        assert!(
+            is_complete(&state.progress, kafka_has(8)),
+            "the next owner finished it"
+        );
+        assert!(!is_complete(&state.progress, |_| Ok(BTreeMap::new())));
+        let silent = |_: &[i32]| Err(Failure::Refused("no answer".into()));
+        assert!(!is_complete(&state.progress, silent));
+    }
+
+    /// Review finding I3. librdkafka needs no broker to say that it does not know a partition.
+    #[test]
+    fn a_partition_that_cannot_be_paused_is_an_error() {
+        let kafka: Kafka = ClientConfig::new()
+            .set("bootstrap.servers", "127.0.0.1:1")
+            .create_with_context(Events::default())
+            .unwrap();
+        let mut list = TopicPartitionList::new();
+        list.add_partition("unknown", 0);
+        assert!(kafka.pause(&list).is_ok(), "the call as a whole succeeds");
+        assert!(pause_or_resume(&kafka, &list, true).is_err());
+        assert!(pause_or_resume(&kafka, &list, false).is_err());
     }
 }

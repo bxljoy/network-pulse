@@ -166,5 +166,13 @@ class Pipeline:
         rows = [line.split() for line in lines if np.TOPIC in line]
         return {row[2]: row[3] for row in rows}
 
+    def stored_offsets(self):
+        """Every position that is in one of the two tables, per partition."""
+        found = {"0": set(), "1": set(), "2": set()}
+        for table in ("observations", "rejects"):
+            for row in self.db.rows(f"SELECT DISTINCT kafka_partition AS p, kafka_offset AS o FROM {table}"):
+                found[str(row["p"])].add(int(row["o"]))
+        return found
+
     def count(self, table):
         return self.db.rows(f"SELECT count() AS n FROM {table}")[0]["n"]

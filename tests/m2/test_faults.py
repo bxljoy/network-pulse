@@ -4,7 +4,10 @@ Each test breaks one thing while records are flowing. Afterwards the stored resu
 M1's np-eval exactly. Uses the real topic and tables, and resets them first.
 """
 
+import fcntl
 import json
+import os
+import signal
 import subprocess
 import threading
 import time
@@ -12,7 +15,8 @@ import unittest
 
 import fixtures
 import np
-from pipeline import Consumer, Pipeline
+from clickhouse_http import read_password
+from pipeline import BUILD, Consumer, Pipeline
 
 # Small batches make a run last long enough to break something in the middle of it.
 SLOW = ("--batch-rows", "500")
@@ -100,10 +104,13 @@ class Faults(unittest.TestCase):
             other.wait_for_line('"assigned"')
             consumer.wait_until("assigned again", lambda: len(consumer.events("assigned")) == 2)
             self.assertTrue(consumer.events("assigned")[1]["paused"])
+            # From the first moment, not only from the next health line on.
+            received = consumer.events("assigned")[1]["received"]
         before = consumer.wait_for_health("unhealthy", lambda h: not h["healthy"] and h["paused"])
         time.sleep(max(0, 25 - (time.monotonic() - stopped)))
         after = consumer.wait_for_health("still paused", lambda h: h["paused"])
-        self.assertEqual(before["received"], after["received"], "paused means that nothing arrives")
+        received = received if second else before["received"]
+        self.assertEqual(received, after["received"], "paused means that nothing arrives")
         self.start_clickhouse()
         self.assert_complete(report)
         self.assert_never_left(consumer)
@@ -132,21 +139,39 @@ class Faults(unittest.TestCase):
 
     # --- AC11 ----------------------------------------------------------------------------
 
+    def check_exit(self, code, start, received):
+        """Compares the exit code with what Kafka and ClickHouse say. Call it before a restart.
+
+        `received` is the only number that comes from the program: Kafka does not know it. The
+        "complete" flag in the log is not used. Returns how many records are committed.
+        """
+        end = {p: int(offset) for p, offset in self.p.committed().items()}
+        stored = self.p.stored_offsets()
+        for p in end:
+            missing = set(range(int(start[p]), end[p])) - stored[p]
+            self.assertEqual(missing, set(), f"partition {p}: committed, but not stored")
+        committed = sum(end[p] - int(start[p]) for p in end)
+        everything = committed >= received and all(o < end[p] for p in end for o in stored[p])
+        self.assertEqual(code, 0 if everything else 4, f"{committed} of {received} committed")
+        return committed
+
     def test_ac11_sigterm_under_load(self):
+        start = self.p.committed()
         report = self.send()
         consumer = self.consumer(*SLOW)
         consumer.wait_until("under way", lambda: consumer.stored() > 2_000)
         code, seconds = consumer.terminate()
         self.assertLess(seconds, 10)
-        stopped = consumer.events("stopped")[0]
-        self.assertLess(stopped["stored"], 100_000, "it must stop in the middle")
-        self.assertEqual(code, 0 if stopped["complete"] else 4)
+        received = consumer.events("stopped")[0]["received"]
+        committed = self.check_exit(code, start, received)
+        self.assertLess(committed, 100_000, "it must stop in the middle")
         print(f"\nAC11 under load: exit {code} after {seconds:.1f} s, "
-              f"received {stopped['received']}, stored {stopped['stored']}")
+              f"received {received}, committed {committed}")
         self.consumer()
         self.assert_complete(report)
 
     def test_ac11_sigterm_during_an_outage(self):
+        start = self.p.committed()
         consumer = self.consumer(*SLOW)
         report = self.send()
         consumer.wait_until("under way", lambda: consumer.stored() > 2_000)
@@ -155,13 +180,15 @@ class Faults(unittest.TestCase):
         code, seconds = consumer.terminate()
         self.assertEqual(code, 4)
         self.assertLess(seconds, 10)
-        print(f"\nAC11 during an outage: exit {code} after {seconds:.1f} s")
         self.start_clickhouse()
+        committed = self.check_exit(code, start, 100_000)
+        print(f"\nAC11 during an outage: exit {code} after {seconds:.1f} s, committed {committed}")
         self.consumer()
         self.assert_complete(report)
 
     def test_ac11_sigterm_while_kafka_is_down(self):
         """Not required by AC11. Everything is stored, but the last commit cannot succeed."""
+        start = self.p.committed()
         consumer = self.consumer(*SLOW)
         report = self.send()
         consumer.wait_until("under way", lambda: consumer.stored() > 2_000)
@@ -171,8 +198,71 @@ class Faults(unittest.TestCase):
         code, seconds = consumer.terminate()
         self.assertEqual(code, 4, consumer.lines[-3:])
         self.assertLess(seconds, 10.5)
-        print(f"\nSIGTERM while Kafka is down: exit {code} after {seconds:.1f} s")
         np.compose("up", "--detach", "--wait", "kafka", capture_output=True)
+        committed = self.check_exit(code, start, 100_000)
+        print(f"\nSIGTERM while Kafka is down: exit {code} after {seconds:.1f} s, committed {committed}")
+        self.consumer()
+        self.assert_complete(report)
+
+    def test_review_b1_sigterm_just_after_losing_the_partitions(self):
+        """The partitions are gone, so nothing looks open. But the work is not done."""
+        start = self.p.committed()
+        report = self.send()
+        consumer = self.consumer("--batch-rows", "200")
+        consumer.wait_until("under way", lambda: consumer.stored() > 2_000)
+        # Asleep for longer than the session timeout of 10 seconds: Kafka gives it up.
+        consumer.process.send_signal(signal.SIGSTOP)
+        time.sleep(13)
+        consumer.process.send_signal(signal.SIGCONT)
+        consumer.wait_for_line('"revoked"')
+        code, seconds = consumer.terminate()
+        received = consumer.events("stopped")[0]["received"]
+        committed = self.check_exit(code, start, received)
+        self.assertLess(committed, received, "the test must leave something undone")
+        self.assertEqual(code, 4)
+        self.assertLess(seconds, 10)
+        print(f"\nB1: exit {code} after {seconds:.1f} s, received {received}, committed {committed}")
+        self.consumer()
+        self.assert_complete(report)
+
+    def test_review_b2_sigterm_while_nobody_reads_the_log(self):
+        """A log line that cannot be written blocks its thread. The process must still end."""
+        start = self.p.committed()
+        report = self.send()
+        reader, writer = os.pipe()
+        self.addCleanup(os.close, reader)
+        flags = fcntl.fcntl(writer, fcntl.F_GETFL)
+        fcntl.fcntl(writer, fcntl.F_SETFL, flags | os.O_NONBLOCK)
+        try:
+            while True:
+                os.write(writer, b"x" * 512)
+        except BlockingIOError:
+            fcntl.fcntl(writer, fcntl.F_SETFL, flags)
+        os.read(reader, 4096)   # room for the first few lines only
+        process = subprocess.Popen([BUILD / "np-ingest", "run", *SLOW], stderr=writer,
+                                   env={**os.environ, "CLICKHOUSE_PASSWORD": read_password()})
+        os.close(writer)
+        self.addCleanup(process.wait)
+        self.addCleanup(process.kill)
+
+        # Stuck: something is committed, not everything, and it does not change any more.
+        deadline = time.monotonic() + 60
+        before, now = None, self.p.committed()
+        while now == start or now != before:
+            self.assertLess(time.monotonic(), deadline, f"not stuck: {now}")
+            time.sleep(5)
+            before, now = now, self.p.committed()
+        self.assertIsNone(process.poll())
+
+        asked = time.monotonic()
+        process.send_signal(signal.SIGTERM)
+        code = process.wait(20)
+        seconds = time.monotonic() - asked
+        committed = self.check_exit(code, start, 100_000)
+        self.assertEqual(code, 4)
+        self.assertLess(committed, 100_000, "it must have been stuck in the middle")
+        self.assertLess(seconds, 11)
+        print(f"\nB2: exit {code} after {seconds:.1f} s, committed {committed}")
         self.consumer()
         self.assert_complete(report)
 

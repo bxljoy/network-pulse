@@ -44,17 +44,29 @@ struct Kafka {
 }
 
 impl Kafka {
-    fn commit(&mut self, offsets_to_commit: &BTreeMap<i32, i64>) {
-        for (&p, &next) in offsets_to_commit {
+    /// The rule itself. It is checked when a commit is requested, and again when it takes
+    /// effect: storage may have caught up in between and hidden an unsafe request.
+    fn check(&self, commit: &BTreeMap<i32, i64>) {
+        for (&p, &next) in commit {
             for offset in offsets().filter(|o| *o < next) {
                 let safe = self.stored.contains(&(p, offset));
                 assert!(
                     safe,
-                    "partition {p}: committed {next}, but {offset} is not stored"
+                    "partition {p}: commit {next}, but {offset} is not stored"
                 );
             }
-            self.committed.insert(p, next);
         }
+    }
+
+    fn commit(&mut self, commit: &BTreeMap<i32, i64>) {
+        self.check(commit);
+        self.committed.extend(commit);
+    }
+
+    /// What the consumer asks Kafka before it reports success.
+    fn says_complete(&self, progress: &Progress) -> bool {
+        let wanted = progress.unconfirmed();
+        wanted.iter().all(|(p, next)| self.start(*p) >= *next)
     }
 
     fn start(&self, p: i32) -> i64 {
@@ -73,6 +85,7 @@ fn one_story(seed: u64) -> (usize, usize) {
     let mut inserting: Option<Batch> = None;
     let mut acks: VecDeque<Ack> = VecDeque::new();
     let mut commit: Option<BTreeMap<i32, i64>> = None;
+    let mut received: BTreeSet<(i32, i64)> = BTreeSet::new();
     let mut stale_acks = 0;
 
     for step in 0..3_000 {
@@ -93,6 +106,7 @@ fn one_story(seed: u64) -> (usize, usize) {
                 {
                     *position = offset + 1;
                     let generation = progress.received(p, offset).unwrap();
+                    received.insert((p, offset));
                     queue.push(record(p, generation, offset));
                 }
             }
@@ -131,15 +145,16 @@ fn one_story(seed: u64) -> (usize, usize) {
             12 => {
                 if let Some(offsets) = progress.start_commit(now) {
                     assert!(commit.is_none(), "two commits at once");
+                    kafka.check(&offsets);
                     commit = Some(offsets);
                 }
             }
             13 => {
-                if let Some(offsets) = commit.take() {
+                if let Some(mut offsets) = commit.take() {
                     let success = quiet || random.below(3) > 0;
-                    if success {
-                        kafka.commit(&offsets);
-                    }
+                    // After an error, nothing, a part or everything may have been committed.
+                    offsets.retain(|_, _| success || random.below(2) == 0);
+                    kafka.commit(&offsets);
                     progress.commit_answered(success, now);
                 }
             }
@@ -170,8 +185,15 @@ fn one_story(seed: u64) -> (usize, usize) {
             }
             _ => {}
         }
+        // The program may stop at any moment. "Complete" must then be true, and not only
+        // look true because partitions are gone.
+        if random.below(10) == 0 && kafka.says_complete(&progress) {
+            for (p, offset) in &received {
+                assert!(kafka.stored.contains(&(*p, *offset)) && *offset < kafka.start(*p));
+            }
+        }
     }
-    assert!(progress.is_complete() && !progress.is_committing());
+    assert!(kafka.says_complete(&progress) && !progress.is_committing());
     for p in 0..PARTITIONS {
         let end = RECORDS * 2 - 1;
         assert!(

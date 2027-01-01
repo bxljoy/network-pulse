@@ -33,8 +33,10 @@ struct Partition {
 }
 
 impl Partition {
-    fn is_done(&self) -> bool {
-        self.received_next <= self.committed_next
+    /// The offset that a commit must reach before everything received counts as finished.
+    fn open(&self) -> Option<i64> {
+        self.received_next
+            .filter(|_| self.received_next > self.committed_next)
     }
 }
 
@@ -47,6 +49,8 @@ pub struct Progress {
     /// The one commit that Kafka has not answered yet.
     commit: Option<Reached>,
     retry_after: Option<Instant>,
+    /// Partitions that were taken away with open work, and how far that work reached.
+    left_open: BTreeMap<i32, i64>,
 }
 
 impl Progress {
@@ -65,12 +69,15 @@ impl Progress {
         }
     }
 
-    /// Returns whether any of them still had records that were not stored and committed. Their
-    /// next owner receives those again.
-    pub fn revoke(&mut self, partitions: &[i32]) -> bool {
-        let lost = partitions.iter().filter_map(|p| self.partitions.remove(p));
-        // `count` and not `any`: `any` stops at the first hit, and the rest would stay in place.
-        lost.filter(|state| !state.is_done()).count() > 0
+    /// Their next owner receives open records again. We still remember them: losing a partition
+    /// does not finish its work.
+    pub fn revoke(&mut self, partitions: &[i32]) {
+        for p in partitions {
+            if let Some(next) = self.partitions.remove(p).and_then(|state| state.open()) {
+                let reached = self.left_open.entry(*p).or_insert(next);
+                *reached = next.max(*reached);
+            }
+        }
     }
 
     pub fn generations(&self) -> BTreeMap<i32, u64> {
@@ -151,9 +158,20 @@ impl Progress {
         self.commit.is_some() || self.partitions.values().any(due)
     }
 
-    /// True when every record received from the partitions we own is stored and committed.
-    pub fn is_complete(&self) -> bool {
-        self.partitions.values().all(Partition::is_done)
+    /// Everything ever received for which we have seen no commit: for each partition, the
+    /// offset that the group's committed offset must reach. Empty means that all is done.
+    ///
+    /// Work on a lost partition may have been finished by its next owner. Only Kafka can tell.
+    pub fn unconfirmed(&self) -> BTreeMap<i32, i64> {
+        let mut wanted = self.left_open.clone();
+        wanted.retain(|p, next| self.committed(*p) < Some(*next));
+        for (p, state) in &self.partitions {
+            if let Some(next) = state.open() {
+                let reached = wanted.entry(*p).or_insert(next);
+                *reached = next.max(*reached);
+            }
+        }
+        wanted
     }
 
     /// The entries that describe a current assignment. All others are old news.
@@ -189,12 +207,12 @@ mod tests {
             "received is not stored"
         );
         progress.stored(&Reached::from([((0, 1), 16)]));
-        assert!(!progress.is_complete());
+        assert_eq!(progress.unconfirmed(), BTreeMap::from([(0, 16)]));
         assert_eq!(commit(&mut progress, now), BTreeMap::from([(0, 16)]));
         assert!(progress.start_commit(now).is_none(), "one at a time");
         progress.commit_answered(true, now);
         assert!(progress.start_commit(now).is_none(), "nothing new");
-        assert!(progress.is_complete() && !progress.is_committing());
+        assert!(progress.unconfirmed().is_empty() && !progress.is_committing());
     }
 
     #[test]
@@ -231,7 +249,7 @@ mod tests {
         progress.assign(&[0, 1]); // generations 1 and 2
         progress.received(0, 5).unwrap();
         progress.received(1, 5).unwrap();
-        assert!(progress.revoke(&[0]), "its record was not committed");
+        progress.revoke(&[0]);
         progress.assign(&[0]); // generation 3
         // It starts again at the committed offset, so a lower one is legal.
         assert_eq!(progress.received(0, 2).unwrap(), 3);
@@ -251,6 +269,34 @@ mod tests {
             (None, Some(6))
         );
         assert_eq!(progress.generations(), BTreeMap::from([(0, 4), (1, 2)]));
-        assert!(!progress.revoke(&[0, 1]), "nothing is open any more");
+    }
+
+    /// Review finding B1: with no partitions left, "everything" looked finished.
+    #[test]
+    fn losing_a_partition_does_not_finish_its_work() {
+        let now = Instant::now();
+        let mut progress = Progress::default();
+        progress.assign(&[0, 1]); // generations 1 and 2
+        progress.received(0, 8).unwrap();
+        progress.received(1, 3).unwrap();
+        progress.stored(&Reached::from([((1, 2), 4)]));
+        progress.start_commit(now).unwrap();
+        progress.commit_answered(true, now);
+        progress.revoke(&[0, 1]);
+        let open = BTreeMap::from([(0, 9)]);
+        assert_eq!(progress.unconfirmed(), open, "1 was committed, 0 was not");
+
+        progress.assign(&[0]); // generation 3
+        assert_eq!(
+            progress.unconfirmed(),
+            open,
+            "having it back changes nothing"
+        );
+        progress.received(0, 8).unwrap();
+        progress.stored(&Reached::from([((0, 3), 9)]));
+        assert_eq!(progress.unconfirmed(), open, "stored is not committed");
+        progress.start_commit(now).unwrap();
+        progress.commit_answered(true, now);
+        assert!(progress.unconfirmed().is_empty());
     }
 }
