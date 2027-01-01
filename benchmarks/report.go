@@ -553,27 +553,18 @@ func (d *document) tuning() error {
 }
 
 func (d *document) probe() error {
-	all, err := load("probe-parallel")
+	all, err := load("probe-statistics")
 	if err != nil {
 		return err
 	}
-	d.p("## Side check: parallel workers, 1,000,000 records")
-	d.p("Made after the recorded rounds, in one pass, and **not** part of the comparison above. PostgreSQL guesses 100,000 groups instead of 1,670 and therefore works alone. Here it was told that parallel workers cost nothing.")
+	d.p("## Side check: a better estimate for PostgreSQL, 1,000,000 records")
+	d.p("Made after the recorded rounds, in one pass, and **not** part of the comparison above. PostgreSQL guesses 100,000 groups instead of 1,670, so it does not use parallel workers for Q3. Extended statistics (`CREATE STATISTICS`) correct the guess.")
 	var rows [][]string
-	for _, q := range []string{"q3", "q4"} {
-		for _, config := range configs[:3] {
-			row := []string{strings.ToUpper(q), configTitle[config]}
-			for _, free := range []bool{false, true} {
-				for _, r := range all.where("kind", "latency", "query", q, "config", config) {
-					if r["workers_cost_nothing"] == free {
-						row = append(row, ms(median(r.ints("samples_us"))), fmt.Sprintf("%.1f", r.sub("usage").num("cpu_s")/r.sub("usage").num("wall_s")))
-					}
-				}
-			}
-			rows = append(rows, row)
-		}
+	for _, r := range all.where("kind", "latency") {
+		rows = append(rows, []string{strings.ToUpper(r.text("query")), fmt.Sprint(r["statistics"]), ms(median(r.ints("samples_us"))),
+			fmt.Sprintf("%.1f", r.sub("usage").num("cpu_s")/r.sub("usage").num("wall_s"))})
 	}
-	d.table("Query|Configuration|As recorded|CPUs used|Workers cost nothing|CPUs used", rows)
+	d.table("Query|With extended statistics|Median|CPUs used", rows)
 	return nil
 }
 

@@ -334,6 +334,17 @@ ClickHouse appears twice for 1m. The Mac was unplugged while the first skip inde
 | 1m | clickhouse | hourkey | 0.902 | q1 0.31, q2 2.30, q3 0.97, q4 0.97 | false |
 | 1m | clickhouse | skipindex | 1.005 | q1 0.99, q2 1.03, q3 1.00, q4 1.00 | false |
 
+## Side check: a better estimate for PostgreSQL, 1,000,000 records
+
+Made after the recorded rounds, in one pass, and **not** part of the comparison above. PostgreSQL guesses 100,000 groups instead of 1,670, so it does not use parallel workers for Q3. Extended statistics (`CREATE STATISTICS`) correct the guess.
+
+| Query | With extended statistics | Median | CPUs used |
+|---|---|---|---|
+| Q3 | false | 133 | 1.0 |
+| Q4 | false | 471 | 1.0 |
+| Q3 | true | 44.6 | 3.7 |
+| Q4 | true | 479 | 1.0 |
+
 ## E1: chunk size, 1,000,000 records, TimescaleDB only, one pass
 
 | State | Chunk | Chunks | Size, MiB | Q1 | Q2 | Q3 |

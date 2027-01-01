@@ -37,7 +37,7 @@ const usage = `np-bench <command>, from the root of the repository
   project              may the 1,000,000 tier start, judging by the 100,000 tier?
   crash                SIGKILL after the last confirmation, both durability classes
   chunks               E1, chunk sizes
-  probe                side check: Q3 and Q4 with parallel workers in PostgreSQL
+  probe                side check: PostgreSQL's Q3 and Q4 with a better estimate
   lifecycle            E2 to E5, late data, rollups and retention
   report               write the tables from the raw results
   down                 stop the benchmark container; its volume stays`
