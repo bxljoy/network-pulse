@@ -173,4 +173,4 @@ The owner approved Gate 3 and accepted M3 on 2027-01-01, within the scope of a p
 | The implementation (`3f87f95`) | Yes, by Antigravity: approve with changes | By the author |
 | The fixes for F1 to F7 and four test gaps (`a453e9a`) | **No.** The owner decided that no further review is needed | By the author, full regression |
 
-Pull request: [#17](https://github.com/bxljoy/network-pulse/pull/17). Issues: XIA-155 to XIA-158. Notes and exercises: `docs/learning/m3-notes.md`. Operation: `docs/runbooks/m3-local.md`.
+Pull request [#17](https://github.com/bxljoy/network-pulse/pull/17) was merged as `7cbf8f0`. Its code is that of the tested commit `a453e9a`; only documents and the contract's description text changed in between. Issues: XIA-155 to XIA-158. Notes and exercises: `docs/learning/m3-notes.md`. Operation: `docs/runbooks/m3-local.md`.
