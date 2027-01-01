@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"sync"
@@ -74,7 +75,7 @@ func preflight() error {
 		if free >= 8<<30 {
 			break
 		}
-		if waited == 60 {
+		if waited == 120 {
 			return fmt.Errorf("only %d MiB of memory are available, 8192 are needed", free>>20)
 		}
 		time.Sleep(5 * time.Second)
@@ -89,13 +90,20 @@ func preflight() error {
 	return nil
 }
 
+// availableMemory counts like M1's guard, plus the memory that np-bench itself already has:
+// the reserve of 8 GiB is for the container and np-bench together.
 func availableMemory() (int64, error) {
+	debug.FreeOSMemory()
+	own, err := run("ps", "-o", "rss=", "-p", strconv.Itoa(os.Getpid()))
+	if err != nil {
+		return 0, err
+	}
 	stats, err := run("vm_stat")
 	if err != nil {
 		return 0, err
 	}
-	var pages int64
-	for _, match := range regexp.MustCompile(`Pages (?:free|inactive|speculative|purgeable):\s+(\d+)`).FindAllStringSubmatch(stats, -1) {
+	pages := mustInt(own) * 1024 / int64(os.Getpagesize())
+	for _, match := range regexp.MustCompile(`Pages (?:free|inactive|speculative):\s+(\d+)`).FindAllStringSubmatch(stats, -1) {
 		pages += mustInt(match[1])
 	}
 	return pages * int64(os.Getpagesize()), nil
