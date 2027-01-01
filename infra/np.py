@@ -11,6 +11,7 @@ import re
 import secrets
 import subprocess
 import sys
+import time
 
 from clickhouse_http import ROOT, SQL, ClickHouse
 
@@ -115,7 +116,8 @@ def usage_check():
     """The fault and load tests call this before they start."""
     total = 0
     for service, path in (("kafka", "/var/lib/kafka/data"), ("clickhouse", "/var/lib/clickhouse")):
-        size = int(compose("exec", "-T", service, "du", "-sk", path, stdout=subprocess.PIPE).stdout.split()[0])
+        done = measured(lambda: compose("exec", "-T", service, "du", "-sk", path, stdout=subprocess.PIPE))
+        size = int(done.stdout.split()[0])
         total += size
         print(f"{service} volume: {size / 1024:.0f} MiB")
     size = postgres_volume_kib()
@@ -125,10 +127,22 @@ def usage_check():
         sys.exit("the volumes are over 5 GiB; stop and look before continuing")
 
 
+def measured(command, pause=1):
+    """Runs a measurement, at most three times. `du` fails when a file disappears while it is
+    counting, and `docker system df` when another project removes a container (XIA-163)."""
+    for _ in range(2):
+        try:
+            return command()
+        except subprocess.CalledProcessError:
+            time.sleep(pause)
+    return command()
+
+
 def postgres_volume_kib():
     """Asks Docker and not the container, because M2 works without a running PostgreSQL."""
-    done = subprocess.run(["docker", "system", "df", "-v", "--format", "{{json .Volumes}}"],
-                          check=True, text=True, stdout=subprocess.PIPE)
+    done = measured(lambda: subprocess.run(
+        ["docker", "system", "df", "-v", "--format", "{{json .Volumes}}"],
+        check=True, text=True, stdout=subprocess.PIPE))
     sizes = {volume["Name"]: volume["Size"] for volume in json.loads(done.stdout) or []}
     return to_kib(sizes.get(POSTGRES_VOLUME, "0B"))
 
