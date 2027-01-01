@@ -1,0 +1,30 @@
+<!-- The API's ClickHouse user (docs/plans/M3_PROPOSAL.md, section 9.3).
+     It may read two tables. readonly=1 means it cannot change any setting below. -->
+<clickhouse>
+  <profiles>
+    <np_api>
+      <readonly>1</readonly>
+      <max_execution_time>5</max_execution_time>
+      <max_rows_to_read>2000000</max_rows_to_read>
+      <max_memory_usage>536870912</max_memory_usage>
+      <max_concurrent_queries_for_user>2</max_concurrent_queries_for_user>
+      <!-- Finish the query before answering, and stop it when the client has left. -->
+      <http_wait_end_of_query>1</http_wait_end_of_query>
+      <cancel_http_readonly_queries_on_client_close>1</cancel_http_readonly_queries_on_client_close>
+      <http_write_exception_in_output_format>0</http_write_exception_in_output_format>
+      <join_use_nulls>0</join_use_nulls>
+    </np_api>
+  </profiles>
+  <users>
+    <np_api>
+      <password from_env="CLICKHOUSE_API_PASSWORD"/>
+      <networks><ip>::/0</ip></networks>   <!-- the port itself is open on this machine only -->
+      <profile>np_api</profile>
+      <quota>default</quota>
+      <grants>
+        <query>GRANT SELECT ON networkpulse.observations</query>
+        <query>GRANT SELECT ON networkpulse.rejects</query>
+      </grants>
+    </np_api>
+  </users>
+</clickhouse>

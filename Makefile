@@ -1,7 +1,9 @@
 .PHONY: versions verify-approved test-oracle coverage-check verify verify-limits mutants \
 	lint test-go test-rust test build profile gate-b gate-c \
 	m2-up m2-down m2-reset m2-usage m2-build m2-startup-check \
-	m2-lint m2-test-unit m2-test-storage m2-test-producer m2-test-end-to-end m2-test-faults m2-test-load m2-test
+	m2-lint m2-test-unit m2-test-storage m2-test-producer m2-test-end-to-end m2-test-faults m2-test-load m2-test \
+	m3-build m3-up m3-migrate m3-run m3-lint m3-test-unit m3-test-registry m3-test-setup m3-test-api m3-test-faults \
+	m3-test-load m3-test
 
 export APPROVED_ROOT
 export GATE
@@ -158,7 +160,7 @@ m2-up:
 	@$(M2_PY) infra/np.py up
 	@$(M2_PY) infra/np.py setup
 
-# Stops the containers and keeps their data.
+# Stops the containers, PostgreSQL included, and keeps their data.
 m2-down:
 	@$(M2_PY) infra/np.py down
 
@@ -206,3 +208,36 @@ m2-test-load: build m2-build
 
 # Everything for M2. It resets the local topic and tables.
 m2-test: m2-lint m2-test-unit m2-up m2-test-storage m2-test-producer m2-test-end-to-end m2-test-faults m2-test-load
+
+# --- M3: PostgreSQL registry and Go API ---
+#
+# The secrets go from .env to one command only, through its environment. They are
+# hexadecimal text, so the shell can read the file.
+WITH_SECRETS := set -a; . ./.env; set +a;
+
+m3-build:
+	@$(OFFLINE) go -C api build -o ../build/np-registry ./cmd/np-registry
+
+# Starts all three containers and creates what is missing in each.
+m3-up: m3-build
+	@$(M2_PY) infra/np.py up-m3
+	@$(M2_PY) infra/np.py setup
+	@$(MAKE) -s m3-migrate
+
+m3-migrate:
+	@$(WITH_SECRETS) build/np-registry migrate
+
+m3-lint:
+	@out="$$(gofmt -l api)"; test -z "$$out" || { echo "gofmt: $$out" >&2; exit 1; }
+	@$(OFFLINE) go -C api vet -tags integration ./...
+
+m3-test-unit:
+	@$(OFFLINE) go -C api test -race -count=1 ./...
+
+# Real PostgreSQL. Each test uses a database of its own.
+m3-test-registry:
+	@$(WITH_SECRETS) $(OFFLINE) go -C api test -tags integration -count=1 ./internal/registry
+
+# Stops and starts the containers, and resets the M2 topic and tables.
+m3-test-setup: m3-build
+	@$(M2_PY) tests/m3/test_setup.py

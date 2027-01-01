@@ -6,7 +6,7 @@
 
 ```bash
 make m2-up m2-build
-export CLICKHOUSE_PASSWORD=$(cut -d= -f2 .env)
+export CLICKHOUSE_PASSWORD=$(sed -n 's/^CLICKHOUSE_PASSWORD=//p' .env)
 build/np-ingest init-group                       # once per new group
 build/np-ingest run                              # leave it running, use a second terminal
 

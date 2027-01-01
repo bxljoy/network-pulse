@@ -1,6 +1,7 @@
-# NetworkPulse M2: local containers for learning. Synthetic data only.
+# NetworkPulse: local containers for learning. Synthetic data only.
 #
-# Start it with `make m2-up`, which also creates .env and waits until both are healthy.
+# `make m2-up` starts Kafka and ClickHouse. `make m3-up` also starts PostgreSQL, which is in
+# its own profile. Both create what is missing in .env and wait until all are healthy.
 # Images are pinned by digest. Ports are open on this machine only.
 name: networkpulse
 
@@ -11,10 +12,12 @@ services:
       CLICKHOUSE_DB: networkpulse
       CLICKHOUSE_USER: networkpulse
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?run make m2-up, which creates .env}
+      CLICKHOUSE_API_PASSWORD: ${CLICKHOUSE_API_PASSWORD:?run make m2-up, which completes .env}
     ports:
       - "127.0.0.1:8123:8123"
     volumes:
       - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/np_api.xml:/etc/clickhouse-server/users.d/np_api.xml:ro   # M3: read-only user
     mem_limit: 3g
     cpus: 4
     ulimits:
@@ -61,6 +64,31 @@ services:
       retries: 20
       start_period: 5s
 
+  # M3: the device registry. Only commands that name the profile start it.
+  postgres:
+    image: postgres:18.7@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
+    profiles: [m3]
+    # By default PostgreSQL logs the text of a failed statement. That could contain data.
+    command: ["postgres", "-c", "log_min_error_statement=panic"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make m3-up, which completes .env}
+      POSTGRES_OWNER_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?run make m3-up, which completes .env}
+      POSTGRES_API_PASSWORD: ${POSTGRES_API_PASSWORD:?run make m3-up, which completes .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql   # since version 18, not .../data
+      - ./postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    mem_limit: 512m
+    cpus: 1
+    healthcheck:
+      # Over TCP: the temporary server that runs init.sh listens on a socket only.
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "postgres", "-d", "networkpulse"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
 volumes:
   clickhouse-data:
   kafka-data:
+  postgres-data:
