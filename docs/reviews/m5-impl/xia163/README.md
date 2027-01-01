@@ -44,3 +44,20 @@ So it is a real gap in `np-ingest` and not a weakness of the test: **a planned s
 | 4. A missing table and wrong credentials still stop the program | Checked with the changed program, below |
 
 C1 was therefore applied, as the owner had approved it in D2.
+
+## After the change
+
+The change is in `ingest/src/store.rs` only: code 394 in the list, and the exact text `503 Service Unavailable`. The binary (`ed230c6b…`) contains no M5 metrics yet, so only this change is measured.
+
+| | Before | After |
+|---|---|---|
+| Runs after a killed consumer | 20 | 30 (`after-killed`) |
+| First answer: 394 / `503` / network error | 6 / 2 / 12 | 12 / 0 / 18 |
+| The consumer ended by itself | **8** | **0** |
+| Equal to `np-eval`, no gap in the committed positions | 20 | 30 |
+
+`tests/m5/test_permanent.py` shows condition 4: with a missing table (code 60) and with a wrong password (code 516) the program ends at once, without a second attempt and without a commit. After the repair, everything arrives.
+
+**Limit:** the empty `503` did not occur in the 30 runs after the change. For this answer there are the two reproductions before the change and a unit test with the recorded text, but no run in which it was retried for real.
+
+**What stays as it was:** the waiting time between attempts grows from 0.1 to 10 seconds, the number of attempts has no limit, and a SIGTERM ends the attempts after 8 seconds. That is M2's rule and was not changed.
