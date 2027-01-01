@@ -33,6 +33,12 @@ type Registry interface {
 	Ping(ctx context.Context) error
 }
 
+// Meter counts for Prometheus. The route is a pattern and never a URL.
+type Meter interface {
+	Request(route string, status int, duration time.Duration)
+	StoreError(store, kind string)
+}
+
 // API holds what the handlers need. Timeout is a field so that tests need not wait.
 type API struct {
 	Token      string
@@ -41,6 +47,7 @@ type API struct {
 	Kafka      catchup.Offsets
 	Log        *slog.Logger
 	Timeout    time.Duration
+	Meter      Meter // nil: nothing is counted
 }
 
 // Handler builds the whole chain. Checks run in this order: token, path and method, size,
@@ -98,6 +105,9 @@ func (a *API) observe(next http.Handler) http.Handler {
 			}
 			a.Log.Info("request", "request_id", requestID(r), "route", route, "status", out.status,
 				"duration_ms", time.Since(started).Milliseconds())
+			if a.Meter != nil {
+				a.Meter.Request(route, out.status, time.Since(started))
+			}
 		}()
 		out.Header().Set("X-Request-Id", requestID(r))
 		next.ServeHTTP(out, r.WithContext(context.WithValue(r.Context(), routeKey{}, &route)))
@@ -207,6 +217,7 @@ func (a *API) clickhouseFailed(w http.ResponseWriter, r *http.Request, err error
 		a.Log.Warn("store error", "request_id", requestID(r), "store", "clickhouse", "query", known.Query,
 			"class", string(known.Kind), "code", known.Code, "detail", known.Detail)
 	}
+	a.countStoreError("clickhouse", string(kind))
 	switch kind {
 	case clickhouse.Busy:
 		w.Header().Set("Retry-After", "1")
@@ -220,5 +231,12 @@ func (a *API) clickhouseFailed(w http.ResponseWriter, r *http.Request, err error
 
 func (a *API) registryFailed(w http.ResponseWriter, r *http.Request, err error) {
 	a.Log.Warn("store error", "request_id", requestID(r), "store", "postgresql", "detail", registry.Describe(err))
+	a.countStoreError("postgresql", "unavailable")
 	fail(w, r, http.StatusServiceUnavailable, "store_unavailable", "PostgreSQL gave no usable answer")
+}
+
+func (a *API) countStoreError(store, kind string) {
+	if a.Meter != nil {
+		a.Meter.StoreError(store, kind)
+	}
 }

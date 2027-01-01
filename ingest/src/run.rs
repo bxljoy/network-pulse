@@ -13,6 +13,7 @@ use crate::args::{Args, BROKERS, GROUP};
 use crate::consume::{self, Links};
 use crate::failure::Failure;
 use crate::log;
+use crate::metrics;
 use crate::store::{Store, Tables};
 use crate::writer::{Trouble, Writer};
 
@@ -33,6 +34,7 @@ pub fn command(args: &[String]) -> Result<(), Failure> {
             ("--batch-rows", "10000"),
             ("--queue-records", "20000"),
             ("--max-poll-interval-ms", "300000"),
+            ("--metrics-listen", "off"),
         ],
     )?;
     let password = std::env::var("CLICKHOUSE_PASSWORD")
@@ -44,6 +46,7 @@ pub fn command(args: &[String]) -> Result<(), Failure> {
     );
     let batch_rows = args.number("--batch-rows")? as usize;
     let queue_records = args.number("--queue-records")? as usize;
+    let metrics_port = metrics::listen(args.text("--metrics-listen"))?;
     let kafka = consume::connect(&args)?;
 
     // Two bounded channels, and a third that only ever holds the newest value.
@@ -51,6 +54,9 @@ pub fn command(args: &[String]) -> Result<(), Failure> {
     let (acks, ack_receiver) = mpsc::channel(1);
     let (current_sender, current) = watch::channel(Default::default());
     let trouble = Arc::new(Trouble::default());
+    if let Some(listener) = metrics_port {
+        metrics::serve(listener, trouble.clone());
+    }
     let stop = Arc::new(AtomicBool::new(false));
     let links = Links {
         records: record_sender,

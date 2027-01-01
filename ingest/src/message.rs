@@ -12,7 +12,7 @@ use np_engine::scan::KeyScratch;
 use serde::Serialize;
 
 /// Exists only in M2, so it is not one of the engine's reasons.
-const TRANSPORT_INVALID: &str = "TRANSPORT_INVALID";
+pub const TRANSPORT_INVALID: &str = "TRANSPORT_INVALID";
 const MAX_INDEX: u32 = 99_999;
 
 /// What the consumer knows about a message. It borrows everything from Kafka's own buffer.
