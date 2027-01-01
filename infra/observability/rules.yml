@@ -1,0 +1,89 @@
+# Nobody is notified. The alerts are shown on port 9090 and in the Pipeline dashboard.
+# Each one has an entry with the same name in docs/runbooks/m5-operations.md.
+#
+# One rule runs through this file: "unknown" must never look like "good".
+groups:
+  - name: pipeline
+    rules:
+      # Only if all three partitions are known. A sum over two would look better than the truth.
+      - record: np:lag_records:sum
+        expr: sum(np_kafka_lag_records) and on() (count(np_kafka_lag_records) == 3)
+
+      # How old is the newest moment for which everything is known to be stored? `max` removes
+      # the labels, which matters for the next rule.
+      - record: np:stored_age_seconds
+        expr: time() - max(np_kafka_stored_through_timestamp_seconds)
+
+      # 1 = fresh, 0 = old or unknown. Both branches have no labels, so they are one series.
+      # With labels there would be two, and an average over the first would hide each outage.
+      - record: np:fresh:bool
+        expr: (np:stored_age_seconds <= bool 30) or vector(0)
+
+      # Without requests this gives no number. It does not give 100%.
+      - record: np:api_availability:30m
+        expr: |
+          1 - (sum(rate(np_api_requests_total{route=~"GET /v1/.*",code=~"5.."}[30m])) or vector(0))
+            / (sum(rate(np_api_requests_total{route=~"GET /v1/.*"}[30m])) > 0)
+
+      # Share of the requests under 0.5 seconds. 0.5 is one of the buckets, so this is exact.
+      - record: np:api_fast:30m
+        expr: |
+          sum(rate(np_api_request_seconds_bucket{route=~"GET /v1/.*",le="0.5"}[30m]))
+            / (sum(rate(np_api_request_seconds_count{route=~"GET /v1/.*"}[30m])) > 0)
+
+  - name: alerts
+    rules:
+      - alert: IngestDown
+        expr: up{job="np-ingest"} == 0
+        for: 10s
+        annotations:
+          summary: np-ingest does not answer. Look at its last log line.
+          runbook: docs/runbooks/m5-operations.md#ingestdown
+
+      - alert: ApiDown
+        expr: up{job="np-api"} == 0
+        for: 10s
+        annotations:
+          summary: np-api does not answer. Lag and freshness are unknown until it does.
+          runbook: docs/runbooks/m5-operations.md#apidown
+
+      - alert: LagUnknown
+        expr: absent(np:lag_records:sum)
+        for: 30s
+        annotations:
+          summary: The lag of at least one partition is unknown. Unknown is not zero.
+          runbook: docs/runbooks/m5-operations.md#lagunknown
+
+      # Also when the age is unknown, because np:fresh:bool is then 0.
+      - alert: DataStale
+        expr: np:fresh:bool == 0
+        for: 15s
+        annotations:
+          summary: Records older than 30 seconds may be missing in ClickHouse, or nobody knows.
+          runbook: docs/runbooks/m5-operations.md#datastale
+
+      - alert: SinkRetrying
+        expr: np_ingest_sink_retrying == 1
+        for: 15s
+        annotations:
+          summary: ClickHouse refuses or does not answer. The same batch is sent again and again.
+          runbook: docs/runbooks/m5-operations.md#sinkretrying
+
+      - alert: ConsumerStuck
+        expr: time() - np_ingest_loop_timestamp_seconds > 15
+        annotations:
+          summary: np-ingest answers, but its consumer loop stands still.
+          runbook: docs/runbooks/m5-operations.md#consumerstuck
+
+      - alert: DependencyDown
+        expr: np_dependency_up == 0
+        for: 15s
+        annotations:
+          summary: "{{ $labels.dependency }} did not answer np-api."
+          runbook: docs/runbooks/m5-operations.md#dependencydown
+
+      - alert: RetentionGap
+        expr: np_kafka_catch_up_state{state="gap"} == 1
+        annotations:
+          summary: Kafka has deleted records that were never read.
+          runbook: docs/runbooks/m5-operations.md#retentiongap
