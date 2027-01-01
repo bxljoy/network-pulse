@@ -1,0 +1,71 @@
+# M4: throwaway databases for the storage benchmark. Synthetic data only.
+#
+# This project has its own containers, volumes and ports. It never touches those of M2 and
+# M3 (project "networkpulse"). np-bench starts one service at a time; do not use "up" without
+# a service name. Every container has the same limits.
+name: networkpulse-bench
+
+x-limits: &limits
+  mem_limit: 3g
+  memswap_limit: 3g     # the same value means: no swap
+  cpus: 4
+  stop_grace_period: 60s
+
+x-postgres: &postgres
+  <<: *limits
+  # One image for both, so that the extension is the only difference.
+  image: timescale/timescaledb:2.32.3-pg18@sha256:4deb92527e98e7d694a5726f8a667d9ab40f04f8e38c3dc7f8c778f5cad430e9
+  shm_size: 1g          # Docker's 64 MiB are too small for parallel queries
+  healthcheck:
+    # Over TCP: the temporary server that prepares a new volume listens on a socket only.
+    test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "postgres"]
+    interval: 1s
+    timeout: 2s
+    retries: 60
+
+services:
+  postgres:
+    <<: *postgres
+    command: ["postgres", "-c", "config_file=/etc/bench/postgres.conf"]
+    environment:
+      POSTGRES_PASSWORD: ${BENCH_PASSWORD:?np-bench creates benchmarks/.env}
+    ports: ["127.0.0.1:15432:5432"]
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./settings:/etc/bench:ro
+      # The image's own start scripts would install the extension and tune the server.
+      - ./empty:/docker-entrypoint-initdb.d:ro
+
+  timescaledb:
+    <<: *postgres
+    command: ["postgres", "-c", "config_file=/etc/bench/timescaledb.conf"]
+    environment:
+      POSTGRES_PASSWORD: ${BENCH_PASSWORD:?np-bench creates benchmarks/.env}
+    ports: ["127.0.0.1:15432:5432"]
+    volumes:
+      - timescaledb-data:/var/lib/postgresql
+      - ./settings:/etc/bench:ro
+      - ./empty:/docker-entrypoint-initdb.d:ro   # np-bench creates the extension itself
+
+  clickhouse:
+    <<: *limits
+    image: clickhouse/clickhouse-server:26.8.82.12@sha256:1cf4380210465e50a15a8d1be981f4e2e218565e26969b16adac0f93e15c5dc0   # M2's pin
+    environment:
+      CLICKHOUSE_USER: bench
+      CLICKHOUSE_PASSWORD: ${BENCH_PASSWORD:?np-bench creates benchmarks/.env}
+    ports: ["127.0.0.1:18123:8123"]
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./settings/clickhouse.xml:/etc/clickhouse-server/config.d/bench.xml:ro
+    ulimits:
+      nofile: 262144
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8123/ping"]
+      interval: 1s
+      timeout: 2s
+      retries: 60
+
+volumes:
+  postgres-data:
+  timescaledb-data:
+  clickhouse-data:
