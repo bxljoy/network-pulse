@@ -173,10 +173,13 @@ m2-reset:
 m2-usage:
 	@$(M2_PY) infra/np.py usage
 
+# The new file gets its own place on the disk. Writing over the file of a running consumer makes
+# macOS kill every later start of it.
 m2-build:
 	@$(OFFLINE) go -C simulator build -o ../build/np-produce ./cmd/np-produce
 	@$(OFFLINE) cargo build --release $(INGEST)
-	@cp build/cargo/release/np-ingest build/np-ingest
+	@cp build/cargo/release/np-ingest build/np-ingest.new
+	@mv build/np-ingest.new build/np-ingest
 
 # Ten new consumers must each get their partitions within 30 seconds.
 m2-startup-check:

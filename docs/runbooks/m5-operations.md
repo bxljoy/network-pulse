@@ -97,7 +97,7 @@ python3.14 infra/reconcile.py --report REPORT --manifest MANIFEST --expected EXP
 | Incident | What you see | Way back | What you need not do |
 |---|---|---|---|
 | Consumer dead | IngestDown, then DataStale | `make m5-ingest` | Change any offset |
-| ClickHouse away | DependencyDown, SinkRetrying, DataStale; queue full and paused | `make m5-up`. If the consumer has ended, also `make m5-ingest` | Send files again |
+| ClickHouse away | DependencyDown, SinkRetrying, DataStale; queue full and paused. If it is frozen, SinkRetrying needs up to a minute, because the insert first has to time out | `make m5-up`. If the consumer has ended, also `make m5-ingest` | Send files again |
 | Kafka away | DependencyDown, LagUnknown, DataStale | `make m5-up`. Consumer and API reconnect by themselves. Send again what `np-produce` reported as failed | Restart the consumer |
 | Consumer stuck | ConsumerStuck, DataStale | Stop it, `make m5-ingest` | Reset the topic |
 | Deleted records | RetentionGap | Section 3, RetentionGap | |
