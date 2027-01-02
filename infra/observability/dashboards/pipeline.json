@@ -69,7 +69,7 @@
       "type": "prometheus",
       "uid": "np-prometheus"
      },
-     "expr": "max(up{job=\"np-ingest\"})",
+     "expr": "max(up{job=\"np-ingest\"}) * (1 + ((time() - max(np_ingest_loop_timestamp_seconds) > bool 15) or vector(0)))",
      "legendFormat": "",
      "instant": true,
      "range": false
@@ -93,6 +93,11 @@
          "text": "DOWN",
          "color": "red",
          "index": 1
+        },
+        "2": {
+         "text": "STUCK",
+         "color": "red",
+         "index": 2
         }
        }
       },
@@ -121,6 +126,10 @@
        {
         "color": "green",
         "value": 1
+       },
+       {
+        "color": "red",
+        "value": 2
        }
       ]
      }

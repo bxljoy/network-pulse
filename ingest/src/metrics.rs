@@ -408,6 +408,13 @@ mod tests {
         metrics.stored(9);
         metrics.insert(Duration::from_millis(30), false);
         metrics.retry(&Error::TimedOut);
+        metrics.retry(&Error::Network("x".into()));
+        metrics.retry(&Error::BadResponse("x".into()));
+        metrics.retry(&Error::BadResponse("y".into()));
+        metrics.commit(true);
+        metrics.commit(true);
+        metrics.commit(false);
+        metrics.backpressure();
         assert!(has(&metrics, "np_ingest_sink_retrying 1"));
         metrics.insert(Duration::from_millis(3), false);
         assert!(
@@ -428,6 +435,11 @@ mod tests {
             "np_ingest_rejects_total{reason=\"DUPLICATE_KEY\"} 1",
             "np_ingest_stored_records_total 9",
             "np_ingest_insert_retries_total{cause=\"timeout\"} 1",
+            "np_ingest_insert_retries_total{cause=\"network\"} 1",
+            "np_ingest_insert_retries_total{cause=\"server\"} 2",
+            "np_ingest_commits_total{result=\"ok\"} 2",
+            "np_ingest_commits_total{result=\"failed\"} 1",
+            "np_ingest_pauses_total 1",
             "np_ingest_insert_seconds_bucket{outcome=\"failed\",le=\"0.025\"} 1",
             "np_ingest_insert_seconds_bucket{outcome=\"failed\",le=\"0.05\"} 2",
             "np_ingest_insert_seconds_count{outcome=\"ok\"} 1",

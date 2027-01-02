@@ -151,8 +151,13 @@ class Lab:
         self.p.reset()
         self.reports, self.sent, self.failed_sends = [], 0, 0
         self.origin = {q: int(o) for q, o in self.p.committed().items()}
+        reset_at = time.time()
         self.consume(*flags)
-        obs.wait_until("fresh at the start", lambda: obs.query(FRESH), 60)
+        # Prometheus still has the values of the experiment before. Only a time after the reset
+        # shows that it has seen the new topic.
+        obs.wait_until("fresh at the start", lambda: (
+            obs.value("max(np_kafka_stored_through_timestamp_seconds)") or 0) > reset_at
+            and obs.value('up{job="np-ingest"}') == 1 and obs.query(FRESH) and not obs.firing(), 90)
 
     def send(self, data):
         """One run. During a Kafka outage the producer gives up, and the run is sent again."""
@@ -475,6 +480,7 @@ def e4(lab):
     s.recovers()
     obs.wait_until("the queue is empty", lambda: obs.value("np_ingest_queue_records") == 0)
     s.note("after")
+    assert s.r["values"]["after"]["pauses"] > 0, "each pause must be counted"
     s.end()
     proxy.close()
 
@@ -536,6 +542,10 @@ def e6(lab):
         obs.wait_until("up again", lambda n=name: obs.value(VALUES[n]) == 1)
         time.sleep(6)
         s.says(**{f"{name}_errors_of_requests": [obs.value(errors) - bad, obs.value(total) - all_]})
+        if name != "kafka":
+            counted = obs.value(f'sum(np_api_store_errors_total{{store="{name}"}})')
+            assert counted > 0, f"errors of {name} must be counted"
+            s.says(**{f"{name}_store_errors_so_far": counted})
     s.recovers()
     client.stop()
     assert body() == first, "the answers after the outages must equal those before"
@@ -595,7 +605,10 @@ def e8(lab):
     lab.p.reset()
     lab.reports = []
     lab.origin = {q: int(o) for q, o in lab.p.committed().items()}
-    obs.wait_until("the old value is gone", lambda: (obs.value("np:stored_age_seconds") or 0) < 30)
+    def old_value_is_gone():
+        age = obs.value("np:stored_age_seconds")
+        return age is None or age < 30
+    obs.wait_until("the old value is gone", old_value_is_gone)
     lab.consume()
     s.fixed()
     lab.send(data)
@@ -622,7 +635,9 @@ def e9(lab):
             stands = lab.p.committed()
             time.sleep(10)
             assert lab.p.committed() == stands, "nothing may be committed any more"
-            s.says(up=obs.value('up{job="np-ingest"}'), alerts=sorted(obs.firing()), committed_stands_still=True)
+            tile = next(q for _, title, q in obs.dashboard_queries() if title == "np-ingest")
+            assert obs.value(tile) == 2, "the tile must say STUCK"
+            s.says(tile="STUCK", up=obs.value('up{job="np-ingest"}'), alerts=sorted(obs.firing()), committed_stands_still=True)
             lab.no_gap()
             process.kill()
             process.wait()

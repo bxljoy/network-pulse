@@ -13,3 +13,5 @@ The targets are the starting values of the specification. The baseline gives no 
 **What the baseline cannot show.** Files are sent every 5 seconds and Prometheus also looks every 5 seconds, so it always looks at the same moment of this cycle. Lag 0 in every sample does not mean that the lag was always 0.
 
 A rule with a 30-minute window still contains what happened earlier. The first run of E0 showed 87.6% availability, because outages had been rehearsed a few minutes before. E0 was repeated with a window of its own.
+
+**What the API levels cannot show** (added after the review). A dead `np-api` counts nothing, so both API levels keep their last good value for up to 30 minutes. They measure the quality of answers, not whether the program is there. That is what `ApiDown` is for.

@@ -227,7 +227,7 @@
       "type": "prometheus",
       "uid": "np-prometheus"
      },
-     "expr": "np:api_availability:30m",
+     "expr": "(np:api_availability:30m) and on() (max(up{job=\"np-api\"}) == 1)",
      "legendFormat": "",
      "instant": true,
      "range": false
@@ -306,7 +306,7 @@
       "type": "prometheus",
       "uid": "np-prometheus"
      },
-     "expr": "1 - (1 - np:api_availability:30m) / (1 - 0.99)",
+     "expr": "(1 - (1 - np:api_availability:30m) / (1 - 0.99)) and on() (max(up{job=\"np-api\"}) == 1)",
      "legendFormat": "",
      "instant": true,
      "range": false
@@ -385,7 +385,7 @@
       "type": "prometheus",
       "uid": "np-prometheus"
      },
-     "expr": "np:api_fast:30m",
+     "expr": "(np:api_fast:30m) and on() (max(up{job=\"np-api\"}) == 1)",
      "legendFormat": "",
      "instant": true,
      "range": false
@@ -464,7 +464,7 @@
       "type": "prometheus",
       "uid": "np-prometheus"
      },
-     "expr": "1 - (1 - np:api_fast:30m) / (1 - 0.95)",
+     "expr": "(1 - (1 - np:api_fast:30m) / (1 - 0.95)) and on() (max(up{job=\"np-api\"}) == 1)",
      "legendFormat": "",
      "instant": true,
      "range": false
@@ -1053,7 +1053,7 @@
       "type": "prometheus",
       "uid": "np-prometheus"
      },
-     "expr": "1 - (1 - np:api_availability:30m) / (1 - 0.99)",
+     "expr": "(1 - (1 - np:api_availability:30m) / (1 - 0.99)) and on() (max(up{job=\"np-api\"}) == 1)",
      "legendFormat": "availability",
      "range": true
     },
@@ -1063,7 +1063,7 @@
       "type": "prometheus",
       "uid": "np-prometheus"
      },
-     "expr": "1 - (1 - np:api_fast:30m) / (1 - 0.95)",
+     "expr": "(1 - (1 - np:api_fast:30m) / (1 - 0.95)) and on() (max(up{job=\"np-api\"}) == 1)",
      "legendFormat": "fast answers",
      "range": true
     }

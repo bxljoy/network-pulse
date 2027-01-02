@@ -60,6 +60,31 @@ class Dashboards(unittest.TestCase):
             obs.query(expression)   # an error fails the test
         print(f"\nAC10: {len(queries)} queries accepted")
 
+    def test_bad_states_do_not_look_good(self):
+        """Every number on a tile says "unknown" without data. Two cases need their query too:
+        a consumer that hangs, and the API's service levels while np-api is dead."""
+        for path in (obs.OBS / "dashboards").glob("*.json"):
+            for panel in json.loads(path.read_text())["panels"]:
+                if panel["type"] in ("stat", "timeseries"):
+                    self.assertEqual(panel["fieldConfig"]["defaults"]["noValue"], "unknown", panel["title"])
+        tile = next(q for _, title, q in obs.dashboard_queries() if title == "np-ingest")
+        self.assertEqual(obs.value(tile), 1)
+        levels = [q for _, _, q in obs.dashboard_queries() if "np:api_" in q]
+        self.assertEqual(len(levels), 6)
+        for _ in range(3):
+            self.server.get("/v1/devices")
+            time.sleep(5)
+        for query in levels:
+            obs.wait_until("a value", lambda q=query: obs.value(q) is not None)
+        self.server.stop()
+        try:
+            obs.wait_until("np-api is down", lambda: obs.value('up{job="np-api"}') == 0)
+            for query in levels:
+                self.assertIsNone(obs.value(query), query)
+            self.assertIsNotNone(obs.value("np:api_availability:30m"), "the rule itself still has a number")
+        finally:
+            type(self).server = api.Api("--metrics-listen", "127.0.0.1:9465")
+
     def test_gaps_are_left_to_grafana(self):
         """Grafana 13.4 draws a line through every gap if a panel sets its own limit
         (insertNulls) and the data source reports an interval too. Without the setting it uses

@@ -24,7 +24,6 @@ GOLDEN = ROOT / "tests/fixtures/golden/golden-gen-v2"
 COMPOSE = ["docker", "compose", "-p", "networkpulse"]
 FAULTS = {
     "np-ingest was killed": ["pkill", "-KILL", "-x", "np-ingest"],
-    "np-ingest was frozen (kill -STOP)": ["pkill", "-STOP", "-x", "np-ingest"],
     "np-api was killed": ["pkill", "-KILL", "-x", "np-api"],
     "ClickHouse was stopped": [*COMPOSE, "stop", "clickhouse"],
     "ClickHouse was frozen (pause)": [*COMPOSE, "pause", "clickhouse"],

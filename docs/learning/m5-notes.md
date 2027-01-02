@@ -111,7 +111,7 @@ Prepared, and deferred until the whole project is built. Use `make m5-up`, `make
 
 **The main one: a mystery.** About half a day.
 
-1. Start everything as in the runbook, then `python3.14 tests/m5/mystery.py`. Within two minutes it breaks one of eight things and does not say which.
+1. Start everything as in the runbook, then `python3.14 tests/m5/mystery.py`. Within two minutes it breaks one of seven things and does not say which.
 2. Find the cause with the dashboards and PromQL only. No `docker ps`, no logs.
 3. Repair it with the runbook.
 4. Prove the data: run `reconcile.py` for a file sent before the fault, one sent during it and one sent after it. Their reports are in `build/mystery/`. Was every file accepted by Kafka?

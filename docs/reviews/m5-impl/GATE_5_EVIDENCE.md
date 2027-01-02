@@ -1,6 +1,6 @@
 # M5 Gate 5 Evidence
 
-**Date:** 2027-01-02 | **Tested commit:** `cd5e248` | **Specification:** `docs/plans/M5_PROPOSAL.md`, revision 0.2
+**Date:** 2027-01-02 | **Tested commit:** `cd5e248`, and the review fixes after it (section 8) | **Specification:** `docs/plans/M5_PROPOSAL.md`, revision 0.2
 **Decision:** open. The owner decides at Gate 5. M6 is not started.
 
 One laptop, synthetic data. Nothing here shows high availability or durability in production.
@@ -13,7 +13,7 @@ Repeat with `make m5-test-unit`, `m5-test-rules`, `m5-test-metrics`, `m5-test-da
 |---|---|---|
 | AC1 | Pass | [xia163/README.md](xia163/README.md): 53 runs before the change, cause explained, all four conditions checked. The setting that reproduced the defect was **added** to the specified ones (section 5) |
 | AC2 | Pass, with a deviation | 30 runs with the changed program: 12 cancelled inserts were retried, no run ended by itself, all equal `np-eval`. M2's tests are unchanged and passed three times in a row, `test_ac11_sigterm_during_an_outage` included. The suite ran in three parts and not as one command (section 4) |
-| AC3 | Pass | A file of 211 lines with eight reject reasons, sent twice, and one message without headers, the ninth: each counter equals the number known from the input, the tables and the offsets. Requests: each route and status |
+| AC3 | Pass | A file of 211 lines with eight reject reasons, sent twice, and one message without headers, the ninth: each counter equals the number known from the input, the tables and the offsets. Requests: `TestTheMeterSeesEachRequest` covers all seven routes, 200, 404, 409, 422, 500 and 503, and each store error; the live test covers 200, 400, 401 and 404. 405 and 414 are not checked at the counter |
 | AC4 | Pass | Dead programs, Kafka stopped and frozen, two known partitions out of three, a hanging consumer, no traffic (rule test), a gap in Prometheus |
 | AC5 | Pass | `TestFreshness` has a case for each rule. In E1, E2a and E2b all 6,000 records from before the reported time were in ClickHouse |
 | AC6 | Pass | 258 series (limit 400); every label value is in the fixed list |
@@ -33,20 +33,22 @@ Times are in seconds after the fault, or after the repair. Prometheus looks ever
 
 | | Fault | First signal | Alerts | Behavior | Fresh again | Records proven |
 |---|---|---|---|---|---|---|
-| E0 | None, 4 min | | None | Age 2.7 s; 61 runs | | 61,000 |
+| E0 | None, 5 min, of which 4 are measured | | None | Age 2.7 s; 61 runs | | 61,000 |
 | E1 | `kill -9`, 30 s | `up` = 0: 2.3 | IngestDown 14.1 | Lag rose to 6,000, measured by `np-api` | 4.9 | 14,000 |
-| E2a | ClickHouse stopped, 56 s | 3.7 | DependencyDown and SinkRetrying 19.2, DataStale 49.2 | 11 retries, queue 5,000 of 5,000, paused; the consumer stayed alive | 13.5 | 21,000 |
+| E2a | ClickHouse stopped, 56 s | 3.7 | DependencyDown and SinkRetrying 19.2, DataStale 49.2 | 12 retries in all, queue 5,000 of 5,000, paused; the consumer stayed alive | 13.5 | 21,000 |
 | E2b | ClickHouse frozen, 89 s | 4.2 | DependencyDown 24.0, SinkRetrying and DataStale 49.0 | Only 2 attempts, because each has to time out | 6.2 | 26,000 |
 | E3 | Kafka stopped, 67 s | Lag **absent** 10.0 | DependencyDown 24.2, LagUnknown 44.3, DataStale 49.4 | Both programs reconnected. Two files were refused and sent again | 13.1 | 13,000 |
-| E4 | Inserts 1 s late, 100,000 records at once | Queue over 80% and paused: 4.2 | DataStale 21.0 | Queue bounded, memory flat at 64 MiB | 15.7 | 100,000 |
+| E4 | Inserts 1 s late for 100 s, 100,000 records at once | Queue over 80% and paused: 1.3 | DataStale 50.1 | Queue bounded, pauses counted, memory flat at 62 MiB | 15.4 | 100,000 |
 | E5 | Same file three times | `stored` is 3 × | None | API answers are the same text, 47,786 bytes | | 3,000 |
-| E6 | PostgreSQL, ClickHouse, Kafka in turn | 3.4 / 2.9 / 6.1 | DependencyDown | 60 of 118, 62 of 120 and **0 of 48** requests failed, as M3 defines | 6.0 | 1,000 |
+| E6 | PostgreSQL, ClickHouse, Kafka in turn | 1.0 / 3.2 / 4.5 | DependencyDown | 60 of 120, 62 of 120 and **0 of 66** requests failed, as M3 defines; each store error is counted | 6.0 | 1,000 |
 | E7 | SIGTERM under load, and in an outage | `up` = 0: 4.4 / 10.8 | | Exit 0 after 0.3 s, exit 4 after 8.2 s | 8.6 | 14,000 |
-| E8 | Kafka deletes unread records | | RetentionGap 3.8 | Consumer stops and says what to do | 9.0 | 1,000, sent again |
-| E9 | Nobody reads the log | `up` **stays 1** | ConsumerStuck 48.0, of which the log pipe needed the first part to fill | No commit while stuck | 17.2 | 17,000 |
+| E8 | Kafka deletes unread records | | RetentionGap 2.2 | Consumer stops and says what to do | 4.7 | 1,000, sent again |
+| E9 | Nobody reads the log | `up` **stays 1** | ConsumerStuck 48.4, of which the log pipe needed the first part to fill | No commit while stuck; the tile says STUCK | 12.1 | 16,000 |
 | E10 | 20 min load, two bursts of 100,000 | Lag over 10,000: 6.0 | None | Highest sampled lag 59,500, age 12.7 s; memory the same after both bursts | 10.0 | 440,000 |
 
 **One prediction did not come true.** E7 expected that the last counts before a stop are not visible. Here the last scrape already had them all, because nothing was stored after it. The limit itself remains: what happens after the last scrape is never seen.
+
+E4, E6, E8 and E9 were repeated after the review (section 8). Their first records are in Git, commit `7f3c51a`.
 
 Service levels and how they were fixed before the faults: [SLO.md](SLO.md).
 
@@ -61,6 +63,7 @@ Each was put in by hand, seen to fail, and removed.
 | Freshness is set to the present time on `behind` | `TestFreshness`, 5 cases, and `TestFreshnessForgetsTheOldest` |
 | Unknown offsets and lag become 0; unknown freshness becomes 0 | `TestUnknownIsAbsent` |
 | The path with the device ID is the route label | `test_ac03_requests`, `test_zz_ac06_ac07…` |
+| A store error is not counted (ClickHouse, PostgreSQL) | `TestTheMeterSeesEachRequest` |
 | Kafka's existence is answered from the library's cache | `test_ac04_kafka_is_down` |
 | Rules: labels left in the fresh rule; lag over two partitions; unknown counts as fresh; 100% without traffic | `make m5-test-rules`, all four |
 
@@ -108,7 +111,7 @@ The values of Grafana and ClickHouse come from the first run of E0, whose file w
 | Grafana | 268 MiB | 512 MiB |
 | Kafka, ClickHouse, PostgreSQL | 582, 650 and 41 MiB | 4.5 GiB together |
 
-**Cost of the metrics.** 100,000 records in batches of 500, five times each in turn: 10.9 to 11.2 s without and 10.4 to 11.1 s with metrics. Medians 11.06 and 10.98 s: no measurable cost.
+**Cost of the metrics.** 100,000 records in batches of 500, five times each in turn: 10.9 to 11.2 s without and 10.4 to 11.1 s with metrics. Medians 11.05 and 10.98 s: no measurable cost of the port and the scrapes. The counters inside the program also run with the flag off, so their own cost is **not** in this comparison.
 
 Time: XIA-163 took under one hour from the first to the last run (limit 2), the experiments with the repeated E0 about one hour (limit 3). `build/` passed M1's 2 GiB limit once more, and the two approved cache folders were deleted again.
 
@@ -116,9 +119,17 @@ Time: XIA-163 took under one hour from the first to the last run (limit 2), the 
 
 - **The empty `503` was never retried for real after the change.** There are two reproductions from before it and a unit test with the recorded text.
 - **The number of retries has no limit.** The wait is capped at 10 s, memory is bounded by the queue, and a stop signal ends the attempts after 8 s. That is M2's accepted rule, and M5 did not change it. It is not "bounded retries" in the sense of a highest number.
+- **The API's service levels do not see a dead `np-api`.** It counts nothing while it is down, so the rules keep the good number from before for up to 30 minutes. The dashboard shows "unknown" in that time, and `ApiDown` fires.
+- `np_ingest_queue_capacity_records` is 0 for about the first 0.1 s after a start. That no failed commit is counted would be noticed in the unit test of the counter only, not in the consumer loop.
 - The baseline is always sampled at the same moment of its 5-second cycle. "Lag 0" there says little.
 - Nobody is notified by an alert. While Prometheus is off, nobody counts that time.
 - An outage of ClickHouse without traffic shows only in DependencyDown, not in SinkRetrying.
 - The start of a consumer after `kill -9` can take up to 10 s. That is Kafka's session timeout, unchanged.
 - The two images were not scanned for vulnerabilities. They listen on loopback only.
 - I1 and I2 of M2 and the open part of AC18 of M3 are unchanged.
+
+## 8. Independent review
+
+One review of `7f3c51a`, by Gemini Neon High through Antigravity: **approve with changes**, 0 blocking, 4 important, 3 optional. All were confirmed and settled: [M5_IMPL_REVIEW_CONSOLIDATED.md](M5_IMPL_REVIEW_CONSOLIDATED.md). No second review was made.
+
+After the fixes `m2-lint`, `m2-test-unit`, `m3-lint`, `m3-test-unit`, `m5-test-rules` and `m5-test-dashboards` (9 tests) passed, and E4, E6, E8 and E9 were repeated. The live M2, M3 and `m5-test-metrics` suites were **not** repeated: the fixes touch tests, dashboards and documents only, and the rebuilt `np-ingest` is the same file, byte for byte.

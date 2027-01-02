@@ -37,7 +37,7 @@ python3.14 infra/reconcile.py --report REPORT --manifest MANIFEST --expected EXP
 
 **Means:** Prometheus cannot reach port 9464. **Does not mean** that data is lost: what is not committed stays in Kafka.
 **Look:** the last log line of `np-ingest`, then the table in the M2 runbook. Lag still comes from `np-api` and grows.
-**Do:** start it again with `make m5-ingest`. After `kill -9` or a crash, Kafka waits up to 10 seconds before it hands over the partitions.
+**Do:** start it again with `make m5-ingest`. If that says the address is in use, the old process is still there but frozen: `pkill -KILL -x np-ingest`, then start again. After `kill -9` or a crash, Kafka waits up to 10 seconds before it hands over the partitions.
 **Recovered when:** lag falls and the freshness age is under 10 seconds.
 
 ### ApiDown
@@ -49,7 +49,7 @@ python3.14 infra/reconcile.py --report REPORT --manifest MANIFEST --expected EXP
 ### LagUnknown
 
 **Means:** the offsets of at least one partition cannot be read. **Look:** `np_kafka_catch_up_state` and the Kafka tile.
-**Do:** Kafka down: section 4. Kafka up, and the state is "unknown": the group has no start offsets, so run `build/np-ingest init-group`.
+**Do:** `np-api` down (ApiDown fires too): start it first. Kafka down: section 4. Kafka up, and the state is "unknown": the group has no start offsets, so run `build/np-ingest init-group`.
 
 ### DataStale
 
@@ -110,5 +110,6 @@ Every recovery ends the same way: no alert, lag near 0, freshness age under 10 s
 - After a restart of `np-ingest`, all its counters start at 0. What happened after the last scrape of the old process, at most 5 seconds, is never seen. The log has it.
 - An error that ends `np-ingest` at once is never in a metric. `up` and the last log line show it.
 - While Prometheus is stopped there is a gap. Nobody fills it, and the service levels do not count that time at all.
+- While `np-api` is down, the API service levels say "unknown" on the dashboard. The rules behind them still have the number from before, for up to 30 minutes.
 - Percentiles are estimates within a bucket.
 - A single missed scrape is not visible. Prometheus repeats a value for up to 15 seconds.
