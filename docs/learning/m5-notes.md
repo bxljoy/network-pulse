@@ -109,6 +109,17 @@ Two limits belong to it:
 
 Prepared, and deferred until the whole project is built. Use `make m5-up`, `make m5-ingest` and `make m5-api`.
 
+**The main one: a mystery.** About half a day.
+
+1. Start everything as in the runbook, then `python3.14 tests/m5/mystery.py`. Within two minutes it breaks one of eight things and does not say which.
+2. Find the cause with the dashboards and PromQL only. No `docker ps`, no logs.
+3. Repair it with the runbook.
+4. Prove the data: run `reconcile.py` for a file sent before the fault, one sent during it and one sent after it. Their reports are in `build/mystery/`. Was every file accepted by Kafka?
+5. Write half a page: what happened, when it was visible, what was *not* known, what you did, how you know that no data is missing. Then `--reveal`.
+6. Add one metric to the Rust program (number 5 below is a suggestion), and explain why an atomic is enough and a `Mutex` is not needed.
+
+**Smaller ones, in any order:**
+
 1. **Predict, then break.** Before you stop ClickHouse for 60 seconds under load, write down which alerts fire, in which order, and after how many seconds. Then do it. Compare with `E2a.json`.
 2. **Plant a lie.** Remove `and on() (count(...) == 3)` from `rules.yml` and run `make m5-test-rules`. Which test notices? Now invent a mistake of this kind that no test notices, and write the test.
 3. **Freshness on paper.** Three partitions, five scrapes, your own numbers, one scrape with an unknown commit. Work out T by hand, then write it as a case in `freshness_test.go`.
