@@ -6,6 +6,7 @@ import (
 
 	"github.com/twmb/franz-go/pkg/kadm"
 	"github.com/twmb/franz-go/pkg/kgo"
+	"github.com/twmb/franz-go/pkg/kmsg"
 )
 
 const (
@@ -14,8 +15,11 @@ const (
 )
 
 // Kafka reads offsets. The local broker has no access control, so this type is what keeps
-// the API from writing: it offers only the four reads, and its client joins no group.
-type Kafka struct{ admin *kadm.Client }
+// the API from writing: it offers only reads, and its client joins no group.
+type Kafka struct {
+	admin  *kadm.Client
+	client *kgo.Client // the same connections, for TopicID
+}
 
 // NewKafka does not connect yet.
 func NewKafka(broker string) (*Kafka, error) {
@@ -23,7 +27,7 @@ func NewKafka(broker string) (*Kafka, error) {
 	if err != nil {
 		return nil, errors.New("the Kafka address is not valid")
 	}
-	return &Kafka{kadm.NewClient(client)}, nil
+	return &Kafka{kadm.NewClient(client), client}, nil
 }
 
 // Close ends the connections.
@@ -74,4 +78,24 @@ func (k *Kafka) GroupState(ctx context.Context) (string, error) {
 		return "", err
 	}
 	return one.State, one.Err
+}
+
+// TopicID tells a topic from a later one with the same name. M5's freshness needs it.
+//
+// It asks the broker itself. kadm's ListTopics may answer from a cache of 5 seconds, and
+// would then report the old topic after a reset, and a stopped broker as present.
+func (k *Kafka) TopicID(ctx context.Context) (string, error) {
+	request := kmsg.NewPtrMetadataRequest()
+	wanted := kmsg.NewMetadataRequestTopic()
+	wanted.Topic = kmsg.StringPtr(topic)
+	request.Topics = append(request.Topics, wanted)
+	request.AllowAutoTopicCreation = false // this type only reads
+	answer, err := request.RequestWith(ctx, k.client)
+	if err != nil {
+		return "", err
+	}
+	if len(answer.Topics) != 1 || answer.Topics[0].ErrorCode != 0 || answer.Topics[0].TopicID == [16]byte{} {
+		return "", errors.New("the topic has no readable ID")
+	}
+	return string(answer.Topics[0].TopicID[:]), nil
 }

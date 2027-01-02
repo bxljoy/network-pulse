@@ -1,0 +1,50 @@
+== start (section 1)
+m5-up: 0
+committed {0: 0, 1: 0, 2: 0}
+send a: exit 0
+00:56:41 healthy: lag=0 age=2.676841974258423 alerts=[]
+wait-for a: 0
+equals M1
+== E1 consumer dead
+send b: exit 0
+00:57:02 during: lag=6 age=17.679755926132202 alerts=[IngestDown]
+00:57:27 after make m5-ingest: lag=0 age=2.6792068481445312 alerts=[]
+wait-for b: 0
+equals M1
+== E2 ClickHouse away
+send c: exit 0
+00:58:30 during: lag=6 age=57.67771291732788 alerts=[DataStale DependencyDown SinkRetrying]
+m5-up: 0
+consumer still runs
+00:59:00 after make m5-up: lag=0 age=2.6780378818511963 alerts=[]
+wait-for c: 0
+equals M1
+== E2b ClickHouse frozen
+send d: exit 0
+00:59:51 during: lag=6 age=52.678037881851196 alerts=[DataStale DependencyDown]
+unpause: 0
+01:00:21 after unpause: lag=0 age=2.6788277626037598 alerts=[]
+wait-for d: 0
+equals M1
+== E3 Kafka away
+send e: exit 4
+01:01:42 during: lag= age=77.68042588233948 alerts=[DataStale DependencyDown LagUnknown]
+m5-up: 0
+send e2: exit 0
+01:02:25 after make m5-up and sending again: lag=0 age=2.679003953933716 alerts=[]
+wait-for e2: 0
+equals M1
+== E8 deleted records
+send f: exit 0
+partition: telemetry.raw.v1-0	low_watermark: 18
+01:02:41 during: lag=6 age=12.677734851837158 alerts=[IngestDown RetentionGap]
+np-ingest: cannot continue at the committed offset. telemetry.raw.v1 partition 0: committed offset 15, but Kafka has 18 to 18. For a new group, run np-ingest init-group. Otherwise records were deleted before they were read: run make m2-reset and send the files again
+make: *** [m5-ingest] Error 4
+1. consumer is stopped
+reset: group, topic and tables are new
+committed {0: 0, 1: 0, 2: 0}
+send g: exit 0
+01:03:20 after the six steps: lag=0 age=2.679053783416748 alerts=[]
+wait-for g: 0
+equals M1
+both stopped

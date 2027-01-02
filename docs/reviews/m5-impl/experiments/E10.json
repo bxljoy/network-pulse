@@ -1,0 +1,130 @@
+{
+ "experiment": "E10",
+ "fault": "none: 20 minutes of sustained load with two bursts of 100,000 records",
+ "started": "2027-01-01T23:19:58Z",
+ "signals_s": {
+  "burst 1: lag over 10,000": 6.0,
+  "burst 2: lag over 10,000": 6.0
+ },
+ "values": {
+  "before burst 1": {
+   "lag": 0.0,
+   "age_s": 2.6783,
+   "fresh": 1.0,
+   "queue": 0.0,
+   "paused": 0.0,
+   "pauses": 0.0,
+   "stored": 60000.0,
+   "received": 60000.0,
+   "retries": 0.0,
+   "sink_retrying": 0.0,
+   "ingest_up": 1.0,
+   "api_up": 1.0,
+   "kafka": 1.0,
+   "clickhouse": 1.0,
+   "postgresql": 1.0,
+   "insert_p95_s": 0.0096,
+   "api_p95_s": 0.0498,
+   "errors_1m": 0.0,
+   "ingest_peak_mib": 9.5469,
+   "ingest_cores": 0.0041,
+   "api_cores": 0.0089
+  },
+  "before burst 2": {
+   "lag": 0.0,
+   "age_s": 2.6795,
+   "fresh": 1.0,
+   "queue": 0.0,
+   "paused": 0.0,
+   "pauses": 4.0,
+   "stored": 244000.0,
+   "received": 244000.0,
+   "retries": 0.0,
+   "sink_retrying": 0.0,
+   "ingest_up": 1.0,
+   "api_up": 1.0,
+   "kafka": 1.0,
+   "clickhouse": 1.0,
+   "postgresql": 1.0,
+   "insert_p95_s": 0.0096,
+   "api_p95_s": 0.0542,
+   "errors_1m": 0.0,
+   "ingest_peak_mib": 80.0156,
+   "ingest_cores": 0.0034,
+   "api_cores": 0.0075
+  },
+  "at the end": {
+   "lag": 0.0,
+   "age_s": 2.6808,
+   "fresh": 1.0,
+   "queue": 0.0,
+   "paused": 0.0,
+   "pauses": 8.0,
+   "stored": 440000.0,
+   "received": 440000.0,
+   "retries": 0.0,
+   "sink_retrying": 0.0,
+   "ingest_up": 1.0,
+   "api_up": 1.0,
+   "kafka": 1.0,
+   "clickhouse": 1.0,
+   "postgresql": 1.0,
+   "insert_p95_s": 0.0094,
+   "api_p95_s": 0.0812,
+   "errors_1m": 0.0,
+   "ingest_peak_mib": 80.375,
+   "ingest_cores": 0.0037,
+   "api_cores": 0.0081
+  }
+ },
+ "fault_at": "2027-01-01T23:31:58Z",
+ "repaired_after_s": 6.0,
+ "behavior": {
+  "burst_1": {
+   "fresh_again_s": 10.0,
+   "no_alert_s": 10.0,
+   "highest_lag": 59500.0,
+   "highest_age_s": 12.7
+  },
+  "burst_2": {
+   "fresh_again_s": 10.0,
+   "no_alert_s": 10.0,
+   "highest_lag": 59500.0,
+   "highest_age_s": 12.7
+  },
+  "alerts": [],
+  "highest_queue": 15000.0,
+  "pauses": 8.0
+ },
+ "proof": {
+  "runs_equal_to_np_eval": 242,
+  "records": 440000,
+  "committed_without_a_gap": 440000
+ },
+ "failed_producer_runs": 0,
+ "resources": {
+  "networkpulse-obs-grafana-1": {
+   "mib": 251,
+   "cpu_percent": 14
+  },
+  "networkpulse-obs-prometheus-1": {
+   "mib": 49,
+   "cpu_percent": 6
+  },
+  "networkpulse-postgres-1": {
+   "mib": 41,
+   "cpu_percent": 7
+  },
+  "networkpulse-clickhouse-1": {
+   "mib": 550,
+   "cpu_percent": 92
+  },
+  "networkpulse-kafka-1": {
+   "mib": 582,
+   "cpu_percent": 143
+  }
+ },
+ "ingest_peak_footprint_mib": 78,
+ "api_peak_footprint_mib": 17,
+ "ended": "2027-01-01T23:41:09Z"
+}

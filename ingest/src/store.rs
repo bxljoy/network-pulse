@@ -15,8 +15,14 @@ const SEND_TIMEOUT: Duration = Duration::from_secs(10);
 const END_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// ClickHouse error numbers that usually go away: timeouts (159, 209), too many queries (202),
-/// network trouble (210), memory limit (241) and too many parts (252).
-const TEMPORARY_CODES: [u32; 6] = [159, 202, 209, 210, 241, 252];
+/// network trouble (210), memory limit (241), too many parts (252), and a query that was
+/// cancelled (394). ClickHouse cancels all running inserts when it is stopped.
+const TEMPORARY_CODES: [u32; 7] = [159, 202, 209, 210, 241, 252, 394];
+
+/// The client's whole text for an empty answer with this status. ClickHouse gives it to a
+/// request that arrives while the server is closing. The text belongs to the pinned client
+/// version. With any other words after it, the answer is unknown and not temporary.
+const CLOSING: &str = "503 Service Unavailable";
 
 /// The two tables as the writer sees them. Tests replace them with a fake.
 pub trait Tables {
@@ -78,7 +84,7 @@ pub fn is_temporary(error: &Error) -> bool {
     match error {
         Error::Network(_) | Error::TimedOut => true,
         Error::BadResponse(text) => {
-            server_code(text).is_some_and(|code| TEMPORARY_CODES.contains(&code))
+            text == CLOSING || server_code(text).is_some_and(|code| TEMPORARY_CODES.contains(&code))
         }
         _ => false,
     }
@@ -104,5 +110,29 @@ mod tests {
         assert!(!server("something about Code: 241"));
         assert!(is_temporary(&Error::TimedOut));
         assert!(!is_temporary(&Error::SchemaMismatch("x".into())));
+    }
+
+    /// XIA-163: the answers of a server that is being stopped, as they were recorded.
+    #[test]
+    fn a_server_that_is_stopping_is_temporary() {
+        let server = |text: &str| is_temporary(&Error::BadResponse(text.into()));
+        assert!(server(
+            "Code: 394. DB::Exception: Query was cancelled. (QUERY_WAS_CANCELLED) \
+             (version 26.8.82.12 (official build))"
+        ));
+        assert!(server("503 Service Unavailable"));
+        for other in [
+            "503 Service Unavailable: no such table",
+            "Code: 60. DB::Exception: 503 Service Unavailable",
+            "500 Internal Server Error",
+            "403 Forbidden",
+            "404 Not Found",
+            "503",
+            "",
+            "Code: 3940. DB::Exception: x",
+            "Code: 497. DB::Exception: Not enough privileges",
+        ] {
+            assert!(!server(other), "{other}");
+        }
     }
 }

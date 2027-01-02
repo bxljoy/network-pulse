@@ -27,6 +27,7 @@ use crate::failure::Failure;
 use crate::group;
 use crate::log;
 use crate::message::{Classified, Incoming, classify};
+use crate::metrics::Turn;
 use crate::progress::Progress;
 use crate::queue::Queue;
 use crate::run::end_process_after_limit;
@@ -112,6 +113,7 @@ fn work(
     commits: std::sync::mpsc::Sender<BTreeMap<i32, i64>>,
     answered: std::sync::mpsc::Receiver<KafkaResult<()>>,
 ) -> Result<(), Failure> {
+    let queue_records = links.records.max_capacity();
     let mut state = State {
         progress: Progress::default(),
         queue: Queue::new(links.records),
@@ -175,10 +177,20 @@ fn work(
                 break;
             }
         } else if state.queue.should_pause() {
+            if !kafka.context().paused.load(Ordering::Relaxed) {
+                state.trouble.metrics.backpressure();
+            }
             set_paused(kafka, &state.progress, true)?;
         } else if state.queue.may_resume() {
             set_paused(kafka, &state.progress, false)?;
         }
+        state.trouble.metrics.turn(&Turn {
+            queue: state.queue.depth(),
+            capacity: queue_records,
+            overflow: state.queue.overflow(),
+            paused: kafka.context().paused.load(Ordering::Relaxed),
+            partitions: state.progress.generations().len(),
+        });
     }
     let complete = is_complete(&state.progress, |partitions| {
         group::committed(kafka, partitions)
@@ -262,8 +274,14 @@ impl State {
         let row = classify(&incoming(message), &mut self.scratch);
         self.count.received += 1;
         match &row {
-            Classified::Observation(_) => self.count.valid += 1,
-            Classified::Reject(_) => self.count.rejected += 1,
+            Classified::Observation(_) => {
+                self.count.valid += 1;
+                self.trouble.metrics.received(None);
+            }
+            Classified::Reject(reject) => {
+                self.count.rejected += 1;
+                self.trouble.metrics.received(Some(&reject.reason));
+            }
         }
         self.queue.push(Record { generation, row });
         Ok(())
@@ -273,6 +291,7 @@ impl State {
         self.progress.stored(&ack.reached);
         self.count.batches += 1;
         self.count.stored += ack.rows as u64;
+        self.trouble.metrics.stored(ack.rows);
         let newest = self
             .count
             .newest_broker_time
@@ -283,6 +302,7 @@ impl State {
     /// A lost partition also shows up here as an error. Repeating is right in every case: the
     /// next attempt contains only partitions that are still ours.
     fn commit_answered(&mut self, result: KafkaResult<()>) {
+        self.trouble.metrics.commit(result.is_ok());
         if let Err(error) = &result {
             log::event(json!({"event": "commit_failed", "error": error.to_string()}));
         }

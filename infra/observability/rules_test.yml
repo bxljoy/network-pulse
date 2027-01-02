@@ -1,0 +1,191 @@
+# promtool test rules rules_test.yml: invented series, and what the rules must make of them.
+# "_" is a missing value, as when a scrape fails. One step is 5 seconds, like the real scrapes.
+rule_files: [rules.yml]
+evaluation_interval: 5s
+
+tests:
+  # --- Section 5.4: unknown, old and zero -------------------------------------------------
+
+  - name: everything is known and stored
+    interval: 5s
+    input_series:
+      - {series: 'np_kafka_lag_records{partition="0",job="np-api"}', values: "0x60"}
+      - {series: 'np_kafka_lag_records{partition="1",job="np-api"}', values: "2x60"}
+      - {series: 'np_kafka_lag_records{partition="2",job="np-api"}', values: "5x60"}
+      - {series: 'np_kafka_stored_through_timestamp_seconds{job="np-api"}', values: "0+5x60"}
+    promql_expr_test:
+      - {expr: "np:lag_records:sum", eval_time: 2m, exp_samples: [{labels: "np:lag_records:sum", value: 7}]}
+      - {expr: "np:stored_age_seconds", eval_time: 2m, exp_samples: [{labels: "np:stored_age_seconds", value: 0}]}
+      - {expr: "np:fresh:bool", eval_time: 2m, exp_samples: [{labels: "np:fresh:bool", value: 1}]}
+    alert_rule_test:
+      - {alertname: LagUnknown, eval_time: 4m, exp_alerts: []}
+      - {alertname: DataStale, eval_time: 4m, exp_alerts: []}
+
+  - name: one partition is unknown, so the sum is unknown
+    interval: 5s
+    input_series:
+      - {series: 'np_kafka_lag_records{partition="0"}', values: "0x60"}
+      - {series: 'np_kafka_lag_records{partition="1"}', values: "0x60"}
+    promql_expr_test:
+      - {expr: "np:lag_records:sum", eval_time: 2m, exp_samples: []}
+    alert_rule_test:
+      - {alertname: LagUnknown, eval_time: 20s, exp_alerts: []}
+      - alertname: LagUnknown
+        eval_time: 40s
+        exp_alerts:
+          - exp_annotations:
+              summary: The lag of at least one partition is unknown. Unknown is not zero.
+              runbook: docs/runbooks/m5-operations.md#lagunknown
+
+  - name: np-ingest is dead, and its stuck loop is not reported as well
+    interval: 5s
+    input_series:
+      - {series: 'up{job="np-ingest"}', values: "1x5 0x30"}
+      - {series: 'up{job="np-api"}', values: "1x35"}
+      - {series: 'np_ingest_loop_timestamp_seconds', values: "0+5x5 stale"}
+      - {series: 'np_ingest_sink_retrying', values: "1x5 stale"}
+    alert_rule_test:
+      - {alertname: IngestDown, eval_time: 30s, exp_alerts: []}
+      - alertname: IngestDown
+        eval_time: 1m
+        exp_alerts:
+          - exp_labels: {job: np-ingest}
+            exp_annotations:
+              summary: np-ingest does not answer. Look at its last log line.
+              runbook: docs/runbooks/m5-operations.md#ingestdown
+      - {alertname: ApiDown, eval_time: 1m, exp_alerts: []}
+      - {alertname: ConsumerStuck, eval_time: 1m, exp_alerts: []}
+      - {alertname: SinkRetrying, eval_time: 1m, exp_alerts: []}
+
+  - name: np-api is dead, so lag and freshness are unknown and count as bad
+    interval: 5s
+    input_series:
+      - {series: 'up{job="np-api"}', values: "1x5 0x30"}
+      - {series: 'np_kafka_lag_records{partition="0"}', values: "0x5 stale"}
+      - {series: 'np_kafka_lag_records{partition="1"}', values: "0x5 stale"}
+      - {series: 'np_kafka_lag_records{partition="2"}', values: "0x5 stale"}
+      - {series: 'np_kafka_stored_through_timestamp_seconds{job="np-api"}', values: "0+5x5 stale"}
+    promql_expr_test:
+      - {expr: "np:lag_records:sum", eval_time: 1m, exp_samples: []}
+      - {expr: "np:stored_age_seconds", eval_time: 1m, exp_samples: []}
+      - {expr: "np:fresh:bool", eval_time: 1m, exp_samples: [{labels: "np:fresh:bool", value: 0}]}
+    alert_rule_test:
+      - alertname: ApiDown
+        eval_time: 1m
+        exp_alerts:
+          - exp_labels: {job: np-api}
+            exp_annotations:
+              summary: np-api does not answer. Lag and freshness are unknown until it does.
+              runbook: docs/runbooks/m5-operations.md#apidown
+      - alertname: DataStale
+        eval_time: 1m
+        exp_alerts:
+          - exp_annotations:
+              summary: Records older than 30 seconds may be missing in ClickHouse, or nobody knows.
+              runbook: docs/runbooks/m5-operations.md#datastale
+
+  - name: Kafka is down, lag ends and the age grows
+    interval: 5s
+    input_series:
+      - {series: 'np_dependency_up{dependency="kafka"}', values: "1x5 0x30"}
+      - {series: 'np_dependency_up{dependency="clickhouse"}', values: "1x35"}
+      - {series: 'np_kafka_stored_through_timestamp_seconds', values: "0+5x5 25x30"}
+    promql_expr_test:
+      - {expr: "np:stored_age_seconds", eval_time: 2m, exp_samples: [{labels: "np:stored_age_seconds", value: 95}]}
+      - {expr: "np:fresh:bool", eval_time: 55s, exp_samples: [{labels: "np:fresh:bool", value: 1}]}
+      - {expr: "np:fresh:bool", eval_time: 60s, exp_samples: [{labels: "np:fresh:bool", value: 0}]}
+    alert_rule_test:
+      - alertname: DependencyDown
+        eval_time: 1m
+        exp_alerts:
+          - exp_labels: {dependency: kafka}
+            exp_annotations:
+              summary: kafka did not answer np-api.
+              runbook: docs/runbooks/m5-operations.md#dependencydown
+
+  - name: the consumer answers but hangs
+    interval: 5s
+    input_series:
+      - {series: 'np_ingest_loop_timestamp_seconds', values: "0+5x5 25x30"}
+    alert_rule_test:
+      - {alertname: ConsumerStuck, eval_time: 25s, exp_alerts: []}
+      - alertname: ConsumerStuck
+        eval_time: 1m
+        exp_alerts:
+          - exp_annotations:
+              summary: np-ingest answers, but its consumer loop stands still.
+              runbook: docs/runbooks/m5-operations.md#consumerstuck
+
+  - name: ClickHouse is refused once, then for longer
+    interval: 5s
+    input_series:
+      - {series: 'np_ingest_sink_retrying', values: "0x5 1x1 0x5 1x20"}
+    alert_rule_test:
+      - {alertname: SinkRetrying, eval_time: 40s, exp_alerts: []}
+      - alertname: SinkRetrying
+        eval_time: 90s
+        exp_alerts:
+          - exp_annotations:
+              summary: ClickHouse refuses or does not answer. The same batch is sent again and again.
+              runbook: docs/runbooks/m5-operations.md#sinkretrying
+
+  - name: Kafka deleted unread records
+    interval: 5s
+    input_series:
+      - {series: 'np_kafka_catch_up_state{state="gap"}', values: "0x5 1x5"}
+      - {series: 'np_kafka_catch_up_state{state="behind"}', values: "1x5 0x5"}
+    alert_rule_test:
+      - {alertname: RetentionGap, eval_time: 20s, exp_alerts: []}
+      - alertname: RetentionGap
+        eval_time: 40s
+        exp_alerts:
+          - exp_labels: {state: gap}
+            exp_annotations:
+              summary: Kafka has deleted records that were never read.
+              runbook: docs/runbooks/m5-operations.md#retentiongap
+
+  # --- Service levels ----------------------------------------------------------------------
+
+  # 20 good minutes, then 10 minutes in which nobody knows. Unknown must cost budget.
+  - name: unknown time lowers the freshness level to 66.7%
+    interval: 5s
+    input_series:
+      - {series: 'np_kafka_stored_through_timestamp_seconds{job="np-api",instance="a"}', values: "5+5x239 stale"}
+    promql_expr_test:
+      - {expr: "count(np:fresh:bool)", eval_time: 15m, exp_samples: [{labels: "{}", value: 1}]}
+      - {expr: "count(np:fresh:bool)", eval_time: 25m, exp_samples: [{labels: "{}", value: 1}]}
+      - expr: "round(avg_over_time(np:fresh:bool[30m]), 0.001)"
+        eval_time: 29m55s
+        exp_samples: [{labels: "{}", value: 0.667}]
+
+  - name: without requests there is no availability, and not 100%
+    interval: 5s
+    input_series:
+      - {series: 'np_api_requests_total{route="GET /v1/devices",code="200"}', values: "0x400"}
+      - {series: 'np_api_requests_total{route="GET /v1/devices",code="503"}', values: "0x400"}
+      - {series: 'np_api_requests_total{route="GET /healthz",code="200"}', values: "0+1x400"}
+      - {series: 'np_api_request_seconds_bucket{route="GET /v1/devices",le="0.5"}', values: "0x400"}
+      - {series: 'np_api_request_seconds_count{route="GET /v1/devices"}', values: "0x400"}
+    promql_expr_test:
+      - {expr: "np:api_availability:30m", eval_time: 30m, exp_samples: []}
+      - {expr: "np:api_fast:30m", eval_time: 30m, exp_samples: []}
+
+  - name: without errors the availability is 100%, and healthz does not count
+    interval: 5s
+    input_series:
+      - {series: 'np_api_requests_total{route="GET /v1/devices",code="200"}', values: "0+1x400"}
+      - {series: 'np_api_requests_total{route="GET /healthz",code="500"}', values: "0+1x400"}
+    promql_expr_test:
+      - {expr: "np:api_availability:30m", eval_time: 30m, exp_samples: [{labels: "np:api_availability:30m", value: 1}]}
+
+  - name: one error in four, and nine of ten fast
+    interval: 5s
+    input_series:
+      - {series: 'np_api_requests_total{route="GET /v1/devices",code="200"}', values: "0+3x400"}
+      - {series: 'np_api_requests_total{route="GET /v1/devices",code="503"}', values: "0+1x400"}
+      - {series: 'np_api_request_seconds_bucket{route="GET /v1/devices",le="0.5"}', values: "0+9x400"}
+      - {series: 'np_api_request_seconds_bucket{route="GET /v1/devices",le="+Inf"}', values: "0+10x400"}
+      - {series: 'np_api_request_seconds_count{route="GET /v1/devices"}', values: "0+10x400"}
+    promql_expr_test:
+      - {expr: "round(np:api_availability:30m, 0.001)", eval_time: 30m, exp_samples: [{labels: "{}", value: 0.75}]}
+      - {expr: "round(np:api_fast:30m, 0.001)", eval_time: 30m, exp_samples: [{labels: "{}", value: 0.9}]}

@@ -23,6 +23,7 @@ import (
 
 	"networkpulse/api/internal/catchup"
 	"networkpulse/api/internal/clickhouse"
+	"networkpulse/api/internal/metrics"
 	"networkpulse/api/internal/registry"
 	"networkpulse/api/internal/server"
 )
@@ -30,8 +31,8 @@ import (
 const shutdownTimeout = 10 * time.Second
 
 type options struct {
-	listen, clickhouse, kafka, postgres         string
-	token, clickhousePassword, postgresPassword string
+	listen, metrics, clickhouse, kafka, postgres string
+	token, clickhousePassword, postgresPassword  string
 }
 
 func main() {
@@ -52,16 +53,19 @@ func parse(args []string, env func(string) string) (options, error) {
 	flags := flag.NewFlagSet("np-api", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	flags.StringVar(&o.listen, "listen", "127.0.0.1:8080", "")
+	flags.StringVar(&o.metrics, "metrics-listen", "off", "")
 	flags.StringVar(&o.clickhouse, "clickhouse", "http://127.0.0.1:8123", "")
 	flags.StringVar(&o.kafka, "kafka", "127.0.0.1:9092", "")
 	flags.StringVar(&o.postgres, "postgres", "127.0.0.1:5432", "")
 	if err := flags.Parse(args); err != nil || flags.NArg() > 0 {
-		return o, errors.New("usage: np-api [--listen A] [--clickhouse URL] [--kafka A] [--postgres A]")
+		return o, errors.New("usage: np-api [--listen A] [--metrics-listen A|off] [--clickhouse URL] [--kafka A] [--postgres A]")
 	}
 	// Only a literal address counts. A name could point somewhere else tomorrow.
-	address, err := netip.ParseAddrPort(o.listen)
-	if err != nil || !address.Addr().IsLoopback() {
+	if !isLoopback(o.listen) {
 		return o, errors.New("--listen must be a loopback address with a port, like 127.0.0.1:8080")
+	}
+	if o.metrics != "off" && !isLoopback(o.metrics) {
+		return o, errors.New("--metrics-listen must be off, or a loopback address with a port, like 127.0.0.1:9465")
 	}
 	for name, target := range map[string]*string{"NP_API_TOKEN": &o.token,
 		"CLICKHOUSE_API_PASSWORD": &o.clickhousePassword, "POSTGRES_API_PASSWORD": &o.postgresPassword} {
@@ -70,6 +74,11 @@ func parse(args []string, env func(string) string) (options, error) {
 		}
 	}
 	return o, nil
+}
+
+func isLoopback(listen string) bool {
+	address, err := netip.ParseAddrPort(listen)
+	return err == nil && address.Addr().IsLoopback()
 }
 
 func run(o options, logger *slog.Logger) error {
@@ -89,6 +98,13 @@ func run(o options, logger *slog.Logger) error {
 
 	api := &server.API{Token: o.token, Registry: devices, Kafka: kafka, Log: logger,
 		ClickHouse: clickhouse.New(o.clickhouse, "np_api", o.clickhousePassword)}
+	if o.metrics != "off" {
+		close, err := serveMetrics(o.metrics, api, kafka)
+		if err != nil {
+			return err
+		}
+		defer close()
+	}
 	httpServer := newServer(api.Handler())
 	listener, err := net.Listen("tcp", o.listen)
 	if err != nil {
@@ -113,6 +129,26 @@ func run(o options, logger *slog.Logger) error {
 		return errors.New("a request was still running after 10 seconds")
 	}
 	return nil
+}
+
+// serveMetrics opens a second port without a token, for Prometheus. The port with the API
+// stays as the contract describes it. If this server ended by itself, the API would go on, and
+// Prometheus would show the target as down.
+func serveMetrics(address string, api *server.API, kafka *catchup.Kafka) (close func() error, err error) {
+	requests := metrics.NewRequests()
+	api.Meter = requests
+	pipeline := metrics.NewPipeline(kafka, map[string]func(context.Context) error{
+		"clickhouse": api.ClickHouse.Ping,
+		"postgresql": api.Registry.Ping,
+	})
+	listener, err := net.Listen("tcp", address)
+	if err != nil {
+		return nil, errors.New("cannot listen on the address for metrics")
+	}
+	metricsServer := newServer(metrics.Handler(requests, pipeline))
+	go metricsServer.Serve(listener)
+	api.Log.Info("metrics", "address", listener.Addr().String())
+	return metricsServer.Close, nil
 }
 
 func newServer(handler http.Handler) *http.Server {

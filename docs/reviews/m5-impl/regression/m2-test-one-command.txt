@@ -1,0 +1,683 @@
+commit 5f36d3ced533dbae102f46e3c4a3e92131085a15
+start 2027-01-02T11:07:31+01:00
+$ make m2-test
+   Compiling proc-macro2 v1.0.113
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.192
+    Checking stable_deref_trait v1.2.1
+   Compiling serde_core v1.0.230
+   Compiling serde v1.0.230
+    Checking cfg-if v1.0.5
+    Checking itoa v1.0.19
+    Checking smallvec v1.16.8
+    Checking pin-project-lite v0.2.19
+    Checking utf_types v1.0.0
+    Checking writeable v0.6.4
+    Checking litemap v0.8.3
+   Compiling hashbrown v0.17.2
+   Compiling equivalent v1.0.3
+    Checking utf8_iter v1.1.0
+   Compiling icu_normalizer_data v2.4.0
+    Checking memchr v2.8.4
+   Compiling zerocopy v0.8.66
+   Compiling icu_properties_data v2.4.0
+   Compiling winnow v1.0.5
+    Checking futures-core v0.3.34
+   Compiling indexmap v2.15.0
+   Compiling zmij v1.0.23
+   Compiling getrandom v0.3.4
+   Compiling syn v3.0.15
+   Compiling syn v2.0.119
+    Checking typenum v1.20.1
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+    Checking errno v0.3.15
+   Compiling toml_parser v1.1.7+spec-1.1.0
+    Checking signal-hook-registry v1.4.9
+    Checking mio v1.2.6
+    Checking socket2 v0.6.7
+   Compiling toml_edit v0.25.22+spec-1.1.0
+   Compiling httparse v1.10.1
+    Checking futures-sink v0.3.34
+   Compiling rustversion v1.0.23
+   Compiling serde_json v1.0.157
+    Checking hybrid-array v0.4.16
+   Compiling proc-macro-crate v3.5.0
+   Compiling thiserror v2.0.30
+   Compiling parking_lot_core v0.9.12
+   Compiling cpufeatures v0.3.2
+    Checking futures-io v0.3.34
+    Checking try-lock v0.2.5
+    Checking slab v0.4.12
+   Compiling pkg-config v0.3.34
+    Checking futures-task v0.3.34
+    Checking want v0.3.2
+    Checking futures-util v0.3.34
+    Checking rand_core v0.9.5
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.3
+   Compiling rdkafka-sys v4.11.1+2.16.0
+    Checking futures-channel v0.3.34
+    Checking tracing-core v0.1.37
+    Checking percent-encoding v2.3.2
+    Checking atomic-waker v1.1.2
+   Compiling cfg_aliases v0.2.2
+    Checking scopeguard v1.2.0
+    Checking form_urlencoded v1.2.3
+   Compiling nix v0.32.0
+    Checking lock_api v0.4.14
+    Checking digest v0.11.3
+    Checking tracing v0.1.45
+   Compiling serde_derive_internals v0.29.1
+    Checking sync_wrapper v1.0.3
+    Checking tower-service v0.3.3
+   Compiling prometheus-client v0.26.0
+    Checking foldhash v0.2.0
+   Compiling synstructure v0.14.0
+    Checking allocator-api2 v0.2.22
+   Compiling zerocopy-derive v0.8.66
+    Checking parking_lot v0.12.5
+   Compiling clickhouse-macros v0.3.0
+    Checking sha2 v0.11.3
+    Checking bstr v1.14.0
+    Checking log v0.4.35
+    Checking bnum v0.13.0
+    Checking dtoa v1.0.11
+    Checking bitflags v2.13.4
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling serde_derive v1.0.230
+   Compiling displaydoc v0.2.7
+   Compiling tokio-macros v2.7.2
+   Compiling thiserror-impl v2.0.30
+   Compiling num_enum_derive v0.7.7
+    Checking zerofrom v0.1.8
+    Checking tokio v1.55.1
+    Checking yoke v0.8.4
+    Checking num_enum v0.7.7
+   Compiling prometheus-client-derive-encode v0.5.1
+    Checking zerovec v0.11.9
+    Checking zerotrie v0.2.5
+    Checking tinystr v0.8.5
+    Checking potential_utf v0.1.6
+    Checking icu_collections v2.4.0
+    Checking icu_locale_core v2.4.0
+    Checking icu_provider v2.4.0
+    Checking bytes v1.12.2
+    Checking np-engine v0.1.0 (<repo>/engine)
+    Checking icu_properties v2.4.0
+    Checking icu_normalizer v2.4.0
+    Checking http v1.6.0
+    Checking clickhouse-types v0.1.4
+    Checking ppv-lite86 v0.2.21
+    Checking half v2.7.1
+    Checking rand_chacha v0.9.0
+    Checking http-body v1.1.0
+    Checking rand v0.9.5
+    Checking idna_adapter v1.2.2
+    Checking hyper v1.13.1
+    Checking http-body-util v0.1.5
+    Checking idna v1.1.0
+    Checking url v2.5.9
+    Checking hyper-util v0.1.23
+    Checking clickhouse v0.15.3
+    Checking rdkafka v0.40.0
+    Checking np-ingest v0.1.0 (<repo>/ingest)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.55s
+   Compiling stable_deref_trait v1.2.1
+   Compiling cfg-if v1.0.5
+   Compiling itoa v1.0.19
+   Compiling libc v0.2.192
+   Compiling serde_core v1.0.230
+   Compiling smallvec v1.16.8
+   Compiling equivalent v1.0.3
+   Compiling zerofrom v0.1.8
+   Compiling utf_types v1.0.0
+   Compiling pin-project-lite v0.2.19
+   Compiling writeable v0.6.4
+   Compiling yoke v0.8.4
+   Compiling litemap v0.8.3
+   Compiling memchr v2.8.4
+   Compiling futures-core v0.3.34
+   Compiling utf8_iter v1.1.0
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling indexmap v2.15.0
+   Compiling typenum v1.20.1
+   Compiling zerocopy v0.8.66
+   Compiling icu_properties_data v2.4.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling futures-sink v0.3.34
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling zmij v1.0.23
+   Compiling toml_edit v0.25.22+spec-1.1.0
+   Compiling icu_locale_core v2.4.0
+   Compiling errno v0.3.15
+   Compiling icu_collections v2.4.0
+   Compiling hybrid-array v0.4.16
+   Compiling signal-hook-registry v1.4.9
+   Compiling socket2 v0.6.7
+   Compiling mio v1.2.6
+   Compiling proc-macro-crate v3.5.0
+   Compiling getrandom v0.3.4
+   Compiling futures-io v0.3.34
+   Compiling icu_provider v2.4.0
+   Compiling tokio v1.55.1
+   Compiling try-lock v0.2.5
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling serde v1.0.230
+   Compiling slab v0.4.12
+   Compiling futures-task v0.3.34
+   Compiling num_enum_derive v0.7.7
+   Compiling serde_json v1.0.157
+   Compiling futures-util v0.3.34
+   Compiling bytes v1.12.2
+   Compiling want v0.3.2
+   Compiling rand_core v0.9.5
+   Compiling http v1.6.0
+   Compiling idna_adapter v1.2.2
+   Compiling block-buffer v0.12.3
+   Compiling crypto-common v0.2.2
+   Compiling httparse v1.10.1
+   Compiling futures-channel v0.3.34
+   Compiling atomic-waker v1.1.2
+   Compiling scopeguard v1.2.0
+   Compiling percent-encoding v2.3.2
+   Compiling tracing-core v0.1.37
+   Compiling http-body v1.1.0
+   Compiling form_urlencoded v1.2.3
+   Compiling lock_api v0.4.14
+   Compiling tracing v0.1.45
+   Compiling digest v0.11.3
+   Compiling thiserror v2.0.30
+   Compiling num_enum v0.7.7
+   Compiling idna v1.1.0
+   Compiling parking_lot_core v0.9.12
+   Compiling cpufeatures v0.3.2
+   Compiling ppv-lite86 v0.2.21
+   Compiling tower-service v0.3.3
+   Compiling foldhash v0.2.0
+   Compiling allocator-api2 v0.2.22
+   Compiling sync_wrapper v1.0.3
+   Compiling rdkafka-sys v4.11.1+2.16.0
+   Compiling rand_chacha v0.9.0
+   Compiling url v2.5.9
+   Compiling hyper v1.13.1
+   Compiling hashbrown v0.17.2
+   Compiling parking_lot v0.12.5
+   Compiling rand v0.9.5
+   Compiling half v2.7.1
+   Compiling sha2 v0.11.3
+   Compiling clickhouse-types v0.1.4
+   Compiling http-body-util v0.1.5
+   Compiling hyper-util v0.1.23
+   Compiling bstr v1.14.0
+   Compiling bitflags v2.13.4
+   Compiling log v0.4.35
+   Compiling dtoa v1.0.11
+   Compiling bnum v0.13.0
+   Compiling rdkafka v0.40.0
+   Compiling prometheus-client v0.26.0
+   Compiling nix v0.32.0
+   Compiling np-engine v0.1.0 (<repo>/engine)
+   Compiling clickhouse v0.15.3
+   Compiling np-ingest v0.1.0 (<repo>/ingest)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.74s
+     Running unittests src/main.rs (build/cargo/debug/build/np-ingest/1e68aec8b29ce08d/out/np_ingest-1e68aec8b29ce08d)
+
+running 25 tests
+test message::tests::delivery_index_is_canonical_and_bounded ... ok
+test args::tests::defaults_and_required_flags ... ok
+test batch::tests::generations_of_one_partition_stay_apart ... ok
+test message::tests::a_valid_line_becomes_an_observation ... ok
+test consume::tests::a_shutdown_is_complete_only_if_kafka_has_the_commit ... ok
+test message::tests::null_empty_and_oversized_values_are_different ... ok
+test metrics::tests::every_label_value_exists_from_the_start_with_zero ... ok
+test metrics::tests::only_a_loopback_address_is_accepted ... ok
+test metrics::tests::counts_appear_under_their_names ... ok
+test progress::tests::a_failed_commit_is_repeated ... ok
+test progress::tests::an_old_acknowledgement_counts_only_for_partitions_that_were_kept ... ok
+test progress::tests::losing_a_partition_does_not_finish_its_work ... ok
+test progress::tests::offsets_must_rise ... ok
+test progress::tests::only_stored_offsets_are_committed ... ok
+test queue::tests::a_full_queue_keeps_every_record_in_order ... ok
+test store::tests::a_server_that_is_stopping_is_temporary ... ok
+test store::tests::only_known_problems_are_temporary ... ok
+test writer::tests::any_other_error_stops_without_an_acknowledgement ... ok
+test consume::tests::a_partition_that_cannot_be_paused_is_an_error ... ok
+test writer::tests::batches_close_by_size_by_age_and_at_the_end ... ok
+test writer::tests::temporary_errors_are_repeated_with_longer_waits ... ok
+test metrics::tests::memory_is_in_bytes ... ok
+test message::tests::each_required_header_must_be_legal_and_appear_once ... ok
+test metrics::tests::bad_clients_do_no_harm ... ok
+test model_test::no_commit_ever_passes_an_unstored_record ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.03s
+
+ Network networkpulse_default Creating 
+ Network networkpulse_default Creating 
+ Network networkpulse_default Created 
+ Network networkpulse_default Created 
+ Container networkpulse-kafka-1 Creating 
+ Container networkpulse-clickhouse-1 Creating 
+ Container networkpulse-clickhouse-1 Created 
+ Container networkpulse-kafka-1 Created 
+ Container networkpulse-kafka-1 Starting 
+ Container networkpulse-clickhouse-1 Starting 
+ Container networkpulse-clickhouse-1 Started 
+ Container networkpulse-kafka-1 Started 
+ Container networkpulse-kafka-1 Waiting 
+ Container networkpulse-clickhouse-1 Waiting 
+ Container networkpulse-clickhouse-1 Healthy 
+ Container networkpulse-kafka-1 Healthy 
+test_a_run_that_is_still_loading_is_refused (__main__.StorageExperiment.test_a_run_that_is_still_loading_is_refused) ... ok
+test_conflict_stops_the_metrics (__main__.StorageExperiment.test_conflict_stops_the_metrics) ... ok
+test_contradicting_rows_are_an_error (__main__.StorageExperiment.test_contradicting_rows_are_an_error) ... ok
+test_every_fixture_once_twice_and_merged (__main__.StorageExperiment.test_every_fixture_once_twice_and_merged) ... ok
+test_observation_outside_the_range_stops_the_metrics (__main__.StorageExperiment.test_observation_outside_the_range_stops_the_metrics) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 5.541s
+
+OK
+
+93 fixtures equal M1: stored once, stored twice, and merged
+   Compiling proc-macro2 v1.0.113
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.192
+   Compiling serde_core v1.0.230
+   Compiling stable_deref_trait v1.2.1
+   Compiling cfg-if v1.0.5
+   Compiling serde v1.0.230
+   Compiling itoa v1.0.19
+   Compiling smallvec v1.16.8
+   Compiling pin-project-lite v0.2.19
+   Compiling utf_types v1.0.0
+   Compiling writeable v0.6.4
+   Compiling litemap v0.8.3
+   Compiling utf8_iter v1.1.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling memchr v2.8.4
+   Compiling zerocopy v0.8.66
+   Compiling icu_properties_data v2.4.0
+   Compiling winnow v1.0.5
+   Compiling futures-core v0.3.34
+   Compiling hashbrown v0.17.2
+   Compiling equivalent v1.0.3
+   Compiling indexmap v2.15.0
+   Compiling zmij v1.0.23
+   Compiling syn v3.0.15
+   Compiling syn v2.0.119
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling getrandom v0.3.4
+   Compiling typenum v1.20.1
+   Compiling errno v0.3.15
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling toml_edit v0.25.22+spec-1.1.0
+   Compiling signal-hook-registry v1.4.9
+   Compiling mio v1.2.6
+   Compiling socket2 v0.6.7
+   Compiling hybrid-array v0.4.16
+   Compiling futures-sink v0.3.34
+   Compiling rustversion v1.0.23
+   Compiling httparse v1.10.1
+   Compiling serde_json v1.0.157
+   Compiling proc-macro-crate v3.5.0
+   Compiling futures-io v0.3.34
+   Compiling try-lock v0.2.5
+   Compiling slab v0.4.12
+   Compiling pkg-config v0.3.34
+   Compiling futures-task v0.3.34
+   Compiling thiserror v2.0.30
+   Compiling parking_lot_core v0.9.12
+   Compiling cpufeatures v0.3.2
+   Compiling rdkafka-sys v4.11.1+2.16.0
+   Compiling futures-util v0.3.34
+   Compiling want v0.3.2
+   Compiling rand_core v0.9.5
+   Compiling futures-channel v0.3.34
+   Compiling synstructure v0.14.0
+   Compiling block-buffer v0.12.3
+   Compiling crypto-common v0.2.2
+   Compiling cfg_aliases v0.2.2
+   Compiling atomic-waker v1.1.2
+   Compiling scopeguard v1.2.0
+   Compiling percent-encoding v2.3.2
+   Compiling tracing-core v0.1.37
+   Compiling zerocopy-derive v0.8.66
+   Compiling form_urlencoded v1.2.3
+   Compiling lock_api v0.4.14
+   Compiling digest v0.11.3
+   Compiling tracing v0.1.45
+   Compiling nix v0.32.0
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling serde_derive v1.0.230
+   Compiling tokio-macros v2.7.2
+   Compiling thiserror-impl v2.0.30
+   Compiling num_enum_derive v0.7.7
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling tokio v1.55.1
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling num_enum v0.7.7
+   Compiling serde_derive_internals v0.29.1
+   Compiling prometheus-client v0.26.0
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_locale_core v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling foldhash v0.2.0
+   Compiling allocator-api2 v0.2.22
+   Compiling tower-service v0.3.3
+   Compiling sync_wrapper v1.0.3
+   Compiling clickhouse-macros v0.3.0
+   Compiling bytes v1.12.2
+   Compiling icu_provider v2.4.0
+   Compiling parking_lot v0.12.5
+   Compiling icu_normalizer v2.4.0
+   Compiling http v1.6.0
+   Compiling icu_properties v2.4.0
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_chacha v0.9.0
+   Compiling half v2.7.1
+   Compiling http-body v1.1.0
+   Compiling hyper v1.13.1
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling url v2.5.9
+   Compiling hyper-util v0.1.23
+   Compiling rand v0.9.5
+   Compiling clickhouse-types v0.1.4
+   Compiling prometheus-client-derive-encode v0.5.1
+   Compiling sha2 v0.11.3
+   Compiling bstr v1.14.0
+   Compiling bitflags v2.13.4
+   Compiling log v0.4.35
+   Compiling dtoa v1.0.11
+   Compiling bnum v0.13.0
+   Compiling np-engine v0.1.0 (<repo>/engine)
+   Compiling clickhouse v0.15.3
+   Compiling rdkafka v0.40.0
+   Compiling np-ingest v0.1.0 (<repo>/ingest)
+    Finished `release` profile [optimized] target(s) in 20.89s
+test_empty_file (__main__.Producer.test_empty_file) ... ok
+test_oversized_last_line_sends_nothing (__main__.Producer.test_oversized_last_line_sends_nothing) ... ok
+test_report_matches_the_broker (__main__.Producer.test_report_matches_the_broker) ... ok
+test_unreachable_broker_leaves_no_report (__main__.Producer.test_unreachable_broker_leaves_no_report) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 37.472s
+
+OK
+   Compiling proc-macro2 v1.0.113
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.192
+   Compiling stable_deref_trait v1.2.1
+   Compiling serde_core v1.0.230
+   Compiling serde v1.0.230
+   Compiling cfg-if v1.0.5
+   Compiling smallvec v1.16.8
+   Compiling itoa v1.0.19
+   Compiling writeable v0.6.4
+   Compiling litemap v0.8.3
+   Compiling pin-project-lite v0.2.19
+   Compiling utf_types v1.0.0
+   Compiling futures-core v0.3.34
+   Compiling icu_properties_data v2.4.0
+   Compiling winnow v1.0.5
+   Compiling hashbrown v0.17.2
+   Compiling equivalent v1.0.3
+   Compiling utf8_iter v1.1.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling memchr v2.8.4
+   Compiling zerocopy v0.8.66
+   Compiling indexmap v2.15.0
+   Compiling syn v3.0.15
+   Compiling syn v2.0.119
+   Compiling typenum v1.20.1
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling zmij v1.0.23
+   Compiling errno v0.3.15
+   Compiling getrandom v0.3.4
+   Compiling signal-hook-registry v1.4.9
+   Compiling toml_edit v0.25.22+spec-1.1.0
+   Compiling mio v1.2.6
+   Compiling hybrid-array v0.4.16
+   Compiling socket2 v0.6.7
+   Compiling serde_json v1.0.157
+   Compiling futures-sink v0.3.34
+   Compiling httparse v1.10.1
+   Compiling rustversion v1.0.23
+   Compiling proc-macro-crate v3.5.0
+   Compiling futures-task v0.3.34
+   Compiling thiserror v2.0.30
+   Compiling pkg-config v0.3.34
+   Compiling parking_lot_core v0.9.12
+   Compiling futures-io v0.3.34
+   Compiling cpufeatures v0.3.2
+   Compiling try-lock v0.2.5
+   Compiling slab v0.4.12
+   Compiling want v0.3.2
+   Compiling futures-util v0.3.34
+   Compiling rdkafka-sys v4.11.1+2.16.0
+   Compiling rand_core v0.9.5
+   Compiling synstructure v0.14.0
+   Compiling futures-channel v0.3.34
+   Compiling block-buffer v0.12.3
+   Compiling crypto-common v0.2.2
+   Compiling cfg_aliases v0.2.2
+   Compiling tracing-core v0.1.37
+   Compiling percent-encoding v2.3.2
+   Compiling zerocopy-derive v0.8.66
+   Compiling atomic-waker v1.1.2
+   Compiling scopeguard v1.2.0
+   Compiling tracing v0.1.45
+   Compiling lock_api v0.4.14
+   Compiling digest v0.11.3
+   Compiling form_urlencoded v1.2.3
+   Compiling nix v0.32.0
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling serde_derive v1.0.230
+   Compiling displaydoc v0.2.7
+   Compiling tokio-macros v2.7.2
+   Compiling thiserror-impl v2.0.30
+   Compiling zerofrom v0.1.8
+   Compiling num_enum_derive v0.7.7
+   Compiling yoke v0.8.4
+   Compiling tokio v1.55.1
+   Compiling serde_derive_internals v0.29.1
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling num_enum v0.7.7
+   Compiling sync_wrapper v1.0.3
+   Compiling foldhash v0.2.0
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling allocator-api2 v0.2.22
+   Compiling icu_locale_core v2.4.0
+   Compiling tower-service v0.3.3
+   Compiling prometheus-client v0.26.0
+   Compiling bytes v1.12.2
+   Compiling clickhouse-macros v0.3.0
+   Compiling parking_lot v0.12.5
+   Compiling icu_provider v2.4.0
+   Compiling http v1.6.0
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling ppv-lite86 v0.2.21
+   Compiling http-body v1.1.0
+   Compiling rand_chacha v0.9.0
+   Compiling hyper v1.13.1
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling hyper-util v0.1.23
+   Compiling rand v0.9.5
+   Compiling http-body-util v0.1.5
+   Compiling half v2.7.1
+   Compiling clickhouse-types v0.1.4
+   Compiling sha2 v0.11.3
+   Compiling prometheus-client-derive-encode v0.5.1
+   Compiling bstr v1.14.0
+   Compiling bitflags v2.13.4
+   Compiling log v0.4.35
+   Compiling bnum v0.13.0
+   Compiling dtoa v1.0.11
+   Compiling np-engine v0.1.0 (<repo>/engine)
+   Compiling clickhouse v0.15.3
+   Compiling rdkafka v0.40.0
+   Compiling np-ingest v0.1.0 (<repo>/ingest)
+    Finished `release` profile [optimized] target(s) in 19.41s
+test_ac01_every_fixture_equals_m1 (__main__.EndToEnd.test_ac01_every_fixture_equals_m1) ... ok
+test_ac03_sending_again_changes_nothing (__main__.EndToEnd.test_ac03_sending_again_changes_nothing) ... ok
+test_ac05_conflict_across_runs_and_a_restart (__main__.EndToEnd.test_ac05_conflict_across_runs_and_a_restart) ... ok
+test_ac06_kill_between_insert_and_commit (__main__.EndToEnd.test_ac06_kill_between_insert_and_commit) ... ok
+test_ac06_kill_between_the_two_inserts (__main__.EndToEnd.test_ac06_kill_between_the_two_inserts) ... ok
+test_ac12_a_missing_table_stops_without_a_commit (__main__.EndToEnd.test_ac12_a_missing_table_stops_without_a_commit) ... ok
+test_ac12_a_silent_server_is_retried (__main__.EndToEnd.test_ac12_a_silent_server_is_retried) ... ok
+test_ac12_inserts_are_synchronous (__main__.EndToEnd.test_ac12_inserts_are_synchronous) ... ok
+test_ac14_a_run_that_is_not_stored_is_refused (__main__.EndToEnd.test_ac14_a_run_that_is_not_stored_is_refused) ... ok
+test_ac15_messages_that_np_produce_never_sends (__main__.EndToEnd.test_ac15_messages_that_np_produce_never_sends) ... ok
+test_group_commands_refuse_while_it_matters (__main__.EndToEnd.test_group_commands_refuse_while_it_matters)
+R4: Kafka protects a group that is in use. ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 354.440s
+
+OK
+reset: group, topic and tables are new
+
+AC1: 93 fixtures equal M1: {'complete': 67, 'conflicted': 11, 'incomplete': 15}
+
+AC12: gave up waiting after 31 s, then finished the run
+
+R4: np-ingest: Kafka error: Consumer commit error: UnknownMemberId (Broker: Unknown member)
+   Compiling proc-macro2 v1.0.113
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.230
+   Compiling libc v0.2.192
+   Compiling serde v1.0.230
+   Compiling serde_json v1.0.157
+   Compiling memchr v2.8.4
+   Compiling cpufeatures v0.3.2
+   Compiling syn v3.0.14
+   Compiling sha2 v0.11.3
+   Compiling serde_derive v1.0.230
+   Compiling np-engine v0.1.0 (<repo>/engine)
+    Finished `release` profile [optimized] target(s) in 4.07s
+build/np-gen:  Mach-O 64-bit executable arm64
+build/np-eval: Mach-O 64-bit executable arm64
+test_ac09_a_second_consumer_joins_and_leaves (__main__.Faults.test_ac09_a_second_consumer_joins_and_leaves) ... ok
+test_ac10_outage_longer_than_the_poll_interval (__main__.Faults.test_ac10_outage_longer_than_the_poll_interval) ... ok
+test_ac10_outage_with_an_overflowing_queue_and_a_rebalance (__main__.Faults.test_ac10_outage_with_an_overflowing_queue_and_a_rebalance) ... ok
+test_ac11_sigterm_during_an_outage (__main__.Faults.test_ac11_sigterm_during_an_outage) ... ok
+test_ac11_sigterm_under_load (__main__.Faults.test_ac11_sigterm_under_load) ... ok
+test_ac11_sigterm_while_kafka_is_down (__main__.Faults.test_ac11_sigterm_while_kafka_is_down)
+Not required by AC11. Everything is stored, but the last commit cannot succeed. ... ok
+test_ac13_a_group_without_offsets_does_not_start (__main__.Faults.test_ac13_a_group_without_offsets_does_not_start) ... ok
+test_ac13_deleted_records_stop_the_consumer (__main__.Faults.test_ac13_deleted_records_stop_the_consumer) ... ok
+test_ac16_broker_restart_while_consuming (__main__.Faults.test_ac16_broker_restart_while_consuming) ... ok
+test_ac16_broker_restart_while_producing (__main__.Faults.test_ac16_broker_restart_while_producing) ... ok
+test_ac18_lag_and_freshness (__main__.Faults.test_ac18_lag_and_freshness) ... ok
+test_review_b1_sigterm_just_after_losing_the_partitions (__main__.Faults.test_review_b1_sigterm_just_after_losing_the_partitions)
+The partitions are gone, so nothing looks open. But the work is not done. ... ok
+test_review_b2_sigterm_while_nobody_reads_the_log (__main__.Faults.test_review_b2_sigterm_while_nobody_reads_the_log)
+A log line that cannot be written blocks its thread. The process must still end. ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 468.426s
+
+OK
+reset: group, topic and tables are new
+kafka volume: 11 MiB
+clickhouse volume: 660 MiB
+postgres volume: 63 MiB
+
+AC9: 3 rebalances, 100000 records, 101200 rows stored
+kafka volume: 55 MiB
+clickhouse volume: 695 MiB
+postgres volume: 63 MiB
+
+AC10 (): received 28000 during the outage, 9 retries, longest overflow 0, peak memory 92 MiB
+kafka volume: 97 MiB
+clickhouse volume: 724 MiB
+postgres volume: 63 MiB
+
+AC10 ('--queue-records', '300', '--batch-rows', '400'): received 1000 during the outage, 9 retries, longest overflow 548, peak memory 34 MiB
+kafka volume: 141 MiB
+clickhouse volume: 753 MiB
+postgres volume: 63 MiB
+
+AC11 during an outage: exit 4 after 8.2 s, committed 10000
+kafka volume: 185 MiB
+clickhouse volume: 782 MiB
+postgres volume: 63 MiB
+
+AC11 under load: exit 0 after 0.9 s, received 6000, committed 6000
+kafka volume: 228 MiB
+clickhouse volume: 810 MiB
+postgres volume: 63 MiB
+
+SIGTERM while Kafka is down: exit 4 after 9.1 s, committed 14000
+kafka volume: 272 MiB
+clickhouse volume: 845 MiB
+postgres volume: 63 MiB
+kafka volume: 272 MiB
+clickhouse volume: 847 MiB
+postgres volume: 63 MiB
+
+AC13: np-ingest: cannot continue at the committed offset. telemetry.raw.v1 partition 1: committed offset 186062, but Kafka has 217057 to 217062. For a new group, run np-ingest init-group. Otherwise records were deleted before they were read: run make m2-reset and send the files again
+reset: group, topic and tables are new
+kafka volume: 316 MiB
+clickhouse volume: 606 MiB
+postgres volume: 63 MiB
+kafka volume: 359 MiB
+clickhouse volume: 710 MiB
+postgres volume: 63 MiB
+kafka volume: 403 MiB
+clickhouse volume: 732 MiB
+postgres volume: 63 MiB
+
+AC18: lag 0, then [6, 12] during the outage, then 0. Freshness when idle: 10002 and 15084 ms
+kafka volume: 403 MiB
+clickhouse volume: 747 MiB
+postgres volume: 63 MiB
+
+B1: exit 4 after 0.2 s, received 10677, committed 2000
+kafka volume: 141 MiB
+clickhouse volume: 775 MiB
+postgres volume: 63 MiB
+
+B2: exit 4 after 10.0 s, committed 36000
+test_ac02_ac17_100000_records (__main__.Load.test_ac02_ac17_100000_records) ... NAME                        MEM USAGE / LIMIT   CPU %
+networkpulse-clickhouse-1   411.1MiB / 3GiB     7.41%
+networkpulse-kafka-1        465.3MiB / 1GiB     5.67%
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 54.412s
+
+OK
+reset: group, topic and tables are new
+
+AC2: 100000 records equal np-eval. Sent in 0.4 s, all stored and committed after 1.7 s, metrics query 135 ms, np-ingest peak 69 MiB
+AC17: 200000 records caught up in 8.8 s. Peaks in MiB: np-ingest 131 of 256, networkpulse-kafka-1 540 of 1024, networkpulse-clickhouse-1 451 of 3072
+kafka volume: 315 MiB
+clickhouse volume: 793 MiB
+postgres volume: 63 MiB
+end 2027-01-02T11:24:23+01:00
+exit 0

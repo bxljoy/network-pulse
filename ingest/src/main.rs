@@ -4,7 +4,8 @@
 //! Suggested reading order: [`message`] (one Kafka message to one row), [`progress`] (what may
 //! be committed), [`queue`] (what happens when ClickHouse is slower than Kafka), [`consume`]
 //! (the thread that owns Kafka), [`store`] and [`writer`] (the task that owns ClickHouse),
-//! [`run`] (starts and stops both), then [`group`] (the two helper commands).
+//! [`run`] (starts and stops both), then [`group`] (the two helper commands) and [`metrics`]
+//! (M5: what Prometheus sees; nothing depends on it).
 //!
 //! The rule everything serves: **store first, commit after.** A crash can then only repeat
 //! work, never lose it.
@@ -17,6 +18,7 @@ mod failure;
 mod group;
 mod log;
 mod message;
+mod metrics;
 #[cfg(test)]
 mod model_test;
 mod progress;
@@ -31,7 +33,7 @@ use failure::Failure;
 
 const USAGE: &str = "usage:
   np-ingest run        [--brokers HOST:PORT] [--group ID] [--clickhouse URL] [--database NAME] [--batch-rows N]
-                       [--queue-records N] [--max-poll-interval-ms N]
+                       [--queue-records N] [--max-poll-interval-ms N] [--metrics-listen HOST:PORT|off]
   np-ingest init-group [--brokers HOST:PORT] [--group ID]
   np-ingest wait-for   --report FILE --timeout SECONDS [--brokers HOST:PORT] [--group ID]
 run reads the ClickHouse password from CLICKHOUSE_PASSWORD.";

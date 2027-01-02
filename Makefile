@@ -4,7 +4,8 @@
 	m2-lint m2-test-unit m2-test-storage m2-test-producer m2-test-end-to-end m2-test-faults m2-test-load m2-test \
 	m3-build m3-up m3-migrate m3-run m3-lint m3-test-unit m3-test-registry m3-test-setup m3-test-api m3-test-faults \
 	m3-test-load m3-check-responses m3-test \
-	m4-build m4-test-unit m4-dataset m4-check m4-rehearse m4-crash m4-chunks m4-lifecycle m4-report m4-down
+	m4-build m4-test-unit m4-dataset m4-check m4-rehearse m4-crash m4-chunks m4-lifecycle m4-report m4-down \
+	m5-up m5-down m5-ingest m5-api m5-xia163 m5-test-unit m5-test-metrics m5-test-rules m5-test-dashboards m5-experiments
 
 export APPROVED_ROOT
 export GATE
@@ -172,10 +173,13 @@ m2-reset:
 m2-usage:
 	@$(M2_PY) infra/np.py usage
 
+# The new file gets its own place on the disk. Writing over the file of a running consumer makes
+# macOS kill every later start of it.
 m2-build:
 	@$(OFFLINE) go -C simulator build -o ../build/np-produce ./cmd/np-produce
 	@$(OFFLINE) cargo build --release $(INGEST)
-	@cp build/cargo/release/np-ingest build/np-ingest
+	@cp build/cargo/release/np-ingest build/np-ingest.new
+	@mv build/np-ingest.new build/np-ingest
 
 # Ten new consumers must each get their partitions within 30 seconds.
 m2-startup-check:
@@ -298,3 +302,47 @@ m4-dataset: m4-build
 
 m4-check m4-rehearse m4-crash m4-chunks m4-lifecycle m4-report m4-down: m4-%: m4-build
 	@build/np-bench $*
+
+# --- M5: metrics, dashboards and experiments (docs/runbooks/m5-operations.md) ---
+#
+# Prometheus and Grafana are a Compose project of their own, networkpulse-obs.
+OBS := docker compose -f infra/observability/compose.yaml
+PROMTOOL := docker run --rm --network none -v "$(CURDIR)/infra/observability:/etc/prometheus:ro" \
+	-w /etc/prometheus --entrypoint promtool $$(grep -o 'prom/prometheus:[^ ]*' infra/observability/compose.yaml)
+
+# All containers of M3, and Prometheus (9090) and Grafana (3300). Both programs below are
+# started by hand, each in a terminal of its own, until Ctrl-C.
+m5-up: m2-build m3-up
+	@$(OBS) up --detach --wait
+
+m5-down:
+	@$(OBS) down
+	@$(M2_PY) infra/np.py down
+
+m5-ingest:
+	@$(WITH_SECRETS) exec build/np-ingest run --metrics-listen 127.0.0.1:9464
+
+m5-api:
+	@$(WITH_SECRETS) exec build/np-api --metrics-listen 127.0.0.1:9465
+
+m5-test-unit: m2-lint m2-test-unit m3-lint m3-test-unit
+	@$(M2_PY) tests/m5/test_np.py
+
+# All of these except m5-test-rules reset the topic, the tables and the devices.
+m5-xia163: build m2-build
+	@$(M2_PY) tests/m5/xia163.py killed 30 "run-$$(date +%Y%m%d-%H%M%S)"
+	@$(M2_PY) tests/m5/test_permanent.py
+
+m5-test-metrics: build m2-build m3-up
+	@$(M2_PY) tests/m5/test_metrics.py
+
+m5-test-rules:
+	@$(PROMTOOL) check config prometheus.yml
+	@$(PROMTOOL) test rules rules_test.yml
+
+m5-test-dashboards: m2-build m3-up
+	@$(M2_PY) tests/m5/test_dashboards.py
+
+# About 75 minutes. One of them: $(M2_PY) tests/m5/experiments.py E3
+m5-experiments: build m2-build m3-up
+	@$(M2_PY) tests/m5/experiments.py E0 E1 E2a E2b E3 E4 E5 E6 E7 E8 E9 E10 cost

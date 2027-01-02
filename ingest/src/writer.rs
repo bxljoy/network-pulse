@@ -12,6 +12,7 @@ use crate::batch::{Ack, Batch, Record};
 use crate::crash;
 use crate::failure::Failure;
 use crate::log;
+use crate::metrics::Metrics;
 use crate::store::{Tables, is_temporary};
 
 /// A batch closes one second after its first record, even if it is small.
@@ -19,12 +20,13 @@ const MAX_AGE: Duration = Duration::from_secs(1);
 const FIRST_WAIT: Duration = Duration::from_millis(100);
 const LONGEST_WAIT: Duration = Duration::from_secs(10);
 
-/// For the health log only. During an outage no acknowledgement arrives, so the consumer
-/// could not tell otherwise.
+/// For the health log and the metrics only. During an outage no acknowledgement arrives, so
+/// the consumer could not tell otherwise.
 #[derive(Default)]
 pub struct Trouble {
     pub retries: AtomicU64,
     pub now: AtomicBool,
+    pub metrics: Metrics,
 }
 
 pub struct Writer<T> {
@@ -93,7 +95,11 @@ impl<T: Tables> Writer<T> {
     async fn store(&self, batch: &Batch) -> Result<(), Failure> {
         let mut wait = FIRST_WAIT;
         loop {
-            match self.tables.insert(batch).await {
+            let started = Instant::now();
+            let result = self.tables.insert(batch).await;
+            let metrics = &self.trouble.metrics;
+            metrics.insert(started.elapsed(), result.is_ok());
+            match result {
                 Ok(()) => {
                     self.trouble.now.store(false, Ordering::Relaxed);
                     return Ok(());
@@ -101,6 +107,7 @@ impl<T: Tables> Writer<T> {
                 Err(error) if is_temporary(&error) => {
                     self.trouble.now.store(true, Ordering::Relaxed);
                     self.trouble.retries.fetch_add(1, Ordering::Relaxed);
+                    metrics.retry(&error);
                     log::event(json!({"event": "insert_retry", "error": error.to_string(),
                                       "wait_ms": wait.as_millis() as u64}));
                     sleep(wait).await;

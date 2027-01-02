@@ -1,0 +1,119 @@
+{
+ "experiment": "E1",
+ "fault": "kill -9 of np-ingest under load, for 30 seconds",
+ "started": "2027-01-01T23:01:19Z",
+ "signals_s": {
+  "up is 0": 2.3,
+  "IngestDown": 14.1
+ },
+ "values": {
+  "before": {
+   "lag": 0.0,
+   "age_s": 2.6802,
+   "fresh": 1.0,
+   "queue": 0.0,
+   "paused": 0.0,
+   "pauses": 0.0,
+   "stored": 6000.0,
+   "received": 6000.0,
+   "retries": 0.0,
+   "sink_retrying": 0.0,
+   "ingest_up": 1.0,
+   "api_up": 1.0,
+   "kafka": 1.0,
+   "clickhouse": 1.0,
+   "postgresql": 1.0,
+   "insert_p95_s": 0.0235,
+   "api_p95_s": 0.0452,
+   "errors_1m": 0.0,
+   "ingest_peak_mib": 8.9844,
+   "ingest_cores": 0.0023,
+   "api_cores": 0.0038
+  },
+  "during": {
+   "lag": 6000.0,
+   "age_s": 32.6802,
+   "fresh": 0.0,
+   "queue": null,
+   "paused": null,
+   "pauses": null,
+   "stored": null,
+   "received": null,
+   "retries": null,
+   "sink_retrying": null,
+   "ingest_up": 0.0,
+   "api_up": 1.0,
+   "kafka": 1.0,
+   "clickhouse": 1.0,
+   "postgresql": 1.0,
+   "insert_p95_s": 0.0233,
+   "api_p95_s": 0.0453,
+   "errors_1m": 0.0,
+   "ingest_peak_mib": null,
+   "ingest_cores": 0.0019,
+   "api_cores": 0.007
+  },
+  "after": {
+   "lag": 0.0,
+   "age_s": 2.6771,
+   "fresh": 1.0,
+   "queue": 0.0,
+   "paused": 0.0,
+   "pauses": 0.0,
+   "stored": 7000.0,
+   "received": 7000.0,
+   "retries": 0.0,
+   "sink_retrying": 0.0,
+   "ingest_up": 1.0,
+   "api_up": 1.0,
+   "kafka": 1.0,
+   "clickhouse": 1.0,
+   "postgresql": 1.0,
+   "insert_p95_s": 0.0238,
+   "api_p95_s": 0.0454,
+   "errors_1m": 0.0,
+   "ingest_peak_mib": 17.2344,
+   "ingest_cores": 0.0029,
+   "api_cores": 0.0071
+  }
+ },
+ "fault_at": "2027-01-01T23:01:49Z",
+ "behavior": {
+  "committed_at_the_kill": 6000,
+  "records_before_the_reported_time": 6000
+ },
+ "repaired_after_s": 30.1,
+ "fresh_again_s_after_repair": 4.9,
+ "no_alert_s_after_repair": 4.9,
+ "proof": {
+  "runs_equal_to_np_eval": 14,
+  "records": 14000,
+  "committed_without_a_gap": 14000
+ },
+ "failed_producer_runs": 0,
+ "resources": {
+  "networkpulse-obs-grafana-1": {
+   "mib": 208,
+   "cpu_percent": 19
+  },
+  "networkpulse-obs-prometheus-1": {
+   "mib": 44,
+   "cpu_percent": 4
+  },
+  "networkpulse-postgres-1": {
+   "mib": 29,
+   "cpu_percent": 6
+  },
+  "networkpulse-clickhouse-1": {
+   "mib": 508,
+   "cpu_percent": 42
+  },
+  "networkpulse-kafka-1": {
+   "mib": 549,
+   "cpu_percent": 186
+  }
+ },
+ "ingest_peak_footprint_mib": 14,
+ "api_peak_footprint_mib": 12,
+ "ended": "2027-01-01T23:02:30Z"
+}
