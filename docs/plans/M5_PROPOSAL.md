@@ -437,6 +437,18 @@ The owner approved all ten as recommended on 2027-01-01. For D2 the owner added:
 | D9 | Create a branch and the four Linear issues, and move XIA-163 to "In Progress" at the start | Yes |
 | D10 | One final gate; a stop before it only under section 11 | Yes |
 
+### 15.1 Clarification approved at Gate 5
+
+On 2027-01-02 the owner approved this clarification. It describes what the program already does; no code changed for it. "Bounded retries" means:
+
+| Property | Rule |
+|---|---|
+| Number of attempts for errors classified as temporary | **No limit** |
+| Wait between two attempts | Bounded, at most 10 s |
+| Queue and memory | Bounded; the consumer pauses when the queue is full |
+| Shutdown | Bounded: attempts end 8 s after a stop signal, without a commit for what was not stored |
+| Permanent errors | The program stops at once |
+
 ## 16. To be proven first
 
 | # | Assumption | Evidence so far | If it is wrong |

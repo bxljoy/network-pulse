@@ -1,7 +1,7 @@
 # M5 Gate 5 Evidence
 
 **Date:** 2027-01-02 | **Tested commit:** `cd5e248`, and the review fixes after it (section 8) | **Specification:** `docs/plans/M5_PROPOSAL.md`, revision 0.2
-**Decision:** open. The owner decides at Gate 5. M6 is not started.
+**Decision:** ACCEPTED by the owner on 2027-01-02, on the condition that `make m2-test` passes as one command. It did, on `5f36d3c` (section 4). The limits in section 7 are accepted. M6 and M7 are not started.
 
 One laptop, synthetic data. Nothing here shows high availability or durability in production.
 
@@ -12,7 +12,7 @@ Repeat with `make m5-test-unit`, `m5-test-rules`, `m5-test-metrics`, `m5-test-da
 | ID | Result | Evidence |
 |---|---|---|
 | AC1 | Pass | [xia163/README.md](xia163/README.md): 53 runs before the change, cause explained, all four conditions checked. The setting that reproduced the defect was **added** to the specified ones (section 5) |
-| AC2 | Pass, with a deviation | 30 runs with the changed program: 12 cancelled inserts were retried, no run ended by itself, all equal `np-eval`. M2's tests are unchanged and passed three times in a row, `test_ac11_sigterm_during_an_outage` included. The suite ran in three parts and not as one command (section 4) |
+| AC2 | Pass | 30 runs with the changed program: 12 cancelled inserts were retried, no run ended by itself, all equal `np-eval`. M2's tests are unchanged and passed three times in a row, `test_ac11_sigterm_during_an_outage` included. Those three suites ran in three parts; a fourth ran as one command and passed (section 4) |
 | AC3 | Pass | A file of 211 lines with eight reject reasons, sent twice, and one message without headers, the ninth: each counter equals the number known from the input, the tables and the offsets. Requests: `TestTheMeterSeesEachRequest` covers all seven routes, 200, 404, 409, 422, 500 and 503, and each store error; the live test covers 200, 400, 401 and 404. 405 and 414 are not checked at the counter |
 | AC4 | Pass | Dead programs, Kafka stopped and frozen, two known partitions out of three, a hanging consumer, no traffic (rule test), a gap in Prometheus |
 | AC5 | Pass | `TestFreshness` has a case for each rule. In E1, E2a and E2b all 6,000 records from before the reported time were in ClickHouse |
@@ -24,7 +24,7 @@ Repeat with `make m5-test-unit`, `m5-test-rules`, `m5-test-metrics`, `m5-test-da
 | AC11 | Pass | Section 2 |
 | AC12 | Pass | Section 3 |
 | AC13 | Pass | Section 6 |
-| AC14 | Pass, with a deviation | Section 4 |
+| AC14 | Pass | Section 4. `make m2-test` passed as one command on the reviewed and corrected code |
 | AC15 | Pass | All eight alerts have an entry. [runbook-walk.txt](runbook-walk.txt) shows the steps for E1, E2a, E2b, E3 and E8, typed as written. The first walk found a defect (section 5, 6) |
 
 ## 2. Experiments
@@ -78,9 +78,10 @@ On `cd5e248`, on a clean working copy. During the M2 suites Prometheus and Grafa
 | `m5-test-unit` (contains M2's and M3's lint and unit tests), `m5-test-rules`, `m5-test-metrics`, `m5-test-dashboards` | Pass |
 | `m3-test` | Pass: 27 live tests |
 | M2, all targets of `m2-test`, three times in a row | Pass: 34 live tests each time, 13 of them fault tests. 16 minutes each |
-| `make m2-test` as **one** command | **Stops** before the fault tests, at M1's limit of 2 GiB for `build/` |
+| `make m2-test` as **one** command, old `build/cargo` present | **Stopped** before the fault tests, at M1's limit of 2 GiB for `build/` |
+| `make m2-test` as **one** command on `5f36d3c`, after `build/cargo` was deleted | **Pass**, exit 0: 25 unit tests and 34 live tests, 13 of them fault tests, in 16 min 52 s |
 
-**The deviation.** `build/cargo` alone holds 1.75 GB from all milestones. The two approved cache folders are built again during the suite, and together they pass the limit. Six attempts ended this way; no test failed in them, but the fault tests did not run. The three complete suites ran the same targets in the same order, and the two approved folders were deleted before the fault tests and before the load test. Deleting `build/cargo` once would make the single command work again. It can be built again, but it is not one of the two approved folders, so this is left to the owner. Test names and times: [regression/summary.txt](regression/summary.txt).
+**The deviation, now closed.** `build/cargo` alone held 1.75 GB from all milestones. The two approved cache folders are built again during the suite, and together they pass the limit. Six attempts ended this way; no test failed in them, but the fault tests did not run. The three complete suites ran the same targets in the same order, and the two approved folders were deleted before the fault tests and before the load test. On 2027-01-02 the owner allowed deleting `build/cargo` once. Only that folder was deleted, and the limit was not changed. Then the single command ran from start to end: [regression/m2-test-one-command.txt](regression/m2-test-one-command.txt), with the path of the repository shortened to `<repo>`. Sampled every 20 s, `build/` held at most 1,445 MiB. The `np-ingest` built from nothing is again the same file, byte for byte. The folder grows with each milestone's builds, so the limit can be reached again one day. Test names and times: [regression/summary.txt](regression/summary.txt).
 
 Unchanged against `main`: `engine/`, `simulator/`, `contracts/`, all schemas, `tests/fixtures`, `tests/approved` and the tests of M1 to M4 (`git diff` is empty). All seven `networkpulse` volumes exist, the new one of Prometheus included.
 
@@ -118,7 +119,7 @@ Time: XIA-163 took under one hour from the first to the last run (limit 2), the 
 ## 7. Limits that remain
 
 - **The empty `503` was never retried for real after the change.** There are two reproductions from before it and a unit test with the recorded text.
-- **The number of retries has no limit.** The wait is capped at 10 s, memory is bounded by the queue, and a stop signal ends the attempts after 8 s. That is M2's accepted rule, and M5 did not change it. It is not "bounded retries" in the sense of a highest number.
+- **The number of retries has no limit.** The wait is capped at 10 s, memory is bounded by the queue, and a stop signal ends the attempts after 8 s. That is M2's accepted rule, and M5 did not change it. The owner approved it on 2027-01-02 as a clarification of the specification (`M5_PROPOSAL.md`, section 15.1).
 - **The API's service levels do not see a dead `np-api`.** It counts nothing while it is down, so the rules keep the good number from before for up to 30 minutes. The dashboard shows "unknown" in that time, and `ApiDown` fires.
 - `np_ingest_queue_capacity_records` is 0 for about the first 0.1 s after a start. That no failed commit is counted would be noticed in the unit test of the counter only, not in the consumer loop.
 - The baseline is always sampled at the same moment of its 5-second cycle. "Lag 0" there says little.
@@ -132,4 +133,4 @@ Time: XIA-163 took under one hour from the first to the last run (limit 2), the 
 
 One review of `7f3c51a`, by Gemini Neon High through Antigravity: **approve with changes**, 0 blocking, 4 important, 3 optional. All were confirmed and settled: [M5_IMPL_REVIEW_CONSOLIDATED.md](M5_IMPL_REVIEW_CONSOLIDATED.md). No second review was made.
 
-After the fixes `m2-lint`, `m2-test-unit`, `m3-lint`, `m3-test-unit`, `m5-test-rules` and `m5-test-dashboards` (9 tests) passed, and E4, E6, E8 and E9 were repeated. The live M2, M3 and `m5-test-metrics` suites were **not** repeated: the fixes touch tests, dashboards and documents only, and the rebuilt `np-ingest` is the same file, byte for byte.
+After the fixes `m2-lint`, `m2-test-unit`, `m3-lint`, `m3-test-unit`, `m5-test-rules` and `m5-test-dashboards` (9 tests) passed, and E4, E6, E8 and E9 were repeated. The live M3 and `m5-test-metrics` suites were **not** repeated, and M2's was repeated at acceptance (section 4): the fixes touch tests, dashboards and documents only, and the rebuilt `np-ingest` is the same file, byte for byte.
